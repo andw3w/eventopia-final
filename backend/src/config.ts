@@ -24,6 +24,7 @@ export interface Config {
   cookieSameSite: 'lax' | 'strict' | 'none';
   cookieSecure: boolean;
   sessionDays: number;
+  resendApiKey: string;
   smtpUrl: string;
   mailFrom: string;
   rate: {
@@ -62,14 +63,20 @@ function loadConfig(): Config {
     );
   }
 
-  // Email: SMTP_URL wins; otherwise a Gmail account + App Password is enough for RSVP mail.
-  // Google shows App Passwords as four groups ("abcd efgh ijkl mnop") — strip the spaces.
+  // Resend's HTTPS API takes precedence over SMTP, which is useful on hosts that restrict outbound SMTP.
+  const resendApiKey = text(process.env.RESEND_API_KEY);
+  const configuredMailFrom = text(process.env.MAIL_FROM);
+  if (resendApiKey && !configuredMailFrom) {
+    throw new Error('RESEND_API_KEY requires MAIL_FROM to be set to a sender verified with Resend.');
+  }
+
+  // SMTP_URL wins over Gmail; Google shows App Passwords in four groups, so strip spaces.
   const gmailUser = text(process.env.GMAIL_USER);
   const gmailAppPassword = text(process.env.GMAIL_APP_PASSWORD).replace(/\s+/g, '');
   const smtpUrl = text(process.env.SMTP_URL) || (gmailUser && gmailAppPassword
     ? `smtps://${encodeURIComponent(gmailUser)}:${encodeURIComponent(gmailAppPassword)}@smtp.gmail.com:465`
     : '');
-  const mailFrom = text(process.env.MAIL_FROM, gmailUser ? `Eventopia <${gmailUser}>` : 'Eventopia <no-reply@eventopia.test>');
+  const mailFrom = configuredMailFrom || (gmailUser ? `Eventopia <${gmailUser}>` : 'Eventopia <no-reply@eventopia.test>');
 
   const publicSiteUrl = text(process.env.PUBLIC_SITE_URL, 'http://localhost:5173').replace(/\/+$/, '');
   const sameSiteRaw = text(process.env.COOKIE_SAME_SITE, 'lax').toLowerCase();
@@ -101,6 +108,7 @@ function loadConfig(): Config {
     cookieSameSite,
     cookieSecure,
     sessionDays: integer(process.env.SESSION_DAYS, 30),
+    resendApiKey,
     smtpUrl,
     mailFrom,
     // Abuse limits. They are generous for a shared demo/venue network; tune without a redeploy of the code.

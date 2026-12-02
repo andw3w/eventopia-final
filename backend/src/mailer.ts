@@ -2,8 +2,7 @@
  * Transactional email.
  *
  * The app records every message in its `outbox` collection (so organizers can see exactly what guests
- * receive). This module delivers those records: through SMTP when SMTP_URL is configured, otherwise to
- * the server log — which keeps local development self-contained.
+ * receive). This module delivers those records through Resend's HTTPS API, SMTP, or the server log.
  */
 import nodemailer, { type Transporter } from 'nodemailer';
 import { config } from './config';
@@ -34,6 +33,29 @@ export interface MailMessage {
 }
 
 export async function sendMail(message: MailMessage): Promise<void> {
+  if (config.resendApiKey) {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${config.resendApiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: config.mailFrom,
+        to: [message.to],
+        subject: message.subject,
+        text: message.body,
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+
+    if (!response.ok) {
+      const details = (await response.text()).slice(0, 500);
+      throw new Error(`Resend API returned ${response.status}${details ? `: ${details}` : ''}`);
+    }
+    return;
+  }
+
   const to = message.toName ? `"${message.toName.replace(/"/g, '')}" <${message.to}>` : message.to;
   const client = smtp();
   if (!client) {
