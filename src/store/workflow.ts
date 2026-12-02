@@ -176,8 +176,6 @@ export function createWorkflowActions({ set, get, notify, log, sendMail, activeC
         const email = raw.email.trim().toLowerCase();
         const name = raw.name.trim();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { skipped.push({ email: raw.email, reason: 'Not a valid email address.' }); continue; }
-        const staff = get().users.find((u) => u.email.toLowerCase() === email && u.role !== 'participant');
-        if (staff) { skipped.push({ email, reason: 'This address belongs to a staff account.' }); continue; }
         let g = get().users.find((u) => u.role === 'participant' && u.email.toLowerCase() === email);
         const dup = g && get().registrations.find((r) => r.eventId === eventId && r.userId === g!.id && (r.status === 'pending' || r.status === 'approved'));
         if (dup) { skipped.push({ email, reason: dup.status === 'pending' ? 'Already applied — approve their application instead.' : 'Already invited.' }); continue; }

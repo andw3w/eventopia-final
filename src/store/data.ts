@@ -192,7 +192,7 @@ export const useData = create<DataState>()(
       };
 
       const sendMail = (m: Omit<OutboxMessage, 'id' | 'createdAt'>) => {
-        const msg: OutboxMessage = { ...m, id: uid('mail'), createdAt: now() };
+        const msg: OutboxMessage = { ...m, id: uid('mail'), createdAt: now(), deliveryStatus: 'queued' };
         set((s) => ({ outbox: [msg, ...s.outbox].slice(0, 500) }));
         return msg;
       };

@@ -18,6 +18,10 @@ import { createStore } from './store';
 const store = createStore();
 await store.init();
 
+if (!config.smtpUrl) {
+  console.warn('[eventopia] SMTP is not configured; invitation and RSVP emails will be saved but not delivered.');
+}
+
 const records = await store.loadRecords();
 hydrateSnapshot(records);
 

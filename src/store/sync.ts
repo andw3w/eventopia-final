@@ -70,14 +70,19 @@ export function applyWorkspaceBootstrap(user: User, workspace: Partial<DataSnaps
 
 /* ------------------------------------------------------------------ guests */
 /** The scoped slice for one guest token (RSVP and guest pages). */
-export async function loadGuest(token: string, signal?: AbortSignal) {
-  if (!isApiConfigured || !token) return;
+export async function loadGuest(token: string, signal?: AbortSignal): Promise<boolean> {
+  if (!isApiConfigured) return true;
+  if (!token) return false;
   try {
     const slice = await dataApi.guest(token, signal);
-    if (signal?.aborted) return;
+    if (signal?.aborted) return false;
     guestSlices.set(token, slice);
     useData.getState().merge(slice);
-  } catch (err) { if (isAbortError(err)) return; /* the page shows its "link not valid" state */ }
+    return true;
+  } catch (err) {
+    if (!isAbortError(err)) return false;
+    return false;
+  }
 }
 
 /** Status lookup: merges the matching application (if any) so the page can read it. Returns false if superseded. */

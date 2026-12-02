@@ -12,7 +12,7 @@ import { useUI } from '@/store/ui';
 import { useData, type DataState } from '@/store/data';
 import { useCurrentUser } from '@/store/session';
 import { computeKpis, ledger, opsInsights, recommendFor, scopeEvents, venueOccupancy } from '@/lib/studio';
-import { isUpcoming, sortByDate } from '@/lib/selectors';
+import { eventPhase, isUpcoming, sortByDate } from '@/lib/selectors';
 import { cn, fmtDate, fmtTime, money, timeToMin, todayYMD } from '@/lib/utils';
 import { useReducedMotionPref } from '@/animations/MotionProvider';
 import { assistantApi } from '@/api/assistant';
@@ -23,12 +23,12 @@ type Ask = { id: string; label: string };
 
 const CHIPS: Record<Role, Ask[]> = {
   admin: [
-    { id: 'checkin', label: 'Live check-in rate' }, { id: 'rooms', label: 'Fullest room now' }, { id: 'budget', label: 'Budget at risk?' },
-    { id: 'pending', label: 'Pending approvals' }, { id: 'next', label: 'Next session' }, { id: 'insight', label: 'What should I do next?' },
+    { id: 'events', label: 'Events' }, { id: 'pending', label: 'Approvals' }, { id: 'checkin', label: 'Attendance' },
+    { id: 'next', label: 'Schedules' }, { id: 'rooms', label: 'Venues' }, { id: 'budget', label: 'Budgets' },
   ],
   organizer: [
-    { id: 'checkin', label: 'Live check-in rate' }, { id: 'rooms', label: 'Fullest room now' }, { id: 'budget', label: 'Budget at risk?' },
-    { id: 'pending', label: 'Pending approvals' }, { id: 'next', label: 'Next session' }, { id: 'insight', label: 'What should I do next?' },
+    { id: 'events', label: 'Events' }, { id: 'pending', label: 'Approvals' }, { id: 'checkin', label: 'Attendance' },
+    { id: 'next', label: 'Schedules' }, { id: 'rooms', label: 'Venues' }, { id: 'budget', label: 'Budgets' },
   ],
   participant: [
     { id: 'recommend', label: 'Recommend events for me' }, { id: 'mynext', label: 'My next event' }, { id: 'vip', label: 'Where can I go VIP?' }, { id: 'next', label: 'What’s on now?' },
@@ -40,6 +40,16 @@ function answer(id: string, s: DataState, role: Role, userId: string): Omit<Msg,
   const events = role === 'participant' ? s.events : scopeEvents(s.events, role, userId);
   const me = s.users.find((u) => u.id === userId);
   switch (id) {
+    case 'events': {
+      const live = events.filter((e) => eventPhase(e) === 'live');
+      const upcoming = events.filter((e) => e.status === 'published' && isUpcoming(e)).sort(sortByDate);
+      const drafts = events.filter((e) => e.status === 'draft').length;
+      const next = upcoming.length ? ` Next up: ${upcoming.slice(0, 3).map((e) => `${e.title} (${fmtDate(e.date, 'MMM d')})`).join(', ')}.` : '';
+      return {
+        text: `${events.length} event${events.length === 1 ? '' : 's'} in your workspace: ${live.length} live, ${upcoming.length} upcoming, ${drafts} draft.${next}`,
+        links: [{ label: 'Open events', to: `${base}/events` }],
+      };
+    }
     case 'checkin': {
       const k = computeKpis(s, events);
       if (!k.expected) return { text: 'No events are running today in your portfolio, so there is nothing to check in yet.' };
@@ -115,6 +125,7 @@ function route(text: string, role: Role): string {
   if (/budget|spend|cost|money|over/.test(t)) return 'budget';
   if (/pending|approv|request/.test(t)) return 'pending';
   if (/session|schedule|next|now|agenda/.test(t)) return 'next';
+  if (/event|draft|publish|upcoming|live/.test(t)) return 'events';
   return 'insight';
 }
 
@@ -140,7 +151,9 @@ export function Concierge({ role }: { role: Role }) {
   const y = useSpring(0, { stiffness: 250, damping: 18 });
 
   useEffect(() => {
-    if (open && !msgs.length) setMsgs([{ id: ++seq.current, from: 'ai', text: `Hello ${me?.name.split(' ')[0] ?? 'there'} — I read your live event data. Ask about ${role === 'participant' ? 'recommendations, your passes or what’s on now' : 'check-ins, rooms, budgets or approvals'}.` }]);
+    if (open && !msgs.length) setMsgs([{ id: ++seq.current, from: 'ai', text: role === 'participant'
+      ? `Hello ${me?.name.split(' ')[0] ?? 'there'} — I can help with your Eventopia events and passes. What would you like to know?`
+      : `Hello ${me?.name.split(' ')[0] ?? 'there'} — I can help with your current Eventopia data. What would you like to work on: events, approvals, attendance, schedules, venues, or budgets?` }]);
   }, [open, msgs.length, me?.name, role]);
   useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: reduced ? 'auto' : 'smooth' }); }, [msgs, typing, reduced]);
   useEffect(() => {
@@ -177,7 +190,7 @@ export function Concierge({ role }: { role: Role }) {
   return (
     <>
       {/* Floating magnetic trigger */}
-      <span className="fixed bottom-[calc(var(--bottom-nav-h)+var(--safe-bottom)+0.25rem)] right-1 z-fab p-3 md:bottom-4 md:right-4"
+      <span className="fixed bottom-[calc(var(--safe-bottom)+1rem)] right-1 z-fab p-3 md:bottom-4 md:right-4"
         onPointerMove={(e) => { if (reduced || e.pointerType === 'touch') return; const r = e.currentTarget.getBoundingClientRect(); x.set((e.clientX - r.left - r.width / 2) * 0.3); y.set((e.clientY - r.top - r.height / 2) * 0.3); }}
         onPointerLeave={() => { x.set(0); y.set(0); }}>
         <motion.button style={{ x, y }} onClick={() => set({ conciergeOpen: !open })} aria-expanded={open} aria-label={open ? 'Close AI Concierge' : 'Open AI Concierge'} data-testid="concierge-btn"
@@ -194,7 +207,7 @@ export function Concierge({ role }: { role: Role }) {
       <AnimatePresence>
         {open && (
           <motion.section role="dialog" aria-label="AI Event Concierge" initial={{ opacity: 0, y: 18, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: 0.97 }} transition={{ duration: 0.24, ease: [0.2, 0, 0, 1] }}
-            className="fixed inset-x-3 bottom-[calc(var(--bottom-nav-h)+var(--safe-bottom)+4.75rem)] z-fab flex max-h-[min(34rem,calc(100dvh-12rem))] origin-bottom-right flex-col overflow-hidden rounded-2xl border border-champagne/40 bg-surface shadow-lift md:inset-x-auto md:bottom-24 md:right-6 md:w-[24rem]">
+            className="fixed inset-x-3 bottom-[calc(var(--safe-bottom)+5rem)] z-fab flex max-h-[min(34rem,calc(100dvh-12rem))] origin-bottom-right flex-col overflow-hidden rounded-2xl border border-champagne/40 bg-surface shadow-lift md:inset-x-auto md:bottom-24 md:right-6 md:w-[24rem]">
             <header className="flex items-center gap-3 bg-forest px-4 py-3.5 text-ivory dark:bg-panel">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-champagne text-forest"><Sparkles className="h-4 w-4" /></span>
               <div className="min-w-0 flex-1"><p className="font-display text-base font-semibold leading-tight">AI Concierge</p><p className="text-[0.7rem] text-ivory/65">Gemini uses role-scoped event summaries</p></div>

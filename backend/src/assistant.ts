@@ -25,6 +25,9 @@ function assistantContext(user: StaffUser) {
   const expenses = (current.expenses as Row[]).filter((row) => eventIds.has(String(row.eventId)));
   const sessions = (current.sessions as Row[]).filter((row) => eventIds.has(String(row.eventId)));
   const tasks = (current.tasks as Row[]).filter((row) => eventIds.has(String(row.eventId)));
+  const reservations = (current.reservations as Row[]).filter((row) =>
+    user.role === 'admin' || (row.eventId && eventIds.has(String(row.eventId))) || row.requestedBy === user.id,
+  );
   const venueName = (id: unknown) => venues.find((venue) => venue.id === id)?.name ?? 'Unassigned';
 
   return {
@@ -44,6 +47,7 @@ function assistantContext(user: StaffUser) {
         registrations: {
           pending: eventRegistrations.filter((row) => row.status === 'pending').length,
           approved: eventRegistrations.filter((row) => row.status === 'approved').length,
+          confirmed: eventRegistrations.filter((row) => row.status === 'approved' && (row.rsvp === undefined || row.rsvp === 'accepted')).length,
           declined: eventRegistrations.filter((row) => row.rsvp === 'declined').length,
           checkedIn: eventRegistrations.filter((row) => Boolean(row.checkedInAt)).length,
         },
@@ -56,6 +60,15 @@ function assistantContext(user: StaffUser) {
       capacity: Number(venue.capacity ?? 0),
       status: venue.status,
       facilities: Array.isArray(venue.facilities) ? venue.facilities.slice(0, 8) : [],
+    })),
+    reservations: reservations.slice(0, 60).map((reservation) => ({
+      title: reservation.title,
+      venue: venueName(reservation.venueId),
+      date: reservation.date,
+      startTime: reservation.startTime,
+      endTime: reservation.endTime,
+      attendees: Number(reservation.attendees ?? 0),
+      status: reservation.status,
     })),
     sessions: sessions.slice(0, 60).map((session) => ({
       title: session.title,
@@ -93,7 +106,7 @@ export async function generateAssistantReply(
     'The context contains no guest names, email addresses, RSVP links, ticket codes, credentials, or raw attendee records. Do not ask for or reveal them.',
     surface === 'planning'
       ? 'Help plan events using the actual venues, capacities, availability status, budgets, sessions, and task totals in the context. Be clear when a recommendation is only a suggestion.'
-      : 'Answer concise operational questions about events, approvals, attendance, schedules, venues, and budgets using the context.',
+      : 'Help with event overviews, approvals, attendance, schedules, venues, and budgets using the current context. If the user is unsure or their request is broad, briefly ask which of these they want help with. For availability questions, use the supplied venue reservation and schedule data. Never invent missing details.',
     `Current Eventopia data (JSON): ${JSON.stringify(assistantContext(user))}`,
   ].join('\n');
 

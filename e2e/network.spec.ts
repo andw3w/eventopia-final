@@ -96,7 +96,9 @@ test.describe('planning assistant', () => {
     await page.goto('/organizer/assistant');
     await page.getByLabel('Planning for').selectOption(event.id);
     await page.getByRole('textbox').fill('Give me a planning checklist');
+    const assistantResponse = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/assistant/chat');
     await page.keyboard.press('Enter');
+    expect((await assistantResponse).status()).toBe(200);
     const add = page.getByRole('button', { name: 'Add to task board' }).first();
     await expect(add).toBeVisible({ timeout: 10_000 });
     const log = new ApiLog(page);

@@ -8,7 +8,7 @@
  *   • Accounts with hashed passwords (scrypt) and an HttpOnly session cookie ("Remember me" = 30 days).
  *   • Seeded staff accounts — one organizer and one admin (owner); see e2e/fixtures/mock-backend/README.md.
  *   • GET /auth/me · POST /auth/login|register|logout|password/*.
- *   • GET /public/data · GET /workspace (scoped per role) · GET /guest/:token · POST /public/status.
+ *   • GET /public/data · GET /workspace (scoped per role) · GET /guest/:token · POST /public/status · POST /assistant/chat.
  *   • POST /actions/:name — applied with the app's OWN store logic (src/store, loaded through Vite), so the
  *     server ends up in exactly the state the browser computed. Ids / codes / RSVP tokens the browser created
  *     (the `result` of the call) are adopted, as the contract asks.
@@ -345,11 +345,18 @@ function runAction(name, body, user, res, req) {
   // Venues: any staff member can add a room (e.g. from the event wizard); editing or removing one is admin-only.
   const editsVenue = name === 'deleteVenue' || (name === 'saveVenue' && args[0]?.id);
   if (editsVenue && user?.role !== 'admin') return fail(res, 403, 'Only an administrator can change or remove a venue.');
+  const previousMailIds = new Set(state().outbox.map((message) => message.id));
   let out;
   // Each action validates before it changes anything, so a throw leaves the data untouched (all-or-nothing for the
   // bulk actions). A real server runs the action and the idempotency record in one database transaction.
   try { out = fn(...args); } catch (err) { console.error(`[mock] action ${name} failed:`, err?.message ?? err); return done(400, { message: 'That change couldn’t be applied.' }); }
   applyRenames(collectRenames(out, body.result));
+  const deliveredAt = new Date().toISOString();
+  useData.setState((current) => ({
+    outbox: current.outbox.map((message) => previousMailIds.has(message.id)
+      ? message
+      : { ...message, deliveryStatus: 'sent', deliveredAt }),
+  }));
   save();
   done(200, {});
 }
@@ -433,6 +440,29 @@ async function handle(req, res) {
     if (String(body.next ?? '').length < 8) return fail(res, 422, 'Use at least 8 characters.');
     db.credentials[user.id] = hashPassword(String(body.next)); save();
     return send(res, 200, {});
+  }
+  if (path === '/assistant/chat') {
+    if (!user) return fail(res, 401, 'Please sign in to use the AI Concierge.');
+    const message = typeof body?.message === 'string' ? body.message.trim() : '';
+    const surface = body?.surface;
+    const history = body?.history;
+    if (!message || message.length > 2000 || (surface !== 'concierge' && surface !== 'planning')) {
+      return fail(res, 400, 'Send a message of up to 2,000 characters.');
+    }
+    if (history !== undefined && (!Array.isArray(history) || history.length > 12)) {
+      return fail(res, 400, 'Conversation history is invalid.');
+    }
+    if (Array.isArray(history) && history.slice(-8).some((turn) =>
+      !turn || (turn.role !== 'user' && turn.role !== 'assistant') ||
+      typeof turn.text !== 'string' || turn.text.length > 1500,
+    )) {
+      return fail(res, 400, 'Conversation history is invalid.');
+    }
+    return send(res, 200, {
+      reply: surface === 'planning'
+        ? 'Review the planning recommendations below.'
+        : 'I can help with your current Eventopia data.',
+    });
   }
   if (path === '/public/status') return send(res, 200, statusSlice(body.reference, body.email));
   if (path.startsWith('/actions/')) return runAction(decodeURIComponent(path.slice(9)), body, user, res, req);

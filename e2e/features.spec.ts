@@ -290,13 +290,13 @@ test.describe('workspace', () => {
     await expect(price).toHaveAttribute('placeholder', 'Free');
   });
 
-  test('phone: the More sheet opens every other destination @phone', async ({ page }, info) => {
+  test('phone: the navigation drawer opens every workspace destination @phone', async ({ page }, info) => {
     test.skip(info.project.name !== 'phone', 'phone navigation');
     await page.goto('/organizer');
-    await page.locator('nav[aria-label=Primary] button[aria-haspopup=dialog]').click();
-    const sheet = page.getByRole('dialog', { name: 'More destinations' });
+    await page.getByRole('button', { name: 'Open navigation' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Mobile navigation' });
     await expect(sheet).toBeVisible();
-    await sheet.getByRole('link', { name: 'Budget' }).click();
+    await sheet.getByRole('link', { name: 'Budget & expenses' }).click();
     await expect(page).toHaveURL(/\/organizer\/budget$/);
     await expect(sheet).toBeHidden();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

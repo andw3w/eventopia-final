@@ -17,6 +17,8 @@ import { cn, relTime, fmtDate } from '@/lib/utils';
 import { EventSelect } from './EventSelect';
 import { useShowMore } from '@/hooks/useShowMore';
 import { ShowMore } from '@/components/ui/ShowMore';
+import { errorMessage } from '@/api';
+import { loadWorkspace, settled } from '@/store/sync';
 
 type St = 'invited' | 'opened' | 'accepted' | 'declined' | 'expired';
 type Filter = 'all' | 'awaiting' | 'accepted' | 'declined' | 'expired';
@@ -31,6 +33,42 @@ function statusOf(inv: Invitation, r: Registration): St {
   if (r.rsvp === 'accepted' || (r.rsvp === undefined && r.status === 'approved')) return 'accepted';
   if (new Date(inv.expiresAt).getTime() < Date.now()) return 'expired';
   return inv.openedAt ? 'opened' : 'invited';
+}
+
+async function refreshAfterSend() {
+  try {
+    await settled();
+    await loadWorkspace();
+    return true;
+  } catch (error) {
+    toast.error('Couldn’t confirm delivery status', errorMessage(error));
+    return false;
+  }
+}
+
+function latestMail(registrationId: string) {
+  return useData.getState().outbox.filter((message) => message.registrationId === registrationId)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+}
+
+function reportDelivery(registrationIds: string[], label: string, previousMessageIds: Array<string | undefined> = []) {
+  const outbox = useData.getState().outbox;
+  const messages = registrationIds.map((id) => outbox
+    .filter((message) => message.registrationId === id)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0])
+    .map((message, index) => message?.id === previousMessageIds[index] ? undefined : message);
+  const sent = messages.filter((message) => message?.deliveryStatus === 'sent').length;
+  const failed = messages.filter((message) => message?.deliveryStatus === 'failed');
+  if (sent === registrationIds.length) {
+    toast.success(label, `${sent} email${sent === 1 ? '' : 's'} sent.`);
+  } else if (failed.length) {
+    const missingSmtp = failed.some((message) => message?.deliveryError === 'smtp_not_configured');
+    toast.error('Email not delivered', missingSmtp ? 'Configure SMTP on the backend, then resend.' : `${failed.length} email${failed.length === 1 ? '' : 's'} failed. Check backend SMTP settings and resend.`);
+  } else if (messages.every((message) => !message)) {
+    toast.error('Invitation was not saved', 'Refresh the invitation list and try again.');
+  } else {
+    toast.info('Invitation saved', 'Email delivery is still pending. Check the invitation status before retrying.');
+  }
 }
 
 /**
@@ -60,9 +98,11 @@ export default function Invitations() {
     return s.invitations.filter((i) => i.eventId === event.id && !i.revokedAt).map((inv) => {
       const r = s.registrations.find((x) => x.id === inv.registrationId);
       const g = s.users.find((u) => u.id === inv.guestId);
-      return r && g ? { inv, r, g, st: statusOf(inv, r) } : null;
+      const mail = s.outbox.filter((message) => message.registrationId === inv.registrationId)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+      return r && g ? { inv, r, g, st: statusOf(inv, r), mail } : null;
     }).filter(Boolean as unknown as <T>(x: T | null) => x is T).sort((a, b) => b.inv.issuedAt.localeCompare(a.inv.issuedAt));
-  }, [s.invitations, s.registrations, s.users, event]);
+  }, [s.invitations, s.registrations, s.users, s.outbox, event]);
 
   const count = (f: Filter) => rows.filter((x) => match(f, x.st)).length;
   const shown = rows.filter((x) => match(filter, x.st)).filter((x) => !q || `${x.g.name} ${x.g.email} ${x.r.reference}`.toLowerCase().includes(q.toLowerCase()));
@@ -71,11 +111,12 @@ export default function Invitations() {
   const awaiting = rows.filter((x) => x.st === 'invited' || x.st === 'opened' || x.st === 'expired');
   const stats = event ? eventStats(s, event) : null;
 
-  const send = (r: Registration, g: User, kind: 'invitation' | 'reminder' | 'link_resent') => {
+  const send = async (r: Registration, g: User, kind: 'invitation' | 'reminder' | 'link_resent') => {
+    const previousMessageId = latestMail(r.id)?.id;
     const res = issue(r.id, me.id, kind);
     if (!res.ok) return toast.error('Couldn’t send', res.reason);
-    toast.success(kind === 'reminder' ? `Reminder sent to ${g.name}` : kind === 'link_resent' ? `Fresh link sent to ${g.name}` : `Invitation sent to ${g.name}`,
-      kind === 'invitation' ? undefined : 'The previous link no longer works.');
+    if (!(await refreshAfterSend())) return;
+    reportDelivery([r.id], kind === 'reminder' ? `Reminder for ${g.name}` : kind === 'link_resent' ? `Fresh link for ${g.name}` : `Invitation for ${g.name}`, [previousMessageId]);
   };
   const doRevoke = async (inv: Invitation, g: User) => {
     const ok = await confirm({ title: `Revoke ${g.name}’s invitation?`, message: 'Their link stops working immediately, their place is released and any table seat is cleared. You can re-invite them later.', confirmLabel: 'Revoke', tone: 'danger' });
@@ -86,8 +127,11 @@ export default function Invitations() {
   const remindAll = async () => {
     const ok = await confirm({ title: `Remind ${awaiting.length} guests?`, message: 'Each receives a fresh RSVP link; older links stop working.', confirmLabel: 'Send reminders' });
     if (!ok) return;
-    let n = 0; awaiting.forEach((x) => { if (issue(x.r.id, me.id, 'reminder').ok) n++; });
-    toast.success(`${n} reminder${n === 1 ? '' : 's'} sent`);
+    const previousMessageIds = awaiting.map((x) => latestMail(x.r.id)?.id);
+    const sent = awaiting.filter((x) => issue(x.r.id, me.id, 'reminder').ok);
+    if (!sent.length) return;
+    if (!(await refreshAfterSend())) return;
+    reportDelivery(sent.map((x) => x.r.id), `${sent.length} reminder${sent.length === 1 ? '' : 's'}`, sent.map((x) => previousMessageIds[awaiting.indexOf(x)]));
   };
 
   return (
@@ -137,8 +181,11 @@ export default function Invitations() {
             action={!rows.length ? <Button size="sm" variant="lime" icon={<Plus className="h-4 w-4" />} onClick={() => setInviteOpen(true)}>Invite guests</Button> : undefined} />
           : (<>
             <ul className="divide-y divide-ink/10">
-              {page.visible.map(({ inv, r, g, st }) => {
+              {page.visible.map(({ inv, r, g, st, mail }) => {
                 const table = r.tableId ? s.tables.find((t) => t.id === r.tableId) : undefined;
+                const emailStatus = mail?.deliveryStatus === 'sent' ? `email sent ${relTime(mail.createdAt)}`
+                  : mail?.deliveryStatus === 'failed' ? mail.deliveryError === 'smtp_not_configured' ? 'email not delivered · SMTP not configured' : 'email delivery failed'
+                  : mail?.deliveryStatus === 'queued' ? 'email queued' : `sent ${relTime(inv.issuedAt)}`;
                 return (
                   <li key={inv.id} className="cv-row flex flex-wrap items-center gap-3 px-4 py-3.5 sm:flex-nowrap">
                     <Avatar name={g.name} size={38} />
@@ -146,7 +193,7 @@ export default function Invitations() {
                       <p className="flex flex-wrap items-center gap-2"><span className="truncate font-bold text-ink">{g.name}</span>
                         {r.tier && r.tier !== 'general' && <span className="rounded-full bg-champagne/15 px-2 py-0.5 text-[0.65rem] font-bold uppercase text-gold-ink dark:text-champagne">{TIER_SHORT[r.tier]}</span>}
                         <span className="text-[0.7rem] font-semibold text-muted">{inv.direct ? 'Direct invite' : inv.migrated ? 'Registered' : 'Approved application'}</span></p>
-                      <p className="truncate text-[0.82rem] text-muted">{g.email} · {st === 'accepted' && inv.respondedAt ? `confirmed ${relTime(inv.respondedAt)}` : st === 'declined' && inv.respondedAt ? `declined ${relTime(inv.respondedAt)}` : st === 'opened' && inv.openedAt ? `opened ${relTime(inv.openedAt)}` : `sent ${relTime(inv.issuedAt)}${inv.sendCount > 1 ? ` · ${inv.sendCount}×` : ''}`}{st === 'invited' || st === 'opened' ? ` · expires ${fmtDate(inv.expiresAt, 'MMM d')}` : ''}{table ? ` · ${table.name}` : ''}</p>
+                      <p className="truncate text-[0.82rem] text-muted">{g.email} · {st === 'accepted' && inv.respondedAt ? `confirmed ${relTime(inv.respondedAt)}` : st === 'declined' && inv.respondedAt ? `declined ${relTime(inv.respondedAt)}` : st === 'opened' && inv.openedAt ? `opened ${relTime(inv.openedAt)}` : `${emailStatus}${inv.sendCount > 1 ? ` · ${inv.sendCount}×` : ''}`}{st === 'invited' || st === 'opened' ? ` · expires ${fmtDate(inv.expiresAt, 'MMM d')}` : ''}{table ? ` · ${table.name}` : ''}</p>
                       {st === 'accepted' && r.dietary && (
                         <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[0.78rem] text-ink/80" data-testid="guest-dietary">
                           <Salad className="h-3.5 w-3.5 shrink-0 text-gold dark:text-champagne" aria-label="Food preferences" />
@@ -192,6 +239,7 @@ function InviteModal({ open, onClose, eventId, eventTitle }: { open: boolean; on
   const [paste, setPaste] = useState('');
   const [mode, setMode] = useState<'form' | 'paste'>('form');
   const [tried, setTried] = useState(false);
+  const [sending, setSending] = useState(false);
   const [result, setResult] = useState<{ sent: number; skipped: { email: string; reason: string }[] } | null>(null);
 
   useEffect(() => { if (open) { setRows([{ name: '', email: '', tier: 'general' }]); setPaste(''); setTried(false); setResult(null); setMode('form'); } }, [open]);
@@ -202,18 +250,21 @@ function InviteModal({ open, onClose, eventId, eventTitle }: { open: boolean; on
   });
   const invalid = parsed.filter((r) => !EMAIL.test(r.email.trim()));
 
-  const submit = () => {
+  const submit = async () => {
     setTried(true);
     if (!parsed.length || invalid.length) return;
+    setSending(true);
     const res = inviteGuests(eventId, parsed, me.id);
     setResult(res);
-    if (res.sent) toast.success(`${res.sent} invitation${res.sent > 1 ? 's' : ''} sent`, `Guests can RSVP to ${eventTitle} from their private link.`);
+    const refreshed = await refreshAfterSend();
+    setSending(false);
+    if (res.sent && refreshed) reportDelivery(res.created.map((guest) => guest.registrationId), `${res.sent} invitation${res.sent === 1 ? '' : 's'}`);
     if (!res.skipped.length) onClose();
   };
 
   return (
     <Modal open={open} onClose={onClose} title="Invite guests" description={`Each guest receives a private RSVP link for ${eventTitle}. No account needed.`} size="lg"
-      footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button variant="lime" icon={<Send className="h-4 w-4" />} onClick={submit}>Send {parsed.length > 1 ? `${parsed.length} invitations` : 'invitation'}</Button></>}>
+      footer={<><Button variant="secondary" onClick={onClose} disabled={sending}>Cancel</Button><Button variant="lime" icon={<Send className="h-4 w-4" />} onClick={submit} disabled={sending}>{sending ? 'Sending…' : `Send ${parsed.length > 1 ? `${parsed.length} invitations` : 'invitation'}`}</Button></>}>
       <div className="mb-4 inline-flex rounded-full border border-ink/[0.12] p-1" role="tablist" aria-label="Entry mode">
         {(['form', 'paste'] as const).map((m) => <button key={m} role="tab" aria-selected={mode === m} type="button" onClick={() => setMode(m)} className={cn('h-8 rounded-full px-4 text-sm font-semibold transition', mode === m ? 'bg-champagne text-forest' : 'text-muted hover:text-ink')}>{m === 'form' ? 'One by one' : 'Paste a list'}</button>)}
       </div>
@@ -244,7 +295,7 @@ function InviteModal({ open, onClose, eventId, eventTitle }: { open: boolean; on
       {tried && !parsed.length && <p className="mt-3 text-sm font-semibold text-danger" role="alert">Add at least one guest.</p>}
       {result && result.skipped.length > 0 && (
         <div className="mt-4 rounded-2xl border border-warning/40 bg-warning/10 p-4 text-sm" role="status">
-          <p className="font-bold text-ink">{result.sent ? `${result.sent} sent. ` : ''}{result.skipped.length} couldn’t be invited:</p>
+          <p className="font-bold text-ink">{result.sent ? `${result.sent} invitations created. ` : ''}{result.skipped.length} couldn’t be invited:</p>
           <ul className="mt-1.5 space-y-0.5 text-muted">{result.skipped.map((x) => <li key={x.email}><strong className="text-ink">{x.email}</strong> — {x.reason}</li>)}</ul>
         </div>
       )}

@@ -14,6 +14,32 @@ const regOf = async (api: Api, eventId: string, email: string) => {
   return ws.registrations.find((r) => r.eventId === eventId && r.userId === uid)!;
 };
 
+test('new RSVP links last 24 hours', async ({ orgApi }) => {
+  const { event } = await seedEvent(orgApi, { access: 'invite' });
+  const { email } = await invite(orgApi, event.id, 'Nina Santos');
+  const ws = await orgApi.workspace();
+  const guestId = ws.users.find((u) => u.email === email)?.id;
+  const registration = ws.registrations.find((r) => r.eventId === event.id && r.userId === guestId)!;
+  const invitation = ws.invitations.find((i) => i.registrationId === registration.id)!;
+  const invitationEmail = ws.outbox.find((message) => message.registrationId === registration.id && message.kind === 'invitation');
+
+  expect(Date.parse(invitation.expiresAt) - Date.parse(invitation.issuedAt)).toBe(24 * 60 * 60 * 1000);
+  expect(invitationEmail).toMatchObject({ to: email, deliveryStatus: 'sent' });
+});
+
+test('a staff email can also be invited as a guest', async ({ orgApi }) => {
+  const { event } = await seedEvent(orgApi, { access: 'invite' });
+  const ws = await orgApi.workspace();
+  const organizer = ws.users.find((user) => user.id === orgApi.userId)!;
+
+  await orgApi.action('inviteGuests', event.id, [{ name: organizer.name, email: organizer.email }], orgApi.userId);
+
+  const updated = await orgApi.workspace();
+  const guest = updated.users.find((user) => user.role === 'participant' && user.email.toLowerCase() === organizer.email.toLowerCase());
+  expect(guest).toBeTruthy();
+  expect(updated.registrations.some((registration) => registration.eventId === event.id && registration.userId === guest!.id)).toBe(true);
+});
+
 test.describe('food preferences', () => {
   test('a guest gives food preferences when accepting, then edits them @phone', async ({ page, orgApi }) => {
     const { event } = await seedEvent(orgApi, { access: 'invite' });

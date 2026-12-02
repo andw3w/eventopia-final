@@ -19,6 +19,8 @@ import { cn, relTime, todayYMD } from '@/lib/utils';
 import { useReducedMotionPref } from '@/animations/MotionProvider';
 import { SwitchPill } from '@/components/motion/SwitchPill';
 import { isConfirmed } from '@/store/workflow';
+import { loadWorkspace } from '@/store/sync';
+import { toast } from '@/store/toast';
 
 type Mode = 'list' | 'code' | 'camera';
 interface LogItem { id: string; at: string; result: ScanResult }
@@ -47,7 +49,7 @@ const CAMERA_SCAN_COOLDOWN_MS = 3000;
 
 export default function Scanner({ role }: { role: Role }) {
   const me = useCurrentUser()!;
-  const { registrations, users, venues, scanTicket, undoCheckIn } = useData();
+  const { registrations, invitations, users, venues, scanTicket, undoCheckIn } = useData();
   const reduced = useReducedMotionPref();
   const events = useScopeEvents(role).filter((e) => e.status === 'published');
   const ordered = useMemo(() => {
@@ -67,11 +69,36 @@ export default function Scanner({ role }: { role: Role }) {
   const [frame, setFrame] = useState<Frame | null>(null);
   const busy = useRef(false);
 
-  const queue = useMemo(() => registrations.filter((r) => r.eventId === eventId && isConfirmed(r) && !r.checkedInAt).sort((a, b) => (b.tier === 'vip' ? 1 : 0) - (a.tier === 'vip' ? 1 : 0) || a.registeredAt.localeCompare(b.registeredAt)), [registrations, eventId]);
+  const responseAt = useMemo(() => new Map(invitations.map((i) => [i.registrationId, i.respondedAt])), [invitations]);
+  const queue = useMemo(() => registrations.filter((r) => r.eventId === eventId && isConfirmed(r) && !r.checkedInAt).sort((a, b) => (b.tier === 'vip' ? 1 : 0) - (a.tier === 'vip' ? 1 : 0) || (responseAt.get(b.id) ?? b.registeredAt).localeCompare(responseAt.get(a.id) ?? a.registeredAt)), [registrations, eventId, responseAt]);
   const stats = event ? eventStats({ registrations }, event) : null;
 
   useEffect(() => { setFrame(queue[0] ? { kind: 'reg', reg: queue[0] } : null); setLast(null); setPhase('ready'); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [eventId]);
   useEffect(() => { if (!frame && queue[0] && phase === 'ready') setFrame({ kind: 'reg', reg: queue[0] }); }, [frame, queue, phase]);
+  useEffect(() => {
+    let refreshing = false;
+    let refreshFailed = false;
+    const refresh = async () => {
+      if (refreshing || document.visibilityState !== 'visible') return;
+      refreshing = true;
+      try {
+        await loadWorkspace();
+        refreshFailed = false;
+      } catch {
+        if (!refreshFailed) toast.error('Arriving guests could not be refreshed', 'The scanner will retry automatically.');
+        refreshFailed = true;
+      } finally {
+        refreshing = false;
+      }
+    };
+    const interval = window.setInterval(() => { void refresh(); }, 2000);
+    const onVisibilityChange = () => { if (document.visibilityState === 'visible') void refresh(); };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, []);
 
   const handle = useCallback((payload: string, method: Registration['checkInMethod']) => {
     const r = scanTicket(payload, eventId || null, method, me.id);
@@ -106,7 +133,7 @@ export default function Scanner({ role }: { role: Role }) {
 
   return (
     <div>
-      <PageHeader eyebrow="Experience" title="Pass scanner" description="Verify guest passes by camera, by code, or by picking a guest from the list. Every scan runs the same validation and updates headcounts everywhere."
+      <PageHeader eyebrow="Experience" title="Pass scanner" description="Arrivals update automatically when guests accept their RSVP. Scan their pass by camera or code to check them in."
         actions={<Select value={eventId} onChange={(e) => setEventId(e.target.value)} aria-label="Event" className="sm:w-72">{ordered.map((e) => <option key={e.id} value={e.id}>{eventPhase(e) === 'live' ? '● ' : ''}{e.title}</option>)}</Select>} />
 
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -187,7 +214,7 @@ export default function Scanner({ role }: { role: Role }) {
           </AnimatePresence>
           {mode === 'list' && last && phase !== 'scanning' && <ResultCard key={log[0]?.id} r={last} onUndo={last.status === 'success' ? () => { undoCheckIn(last.registration.id, me.id); setLast(null); } : undefined} />}
 
-          <div className="bento overflow-hidden">
+          <div className="bento overflow-hidden" data-testid="arriving-guests">
             <div className="flex items-center justify-between border-b border-sage/30 px-5 py-3.5"><p className="text-sm font-semibold">Arriving guests</p><span className="font-mono text-xs text-muted">{queue.length} waiting</span></div>
             <ul className="max-h-72 overflow-y-auto p-2">
               {queue.slice(0, 12).map((r) => { const u = users.find((x) => x.id === r.userId); const inFrame = frameReg?.id === r.id; return (

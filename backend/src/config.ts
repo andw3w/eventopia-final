@@ -64,6 +64,9 @@ function loadConfig(): Config {
         'Copy .env.example to .env and fill both in (or set DB_DRIVER=file for local development).',
     );
   }
+  if (nodeEnv === 'production' && dbDriver !== 'supabase') {
+    throw new Error('Production requires DB_DRIVER=supabase with SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY for persistent event data.');
+  }
 
   const configuredMailFrom = text(process.env.MAIL_FROM);
 

@@ -278,7 +278,7 @@ export function EventWizard({ initial, organizer, onSubmit, submitting, onCancel
           </AnimatePresence>
         </div>
 
-        <div className="sticky bottom-[calc(var(--bottom-nav-h)+env(safe-area-inset-bottom,0px)+0.5rem)] md:bottom-4 z-10 mt-5 flex flex-wrap items-center gap-2 rounded-2xl border border-sage/30 bg-bg/85 p-3 backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+        <div className="sticky bottom-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] md:bottom-4 z-10 mt-5 flex flex-wrap items-center gap-2 rounded-2xl border border-sage/30 bg-bg/85 p-3 backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
           {step > 0 ? <Button variant="ghost" icon={<ArrowLeft className="h-4 w-4" />} onClick={() => go(step - 1)}>Back</Button> : <Button variant="ghost" onClick={onCancel}>Cancel</Button>}
           <div className="ml-auto flex flex-wrap gap-2">
             <Button variant="secondary" icon={<Save className="h-4 w-4" />} onClick={() => finish('draft')} disabled={submitting}>Save draft</Button>

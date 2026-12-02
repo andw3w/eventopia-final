@@ -5,10 +5,10 @@ import { sha256HexSync } from '@/lib/sha256';
 import { fmtDate, fmtTime } from '@/lib/utils';
 
 /** Default life of an RSVP invitation link. */
-export const DEFAULT_INVITE_HOURS = 7 * 24;
+export const DEFAULT_INVITE_HOURS = 24;
 
 /**
- * When an invitation issued at `issuedAt` expires (decision 3): the event's own setting (default 7 days),
+ * When an invitation issued at `issuedAt` expires: the event's own setting (default 24 hours),
  * but never later than 24 h before doors — guests need time to plan. If doors are less than 24 h away,
  * the link stays valid until doors open.
  */

@@ -254,7 +254,7 @@ function Invite({ e }: { e: Sample }) {
         <p className="mt-1.5 text-[0.58rem] text-[#4A4E4F]">{e.dateLong} · {e.time}</p>
         <p className="mt-2.5 text-[0.6rem] leading-relaxed text-[#4A4E4F]">Dear guest, the hosts would love to have you. Please let them know if you can make it.</p>
         <span className="mt-3 block rounded-full bg-[#1F2526] py-2 text-center text-[0.62rem] font-bold text-[#F2EDEB]">Open your invitation</span>
-        <p className="mt-2 text-center text-[0.48rem] text-[#4A4E4F]/70">Private link · expires in 7 days</p>
+        <p className="mt-2 text-center text-[0.48rem] text-[#4A4E4F]/70">Private link · expires in 1 day</p>
       </div>
       <div className="mt-3 space-y-2 opacity-50">{[0, 1].map((k) => <div key={k} className="h-9 rounded-xl bg-white/[0.06]" />)}</div>
     </div>

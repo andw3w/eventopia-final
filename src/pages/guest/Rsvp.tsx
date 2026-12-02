@@ -15,7 +15,7 @@ import { GuestLoading, GuestShell, Ornament, useBranding } from './GuestShell';
 import { CompanyLogo, showsIn } from '@/components/guest/CompanyLogo';
 import { DietaryForm } from '@/components/guest/DietaryForm';
 import { dietarySummary, draftOf, isBlank, type DietaryDraft } from '@/lib/dietary';
-import { useGuestData } from '@/store/sync';
+import { loadGuest, settled, useGuestData } from '@/store/sync';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -68,8 +68,15 @@ export default function Rsvp() {
     setBusy(response);
     await sleep(reduced ? 0 : 650);
     const res = respondInvitation(token, response, response === 'accepted' && !isBlank(food) ? food : undefined);
+    if (!res.ok) { setBusy(null); toast.error('We couldn’t record your reply', res.error === 'expired' ? 'This invitation has expired.' : 'Please refresh and try again.'); return; }
+    await settled();
+    const refreshed = await loadGuest(token);
+    const persisted = useData.getState().lookupInvitation(token);
     setBusy(null);
-    if (!res.ok) { toast.error('We couldn’t record your reply', res.error === 'expired' ? 'This invitation has expired.' : 'Please refresh and try again.'); return; }
+    if (!refreshed || !persisted.ok || persisted.registration.rsvp !== response) {
+      toast.error('We couldn’t verify your reply', 'Please check your connection and try again. Your RSVP is confirmed only after it is saved.');
+      return;
+    }
     if (response === 'accepted') { setCelebrate(true); setEditingFood(false); toast.success('You’re confirmed', 'Your pass and event details are ready.'); }
     else toast.info('Thanks for letting us know', 'Your reply was sent to the organizer.');
   };

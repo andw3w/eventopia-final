@@ -136,7 +136,7 @@ export default function Assistant() {
         <div ref={endRef} />
       </div>
 
-      <form onSubmit={(e) => { e.preventDefault(); void ask(input); }} className="sticky bottom-[calc(var(--bottom-nav-h,0px)+0.5rem)] z-10 mt-auto rounded-2xl border border-line bg-surface p-2 shadow-lift md:bottom-4">
+      <form onSubmit={(e) => { e.preventDefault(); void ask(input); }} className="sticky bottom-2 z-10 mt-auto rounded-2xl border border-line bg-surface p-2 shadow-lift md:bottom-4">
         <div className="flex items-end gap-2">
           <Textarea rows={1} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void ask(input); } }} placeholder={linked ? `Ask about “${linked.title}”…` : 'e.g. Seminar for 150 on Dec 10, budget ₱1.7M — venue and plan?'} aria-label="Message the planning assistant" className="max-h-32 min-h-[44px] resize-none border-0 bg-transparent shadow-none focus:ring-0" />
           <Button type="submit" size="icon" aria-label="Send" disabled={!input.trim() || typing}><Send className="h-4 w-4" /></Button>

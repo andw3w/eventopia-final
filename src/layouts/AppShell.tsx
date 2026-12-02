@@ -7,7 +7,6 @@ import type { Role } from '@/types';
 import { cn } from '@/lib/utils';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
-import { MobileNav } from './MobileNav';
 import { CommandPalette } from './CommandPalette';
 import { Concierge } from '@/components/studio/Concierge';
 import { SuspenseReveal, RouteGate } from '@/components/skeletons/RouteSkeleton';
@@ -25,7 +24,7 @@ function FrozenOutlet() {
   return frozen;
 }
 
-/** Role workspace shell: grouped icon-rail sidebar on md+ (opens on hover; toggle on touch), bottom nav on phones. */
+/** Role workspace shell: grouped icon-rail sidebar on desktop and a website-style drawer on phones. */
 export function AppShell({ role }: { role: Role }) {
   const [search, setSearch] = useState(false);
   const loc = useLocation();
@@ -70,7 +69,6 @@ export function AppShell({ role }: { role: Role }) {
           </AnimatePresence>
         </main>
       </div>
-      <MobileNav role={role} />
       <CommandPalette open={search} onClose={() => setSearch(false)} role={role} />
       <Concierge role={role} />
     </div>

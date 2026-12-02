@@ -2,7 +2,7 @@
  * Transactional email.
  *
  * The app records every message in its `outbox` collection (so organizers can see exactly what guests
- * receive). This module delivers those records through SMTP or the server log.
+ * receive). This module delivers those records through SMTP.
  */
 import nodemailer, { type Transporter } from 'nodemailer';
 import { config } from './config';
@@ -32,23 +32,28 @@ export interface MailMessage {
   body: string;
 }
 
+export type MailDeliveryResult =
+  | { status: 'sent' }
+  | { status: 'failed'; reason: 'smtp_not_configured' | 'smtp_failed' };
+
 export async function sendMail(message: MailMessage): Promise<void> {
   const to = message.toName ? `"${message.toName.replace(/"/g, '')}" <${message.to}>` : message.to;
   const client = smtp();
-  if (!client) {
-    console.log(`\n[mail] ─────────────────────────────────────────────\n[mail] to: ${message.to}\n[mail] subject: ${message.subject}\n[mail] ${message.body.replace(/\n/g, '\n[mail] ')}\n[mail] ─────────────────────────────────────────────`);
-    return;
-  }
+  if (!client) throw new Error('SMTP is not configured; the email was not delivered.');
   await client.sendMail({ from: config.mailFrom, to, subject: message.subject, text: message.body });
 }
 
 /** Delivers a batch of outbox records without letting one bad address break the others. */
-export async function deliverOutbox(messages: Array<{ to: string; toName?: string; subject: string; body: string }>): Promise<void> {
+export async function deliverOutbox(messages: Array<{ to: string; toName?: string; subject: string; body: string }>): Promise<MailDeliveryResult[]> {
+  const results: MailDeliveryResult[] = [];
   for (const message of messages) {
     try {
       await sendMail(message);
+      results.push({ status: 'sent' });
     } catch (error) {
       console.error(`[mail] could not deliver "${message.subject}" to ${message.to}:`, (error as Error).message);
+      results.push({ status: 'failed', reason: config.smtpUrl ? 'smtp_failed' : 'smtp_not_configured' });
     }
   }
+  return results;
 }

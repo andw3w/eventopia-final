@@ -457,12 +457,30 @@ export async function runAction(
     }
 
     if (freshMail.length) {
-      await deliverOutbox(freshMail.map((message) => ({
+      const deliveryResults = await deliverOutbox(freshMail.map((message) => ({
         to: message.to,
         toName: message.toName,
         subject: message.subject,
         body: message.body,
       })));
+      const completedAt = new Date().toISOString();
+      const delivered = new Map<string, Row>();
+      freshMail.forEach((message, index) => {
+        const result = deliveryResults[index] ?? { status: 'failed' as const, reason: 'smtp_failed' as const };
+        delivered.set(String(message.id), {
+          ...message,
+          deliveryStatus: result.status,
+          deliveryError: result.status === 'failed' ? result.reason : undefined,
+          deliveredAt: result.status === 'sent' ? completedAt : undefined,
+        });
+      });
+      const outbox = state().outbox.map((message: Row) => delivered.get(String(message.id)) ?? message);
+      try {
+        await store.commit([...delivered.values()].map((message) => ({ collection: 'outbox', id: String(message.id), data: message })), []);
+      } catch (error) {
+        console.error('[action] email delivery status could not be persisted:', (error as Error).message);
+      }
+      state().hydrate({ outbox });
     }
 
     // Accounts created by an admin have no password yet: send a one-time set-password code.

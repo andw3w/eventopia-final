@@ -180,7 +180,7 @@ compressed with Brotli (or gzip). `/public/data` is `no-cache` + strong `ETag`; 
 
 1. Run `supabase/schema.sql` against the production project.
 2. `npm ci && npm run build` in `backend/`, then `npm run serve` (or point your platform at `dist/server.mjs`).
-3. Environment: `NODE_ENV=production`, `SUPABASE_*`, `APP_ORIGIN=https://your.site`,
+3. Environment: `NODE_ENV=production`, `DB_DRIVER=supabase`, `SUPABASE_*`, `APP_ORIGIN=https://your.site`,
    `PUBLIC_SITE_URL=https://your.site`, `COOKIE_SECURE=auto`, `TRUST_PROXY=true` if behind a proxy.
 4. Build the frontend with the same public origin baked in:
    `VITE_API_URL=https://api.your.site npm run build` (from the repository root). Rebuild whenever the API URL changes.
@@ -190,8 +190,8 @@ compressed with Brotli (or gzip). `/public/data` is `no-cache` + strong `ETag`; 
 5. Terminate TLS in front of the API and keep it on the same site as the app when possible (first-party cookie).
 6. Seed once: `npm run seed` (uses the `SEED_*` values; change them first).
 7. Email: configure `GMAIL_USER` and `GMAIL_APP_PASSWORD` (a Google App Password; 2-Step Verification must be on).
-   Set `MAIL_FROM` to the same Gmail address. `SMTP_URL`, when set, overrides the Gmail settings. Without SMTP
-   configuration, messages are recorded in the outbox and printed to the server log (development only).
+   Set `MAIL_FROM` to the same Gmail address. `SMTP_URL`, when set, overrides the Gmail settings. Without SMTP,
+   messages remain in the database outbox with a failed delivery status; they are not reported as sent.
 8. Google sign-in: create a Web OAuth Client ID in Google Cloud Console, allow the local frontend origin
    (`http://localhost:5173`) and deployed site origin, then set `GOOGLE_CLIENT_ID` in the backend environment.
    The frontend receives this public ID from `/auth/google/config`; no client secret is needed.
@@ -281,6 +281,6 @@ backend/
 | Sign-in works but the app says "Please sign in" | Cookie blocked: same-site? `APP_ORIGIN` exact origin? `COOKIE_SECURE` matches HTTPS? |
 | `CORS` error in the browser | Add the site origin to `APP_ORIGIN` (no trailing slash, exact scheme+host+port) |
 | No accounts after boot | Run `npm run seed` |
-| Emails don't arrive | Check the backend host's runtime logs for `[mail]` errors. Configure `GMAIL_USER` and `GMAIL_APP_PASSWORD`, and ensure outbound SMTP is allowed. |
+| Emails don't arrive | Check the outbox delivery status and backend logs for `[mail]` errors. Configure `GMAIL_USER` and `GMAIL_APP_PASSWORD`, and ensure outbound SMTP is allowed. |
 | `No staff accounts yet` warning | Expected on a fresh database before seeding |
 | Changes rejected with 403 | The action is admin-only, or the event belongs to another organizer |

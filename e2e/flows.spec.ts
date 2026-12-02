@@ -10,6 +10,18 @@ import { test, expect, STORAGE, uniq, seedEvent, rsvpTokens, apiAs } from './sup
 test.describe('organizer', () => {
   test.use({ storageState: STORAGE.organizer });
 
+  test('phone workspace uses a top navigation drawer instead of a bottom bar @phone', async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) >= 768, 'This navigation check targets phone layouts.');
+    await page.goto('/organizer');
+    await expect(page.locator('nav[aria-label="Primary"]')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Open navigation' }).click();
+    const navigation = page.getByRole('dialog', { name: 'Mobile navigation' });
+    await expect(navigation).toBeVisible();
+    await navigation.getByRole('link', { name: 'Schedule & speakers' }).click();
+    await expect(page).toHaveURL(/\/organizer\/schedule$/);
+    await expect(navigation).toBeHidden();
+  });
+
   test('the AI Concierge renders bold Markdown without exposing its markers', async ({ page }) => {
     await page.route('**/api/assistant/chat', (route) => route.fulfill({
       status: 200,
@@ -19,6 +31,10 @@ test.describe('organizer', () => {
     await page.goto('/organizer');
     await page.getByTestId('concierge-btn').click();
     const concierge = page.getByRole('dialog', { name: 'AI Event Concierge' });
+    await expect(concierge).toContainText('What would you like to work on: events, approvals, attendance, schedules, venues, or budgets?');
+    for (const topic of ['Events', 'Approvals', 'Attendance', 'Schedules', 'Venues', 'Budgets']) {
+      await expect(concierge.getByRole('button', { name: topic, exact: true })).toBeVisible();
+    }
     await concierge.getByRole('textbox', { name: 'Message the concierge' }).fill('Where do I create an event?');
     await concierge.getByRole('button', { name: 'Send' }).click();
     await expect(concierge.getByText('Use the Events page to create an event.')).toBeVisible();
@@ -223,6 +239,36 @@ test.describe('organizer', () => {
     expect(after.checkedInAt).toBeTruthy();
   });
 
+  test('a guest acceptance appears in the open scanner arrivals and their pass scans', async ({ page, browser, orgApi }) => {
+    const { event } = await seedEvent(orgApi, { access: 'invite' });
+    const name = 'Quick RSVP Guest';
+    const email = `quick.rsvp.${uniq()}@example.com`;
+    await orgApi.action('inviteGuests', event.id, [{ name, email }], orgApi.userId);
+    const token = (await rsvpTokens(orgApi, [email]))[email];
+    const ws = await orgApi.workspace();
+    const guestId = ws.users.find((u) => u.email === email)?.id;
+    const reg = ws.registrations.find((r) => r.eventId === event.id && r.userId === guestId)!;
+
+    await page.goto(`/organizer/scanner?event=${event.id}`);
+    const arrivals = page.getByTestId('arriving-guests');
+    await expect(arrivals).toContainText('0 waiting');
+
+    const guestContext = await browser.newContext();
+    const guestPage = await guestContext.newPage();
+    await guestPage.goto(`/rsvp/${token}`);
+    await guestPage.getByRole('button', { name: 'Joyfully accept' }).click();
+    await expect(guestPage.getByText('You’re on the guest list.')).toBeVisible();
+    await expect.poll(async () => (await orgApi.workspace()).registrations.find((r) => r.id === reg.id)?.rsvp).toBe('accepted');
+
+    await expect(arrivals).toContainText(name, { timeout: 10_000 });
+    await expect(arrivals).toContainText('1 waiting');
+    await page.getByRole('tab', { name: 'Enter code' }).click();
+    await page.getByLabel('Pass code').fill(reg.ticketCode);
+    await page.getByRole('button', { name: 'Verify' }).click();
+    await expect(page.getByTestId('scan-result')).toContainText('Verified · Admitted');
+    await guestContext.close();
+  });
+
   test('invites a guest directly; the guest declines, then accepts after all', async ({ page, browser, orgApi }) => {
     const { event } = await seedEvent(orgApi, { access: 'invite' });
     const email = `sam.lee.${uniq()}@example.com`;
@@ -234,7 +280,9 @@ test.describe('organizer', () => {
     await dialog.locator('#inv-e-0').fill(email);
     await dialog.getByRole('button', { name: 'Send invitation' }).click();
     await expect(dialog).toBeHidden();
+    await expect(page.getByText('1 email sent.')).toBeVisible();
     await expect(page.getByText('Sam Lee').first()).toBeVisible();
+    await expect(page.getByText(/email sent/).first()).toBeVisible();
 
     const token = (await rsvpTokens(orgApi, [email]))[email];
     const guest = await browser.newContext();

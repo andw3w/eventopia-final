@@ -75,7 +75,7 @@ export interface CampusEvent {
   requirements: string[];
   /** Public URL segment: /events/:slug. Stable once published (renaming an event keeps its URL). */
   slug: string;
-  /** Hours an RSVP invitation stays valid. Default: 7 days, capped at 24 h before doors (see invitationExpiry). */
+  /** Hours an RSVP invitation stays valid. Default: 24 hours, capped at 24 h before doors (see invitationExpiry). */
   inviteExpiryHours?: number;
   /** Extra questions the organizer asks on the public application form. */
   questions?: string[];
@@ -404,6 +404,9 @@ export interface OutboxMessage {
   /** Link included in the message (may contain a one-time token for invitations). */
   link?: string;
   createdAt: string;
+  deliveryStatus?: 'queued' | 'sent' | 'failed';
+  deliveryError?: 'smtp_not_configured' | 'smtp_failed';
+  deliveredAt?: string;
 }
 
 

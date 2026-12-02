@@ -18,6 +18,7 @@ import { clearAllWithUndo, markAllReadWithUndo, markAlertsSeen } from '@/lib/ale
 import { Tooltip } from '@/components/animated/Tooltip';
 import { useSignOut } from '@/components/brand/SignOut';
 import { SwitchPill } from '@/components/motion/SwitchPill';
+import { MobileNav } from './MobileNav';
 
 export function Topbar({ role, onSearch }: { role: Role; onSearch: () => void }) {
   const user = useCurrentUser();
@@ -35,6 +36,7 @@ export function Topbar({ role, onSearch }: { role: Role; onSearch: () => void })
   return (
     <header className="sticky top-0 z-30 border-b border-sage/35 bg-ivory/85 backdrop-blur-xl backdrop-saturate-150 dark:border-line dark:bg-bg/85" style={{ paddingTop: 'var(--safe-top)' }}>
       <div className="flex h-[60px] items-center gap-2 px-[var(--space-page)] md:h-[68px] md:gap-3">
+        <MobileNav role={role} />
         <Link to={base} className="press rounded-xl md:hidden" aria-label="Eventopia — go to dashboard"><LogoMark size={30} /></Link>
 
         {/* Animated breadcrumb */}
