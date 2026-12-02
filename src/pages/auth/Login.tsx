@@ -148,7 +148,7 @@ function LoginForm() {
         </div>
         <MagneticButton type="submit" size="lg" fullWidth loading={isSubmitting && !welcome} done={!!welcome} strength={0} radius={0} className="active:translate-y-px">Sign in</MagneticButton>
       </form>}
-      <GoogleAuthFlow onSuccess={finishGoogleLogin} onVerificationChange={setGooglePending} />
+      <GoogleAuthFlow buttonText="Sign in with Google" onSuccess={finishGoogleLogin} onVerificationChange={setGooglePending} />
     </>
   );
 }
@@ -235,7 +235,7 @@ function RegisterForm() {
 
   return (
     <>
-      <GoogleAuthFlow onSuccess={finishGoogleSignup} onVerificationChange={setGooglePending} />
+      <GoogleAuthFlow buttonText="Sign up with Google" onSuccess={finishGoogleSignup} onVerificationChange={setGooglePending} />
       {!googlePending && (
         <>
           <div className="flex items-center gap-3 text-xs font-medium text-muted">

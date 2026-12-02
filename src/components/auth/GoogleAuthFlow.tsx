@@ -12,6 +12,11 @@ interface GoogleCredentialResponse {
   credential: string;
 }
 
+interface GooglePromptNotification {
+  isNotDisplayed: () => boolean;
+  isSkippedMoment: () => boolean;
+}
+
 interface GoogleIdentityApi {
   initialize: (options: {
     client_id: string;
@@ -19,13 +24,7 @@ interface GoogleIdentityApi {
     auto_select?: boolean;
     cancel_on_tap_outside?: boolean;
   }) => void;
-  renderButton: (element: HTMLElement, options: {
-    theme: 'outline';
-    size: 'large';
-    text: 'continue_with';
-    shape: 'rectangular';
-    width: number;
-  }) => void;
+  prompt: (momentListener?: (notification: GooglePromptNotification) => void) => void;
   cancel: () => void;
 }
 
@@ -36,11 +35,12 @@ declare global {
 }
 
 interface GoogleAuthFlowProps {
+  buttonText: 'Sign in with Google' | 'Sign up with Google';
   onSuccess: (user: User) => void;
   onVerificationChange: (pending: boolean) => void;
 }
 
-export function GoogleAuthFlow({ onSuccess, onVerificationChange }: GoogleAuthFlowProps) {
+export function GoogleAuthFlow({ buttonText, onSuccess, onVerificationChange }: GoogleAuthFlowProps) {
   const [clientId, setClientId] = useState<string | null>(null);
   const [configLoaded, setConfigLoaded] = useState(false);
   const [configError, setConfigError] = useState<string | null>(null);
@@ -56,7 +56,6 @@ export function GoogleAuthFlow({ onSuccess, onVerificationChange }: GoogleAuthFl
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const button = useRef<HTMLDivElement>(null);
   const busyRef = useRef(false);
   const onSuccessRef = useRef(onSuccess);
   const onVerificationChangeRef = useRef(onVerificationChange);
@@ -133,9 +132,8 @@ export function GoogleAuthFlow({ onSuccess, onVerificationChange }: GoogleAuthFl
   }, [googleStart]);
 
   useEffect(() => {
-    const element = button.current;
     const googleId = window.google?.accounts.id;
-    if (!clientId || !scriptReady || !element || !googleId || step !== 'google') return;
+    if (!clientId || !scriptReady || !googleId || step !== 'google') return;
 
     googleId.initialize({
       client_id: clientId,
@@ -143,18 +141,24 @@ export function GoogleAuthFlow({ onSuccess, onVerificationChange }: GoogleAuthFl
       auto_select: false,
       cancel_on_tap_outside: true,
     });
-    googleId.renderButton(element, {
-      theme: 'outline',
-      size: 'large',
-      text: 'continue_with',
-      shape: 'rectangular',
-      width: Math.floor(element.getBoundingClientRect().width) || 320,
-    });
-    return () => {
-      googleId.cancel();
-      element.replaceChildren();
-    };
+    return () => googleId.cancel();
   }, [clientId, receiveCredential, scriptReady, step]);
+
+  const startGoogleSignIn = () => {
+    setError(null);
+    const googleId = window.google?.accounts.id;
+    if (!googleId) {
+      setError('Google sign-in is still loading. Please try again.');
+      return;
+    }
+    googleId.prompt((notification) => {
+      if (notification.isNotDisplayed()) {
+        setError('Google sign-in could not open. Check that this site is an authorized JavaScript origin in Google Cloud.');
+      } else if (notification.isSkippedMoment()) {
+        setError('Google sign-in was not completed. Choose an account and try again.');
+      }
+    });
+  };
 
   const verifyCode = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -203,7 +207,20 @@ export function GoogleAuthFlow({ onSuccess, onVerificationChange }: GoogleAuthFl
           </div>
           {configLoaded && clientId && (
             <div className="min-h-10">
-              <div ref={button} className="flex justify-center" />
+              <button
+                type="button"
+                disabled={!scriptReady || busy}
+                onClick={startGoogleSignIn}
+                className="flex min-h-14 w-full items-center justify-center gap-3 rounded-xl border border-sage/50 bg-surface px-5 text-sm font-semibold text-ink transition-[background-color,border-color,box-shadow] hover:border-champagne/55 hover:bg-surface2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/25 dark:bg-[#1D2223] dark:text-ivory dark:hover:bg-[#252A2B]"
+              >
+                <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" aria-hidden="true">
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.22 3.31v2.77h3.58c2.09-1.92 3.28-4.74 3.28-8.09z" />
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.58-2.77c-.98.66-2.23 1.06-3.7 1.06-2.84 0-5.25-1.91-6.1-4.48H2.22v2.84C4.03 20.53 7.7 23 12 23z" />
+                  <path fill="#FBBC05" d="M5.9 14.15c-.22-.66-.35-1.37-.35-2.15s.13-1.49.35-2.15V7.01H2.22C1.43 8.6 1 10.27 1 12s.43 3.4 1.22 4.99l3.68-2.84z" />
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.27 14.97 1 12 1 7.7 1 4.03 3.47 2.22 7.01l3.68 2.84C6.75 7.28 9.16 5.38 12 5.38z" />
+                </svg>
+                <span>{buttonText}</span>
+              </button>
               {(!scriptReady || busy) && (
                 <p className="mt-2 text-center text-xs text-muted" role="status">
                   {scriptError ? 'Google sign-in could not load. Try again or use email and password.' : busy ? 'Checking your Google account…' : 'Loading Google sign-in…'}
