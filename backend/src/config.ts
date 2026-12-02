@@ -107,7 +107,7 @@ function loadConfig(): Config {
     smtpUrl,
     mailFrom,
     geminiApiKey: text(process.env.GEMINI_API_KEY),
-    geminiModel: text(process.env.GEMINI_MODEL, 'gemini-2.5-flash'),
+    geminiModel: text(process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite'),
     // Abuse limits. They are generous for a shared demo/venue network; tune without a redeploy of the code.
     rate: {
       actionsPerMinute: integer(process.env.RATE_ACTIONS_PER_MINUTE, 300),

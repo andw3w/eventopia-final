@@ -124,7 +124,7 @@ The app never sends email. The `outbox` collection is a record of messages for d
 ## AI assistant
 
 The floating Concierge and organizer Planning Assistant call `POST /assistant/chat`. Configure `GEMINI_API_KEY`
-only on the backend; `GEMINI_MODEL` is optional (defaults to `gemini-2.5-flash`). The backend builds context from
+only on the backend; `GEMINI_MODEL` is optional (defaults to `gemini-3.5-flash-lite`). The backend builds context from
 the signed-in user's accessible events and includes aggregate registrations, budget totals, venue details, schedule
 and task counts. It does not send guest names, emails, RSVP tokens, ticket codes, or credentials. Answers do not
 perform actions; actionable planning cards are still calculated and applied through the existing Eventopia workflow.

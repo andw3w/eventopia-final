@@ -187,7 +187,7 @@ compressed with Brotli (or gzip). `/public/data` is `no-cache` + strong `ETag`; 
    Set `MAIL_FROM` to the same Gmail address. `SMTP_URL`, when set, overrides the Gmail settings. Without SMTP
    configuration, messages are recorded in the outbox and printed to the server log (development only).
 8. AI assistant: set `GEMINI_API_KEY` in the backend deployment environment (never in a frontend `VITE_*` variable).
-    `GEMINI_MODEL` defaults to `gemini-2.5-flash`. Only role-scoped event summaries, aggregate counts and planning
+    `GEMINI_MODEL` defaults to `gemini-3.5-flash-lite`. Only role-scoped event summaries, aggregate counts and planning
     data are sent; guest names, emails, RSVP links, ticket codes and credentials are excluded.
 9. Test the deployed origin before the demo: `GET /healthz`, sign in (cookie survives a reload), load `/workspace`,
    and open an RSVP link from a real email — links use `PUBLIC_SITE_URL`, so that value must be the live site.
