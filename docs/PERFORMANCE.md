@@ -90,6 +90,8 @@ once per page load); identical in-flight GETs shared (keyed by URL + headers + a
 for writes); the public catalogue is reused across public pages for 60 s and then revalidated with its ETag (304, no
 body) — and invalidated after any change that can affect it (publish, event/venue/session/platform edits).
 
+The organizer inbox refreshes every 30 seconds while the tab is visible and immediately when the tab becomes visible again.
+
 **Smaller responses:** br/gz for JSON ≥ 1 KB; `/workspace` carries only the newest 100 activity entries (older ones
 are paged on demand).
 

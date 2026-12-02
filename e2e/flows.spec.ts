@@ -17,6 +17,8 @@ test.describe('organizer', () => {
     await page.getByRole('button', { name: 'Open navigation' }).click();
     const navigation = page.getByRole('dialog', { name: 'Mobile navigation' });
     await expect(navigation).toBeVisible();
+    const box = await navigation.boundingBox();
+    expect(box?.height).toBeGreaterThan((page.viewportSize()?.height ?? 0) * 0.9);
     await navigation.getByRole('link', { name: 'Schedule & speakers' }).click();
     await expect(page).toHaveURL(/\/organizer\/schedule$/);
     await expect(navigation).toBeHidden();

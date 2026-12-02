@@ -15,6 +15,8 @@ import { useSeo } from '@/hooks/useSeo';
 import { flatNav, ROLE_SHORT } from './nav';
 import { loadInbox } from '@/store/sync';
 
+const INBOX_REFRESH_MS = 30_000;
+
 /**
  * Keeps rendering the route it was mounted with. Lets the outgoing page fade out
  * with its own content while the router has already moved on.
@@ -43,7 +45,7 @@ export function AppShell({ role }: { role: Role }) {
       void loadInbox().catch((error) => console.error('[inbox] refresh failed:', error));
     };
     refresh();
-    const timer = window.setInterval(refresh, 10_000);
+    const timer = window.setInterval(refresh, INBOX_REFRESH_MS);
     document.addEventListener('visibilitychange', refresh);
     return () => {
       window.clearInterval(timer);

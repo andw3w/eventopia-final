@@ -29,7 +29,7 @@ const CLOSE_GRACE = 60;
 const GLIDE = { type: 'tween', duration: 0.32, ease: [0.16, 1, 0.3, 1] } as const;
 
 /**
- * Workspace sidebar (md+; phones use the bottom bar in MobileNav).
+ * Workspace sidebar (md+; phones use the navigation drawer in MobileNav).
  *
  * States: a 72px icon rail at rest; expanded (248px) while hovered, while keyboard focus is inside,
  * or when pinned with the toggle. Pinned (≥1024px) pushes the page; hover/focus expansion floats

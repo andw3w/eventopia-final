@@ -168,6 +168,16 @@ test.describe('page loads', () => {
 
   test.describe('signed in', () => {
     test.use({ storageState: STORAGE.organizer });
+
+    test('an idle workspace does not poll the inbox every 10 seconds', async ({ page }) => {
+      const log = new ApiLog(page);
+      await page.goto('/organizer');
+      await page.waitForLoadState('networkidle');
+      const initialInboxReads = log.gets('/workspace/inbox').length;
+      await page.waitForTimeout(12_000);
+      expect(log.gets('/workspace/inbox')).toHaveLength(initialInboxReads);
+    });
+
     test('the workspace loads once, with no duplicate or unneeded requests', async ({ page }) => {
       const log = new ApiLog(page);
       await page.goto('/organizer');
