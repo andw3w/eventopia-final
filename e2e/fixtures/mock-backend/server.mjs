@@ -384,7 +384,7 @@ async function handle(req, res) {
   const body = await readBody(req);
   if (path === '/auth/login') {
     const email = String(body.email ?? '').trim().toLowerCase();
-    const u = pick('users').find((x) => x.email.toLowerCase() === email);
+    const u = pick('users').find((x) => x.email.toLowerCase() === email && x.role !== 'participant');
     if (!u || !checkPassword(String(body.password ?? ''), db.credentials[u.id])) return fail(res, 401, 'That email and password don’t match.');
     if (u.status === 'suspended') return fail(res, 403, 'This account is suspended. Contact the platform administrator.');
     if (u.role === 'participant') return fail(res, 403, 'Guests don’t sign in — use the link in your invitation email.');
@@ -394,7 +394,7 @@ async function handle(req, res) {
   if (path === '/auth/register') {
     const name = String(body.name ?? '').trim(), email = String(body.email ?? '').trim().toLowerCase(), password = String(body.password ?? '');
     if (!name || !/^\S+@\S+\.\S+$/.test(email) || password.length < 8) return fail(res, 422, 'Please check your name, email and password (8+ characters).');
-    if (pick('users').some((u) => u.email.toLowerCase() === email)) return fail(res, 409, 'An account with this email already exists.');
+    if (pick('users').some((u) => u.email.toLowerCase() === email && u.role !== 'participant')) return fail(res, 409, 'An account with this email already exists.');
     const t = nowISO();
     const u = { id: `u-${randomBytes(5).toString('hex')}`, name, email, role: 'organizer', department: String(body.company ?? '').trim() || name,
       jobTitle: String(body.jobTitle ?? '').trim() || undefined, status: 'active', review: 'pending', joinedAt: t, lastActiveAt: t };

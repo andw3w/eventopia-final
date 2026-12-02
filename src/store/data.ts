@@ -412,7 +412,7 @@ export const useData = create<DataState>()(
           let userId = input.userId;
           if (!userId) {
             const email = (input.email || '').trim().toLowerCase();
-            const found = get().users.find((u) => u.email.toLowerCase() === email);
+            const found = get().users.find((u) => u.role === 'participant' && u.email.toLowerCase() === email);
             if (found) userId = found.id;
             // Guest record only — no password, no sign-in.
             else userId = get().addUser({ name: input.name!.trim(), email, role: 'participant', department: input.department || 'Walk-in guest', status: 'active' }, actorId).id;

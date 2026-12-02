@@ -10,6 +10,22 @@ import { test, expect, STORAGE, uniq, seedEvent, rsvpTokens, apiAs } from './sup
 test.describe('organizer', () => {
   test.use({ storageState: STORAGE.organizer });
 
+  test('the AI Concierge renders bold Markdown without exposing its markers', async ({ page }) => {
+    await page.route('**/api/assistant/chat', (route) => route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ reply: 'Use the **Events** page to create an event.' }),
+    }));
+    await page.goto('/organizer');
+    await page.getByTestId('concierge-btn').click();
+    const concierge = page.getByRole('dialog', { name: 'AI Event Concierge' });
+    await concierge.getByRole('textbox', { name: 'Message the concierge' }).fill('Where do I create an event?');
+    await concierge.getByRole('button', { name: 'Send' }).click();
+    await expect(concierge.getByText('Use the Events page to create an event.')).toBeVisible();
+    await expect(concierge.locator('strong')).toHaveText('Events');
+    await expect(concierge).not.toContainText('**');
+  });
+
   test('the wizard warns as soon as capacity goes past what the venue holds @phone', async ({ page }) => {
     const venueName = `Garden Room ${uniq()}`;
     await page.goto('/organizer/events/new');

@@ -19,7 +19,7 @@ import type { MailMessage } from '../src/mailer';
 
 process.env.DB_DRIVER = 'file';
 
-const [{ createAuthRouter }, { state }] = await Promise.all([
+const [{ createAuthRouter }, { putRow, state }] = await Promise.all([
   import('../src/auth'),
   import('../src/domain'),
 ]);
@@ -49,10 +49,19 @@ class MemoryAuthStore implements Persistence {
   async activityPage(_query: ActivityQuery): Promise<ActivityPage> { return { items: [], nextCursor: null, total: 0 }; }
 }
 
-test('Google signup verifies a hashed email code before creating the organizer and signing in', async () => {
+test('Google signup preserves an invited guest record while creating and signing into an organizer account', async () => {
   const store = new MemoryAuthStore();
   const email = `google.${process.pid}.${Date.now()}@example.test`;
   const credential = 'valid-test-google-id-token';
+  const invitedGuest = {
+    id: `guest-${process.pid}-${Date.now()}`,
+    name: 'Invited Guest',
+    email,
+    role: 'participant',
+    department: 'Guest',
+    status: 'active',
+  };
+  putRow('users', invitedGuest);
   const delivered: MailMessage[] = [];
   const app = express();
   app.use(express.json(), createAuthRouter(store, {
@@ -95,7 +104,7 @@ test('Google signup verifies a hashed email code before creating the organizer a
     const stored = await store.getGoogleSignupCode(email);
     assert.ok(stored);
     assert.notEqual(stored.hash, code);
-    assert.equal(state().users.some((user) => user.email === email), false);
+    assert.equal(state().users.some((user) => user.email === email && user.role !== 'participant'), false);
 
     const wrongCode = code === '000000' ? '000001' : '000000';
     const rejected = await fetch(`${base}/auth/google/verify`, {
@@ -121,7 +130,9 @@ test('Google signup verifies a hashed email code before creating the organizer a
     assert.equal(await store.getGoogleSignupCode(email), null);
     assert.equal(store.sessions.size, 1);
     assert.ok(store.credentials.has(String(body.user.id)));
+    assert.ok(state().users.some((user) => user.id === invitedGuest.id && user.role === 'participant'));
 
+    putRow('users', invitedGuest);
     const signedIn = await fetch(`${base}/auth/google/start`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -134,6 +145,59 @@ test('Google signup verifies a hashed email code before creating the organizer a
       { requiresVerification: false, id: body.user.id, email },
     );
     assert.equal(store.sessions.size, 2);
+  } finally {
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => error ? reject(error) : resolve());
+    });
+  }
+});
+
+test('an invited participant can create and sign into a password organizer account with the same email', async () => {
+  const store = new MemoryAuthStore();
+  const email = `invited.${process.pid}.${Date.now()}@example.test`;
+  const invitedGuest = {
+    id: `guest-${process.pid}-${Date.now()}`,
+    name: 'Invited Guest',
+    email,
+    role: 'participant',
+    department: 'Guest',
+    status: 'active',
+  };
+  putRow('users', invitedGuest);
+  const app = express();
+  app.use(express.json(), createAuthRouter(store));
+  const server = app.listen(0, '127.0.0.1');
+
+  try {
+    await new Promise<void>((resolve, reject) => {
+      server.once('listening', resolve);
+      server.once('error', reject);
+    });
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const base = `http://127.0.0.1:${address.port}`;
+    const password = 'Organizer123!';
+    const registration = await fetch(`${base}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Invited Organizer', email, password }),
+    });
+    assert.equal(registration.status, 200);
+    const registered = await registration.json() as { user: Record<string, unknown> };
+    assert.equal(registered.user.role, 'organizer');
+    assert.equal(registered.user.email, email);
+    assert.ok(state().users.some((user) => user.id === invitedGuest.id && user.role === 'participant'));
+
+    putRow('users', invitedGuest);
+    const login = await fetch(`${base}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    assert.equal(login.status, 200);
+    const signedIn = await login.json() as { user: Record<string, unknown> };
+    assert.equal(signedIn.user.id, registered.user.id);
+    assert.equal(signedIn.user.role, 'organizer');
   } finally {
     await new Promise<void>((resolve, reject) => {
       server.close((error) => error ? reject(error) : resolve());

@@ -118,6 +118,13 @@ function route(text: string, role: Role): string {
   return 'insight';
 }
 
+function renderAssistantText(text: string) {
+  return text.split(/(\*\*[\s\S]+?\*\*)/g).map((part, index) => {
+    const bold = /^\*\*([\s\S]+)\*\*$/.exec(part);
+    return bold ? <strong key={index}>{bold[1]}</strong> : part.replace(/\*\*/g, '');
+  });
+}
+
 export function Concierge({ role }: { role: Role }) {
   const open = useUI((s) => s.conciergeOpen);
   const set = useUI((s) => s.set);
@@ -197,7 +204,7 @@ export function Concierge({ role }: { role: Role }) {
               {msgs.map((m) => (
                 <motion.div key={m.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }} className={cn('flex', m.from === 'me' ? 'justify-end' : 'justify-start')}>
                   <div className={cn('max-w-[85%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-[0.84rem] leading-relaxed', m.from === 'me' ? 'rounded-br-md bg-forest text-ivory dark:bg-champagne dark:text-forest' : 'rounded-bl-md border border-sage/35 bg-surface2/70 text-ink')}>
-                    {m.text}
+                    {m.from === 'ai' ? renderAssistantText(m.text) : m.text}
                     {m.links && <div className="mt-2 flex flex-wrap gap-1.5">{m.links.map((l) => <button key={l.to + l.label} onClick={() => { navigate(l.to); set({ conciergeOpen: false }); }} className="inline-flex items-center gap-1 rounded-full border border-champagne/60 bg-surface px-2.5 py-1 text-[0.72rem] font-semibold text-gold-ink hover:bg-champagne/15 dark:text-champagne">{l.label}<ArrowUpRight className="h-3 w-3" /></button>)}</div>}
                   </div>
                 </motion.div>

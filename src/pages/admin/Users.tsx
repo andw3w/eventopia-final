@@ -170,7 +170,11 @@ function UserForm({ open, user, onClose }: { open: boolean; user: User | null; o
   const { users, addUser, updateUser } = useData();
   const { register, handleSubmit, reset, setError, formState: { errors } } = useForm<V>({ resolver: zodResolver(schema), values: user ? { name: user.name, email: user.email, role: user.role, department: user.department, studentId: user.studentId ?? '', status: user.status } : { name: '', email: '', role: 'participant', department: '', studentId: '', status: 'active' } });
   const submit = async (v: V) => {
-    if (users.some((u) => u.email.toLowerCase() === v.email.toLowerCase() && u.id !== user?.id)) return setError('email', { message: 'Email already in use.' });
+    if (users.some((u) => (
+      u.email.toLowerCase() === v.email.toLowerCase()
+      && u.id !== user?.id
+      && (u.role === 'participant') === (v.role === 'participant')
+    ))) return setError('email', { message: 'Email already in use.' });
     if (user) { updateUser(user.id, { ...v, studentId: v.studentId || undefined }, me.id); toast.success('User updated', v.name); }
     else if (v.role === 'participant') { addUser({ ...v, studentId: v.studentId || undefined }, me.id); toast.success('Guest record created', `${v.name} has no sign-in — guests use RSVP links.`); }
     else { addUser({ ...v, studentId: v.studentId || undefined }, me.id); toast.success('Account created', `${v.name} will receive an email to set a password.`); }

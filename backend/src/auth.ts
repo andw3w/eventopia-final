@@ -175,16 +175,15 @@ export function createAuthRouter(store: Persistence, dependencies: GoogleAuthDep
     if (!identity) return fail(res, 401, 'Google could not verify this account. Please try again.');
 
     const user = domain.state().users.find(
-      (candidate: Row) => String(candidate.email ?? '').toLowerCase() === identity.email,
+      (candidate: Row) => String(candidate.email ?? '').toLowerCase() === identity.email && candidate.role !== 'participant',
     ) as Row | undefined;
     if (user) {
       if (user.status === 'suspended') return fail(res, 403, 'This account is suspended. Contact the platform administrator.');
-      if (user.role === 'participant') return fail(res, 403, 'Guests don’t sign in — use the link in your invitation email.');
       return serialize(async () => {
         const current = domain.state().users.find(
-          (candidate: Row) => String(candidate.email ?? '').toLowerCase() === identity.email,
+          (candidate: Row) => String(candidate.email ?? '').toLowerCase() === identity.email && candidate.role !== 'participant',
         ) as Row | undefined;
-        if (!current || current.status === 'suspended' || current.role === 'participant') {
+        if (!current || current.status === 'suspended') {
           return fail(res, 403, 'This account can’t sign in with Google.');
         }
         const touched = domain.touchUser(current.id) ?? current;
@@ -262,7 +261,7 @@ export function createAuthRouter(store: Persistence, dependencies: GoogleAuthDep
       }
 
       if (domain.state().users.some(
-        (candidate: Row) => String(candidate.email ?? '').toLowerCase() === identity.email,
+        (candidate: Row) => String(candidate.email ?? '').toLowerCase() === identity.email && candidate.role !== 'participant',
       )) {
         await store.deleteGoogleSignupCode(identity.email);
         return fail(res, 409, 'An account with this email already exists. Sign in with Google instead.');
@@ -302,7 +301,7 @@ export function createAuthRouter(store: Persistence, dependencies: GoogleAuthDep
     }
 
     const user = domain.state().users.find(
-      (candidate: Row) => String(candidate.email ?? '').toLowerCase() === email,
+      (candidate: Row) => String(candidate.email ?? '').toLowerCase() === email && candidate.role !== 'participant',
     ) as Row | undefined;
     const credential = user ? await store.getCredential(user.id) : null;
 
@@ -344,10 +343,12 @@ export function createAuthRouter(store: Persistence, dependencies: GoogleAuthDep
       return fail(res, 422, 'Please check your name, email and password (8+ characters).');
     }
 
-    // The uniqueness check and the insert are one serialised step, so two concurrent sign-ups with the
-    // same email cannot both succeed.
+    // Guest records may share an email with an organizer, but two staff accounts cannot.
+    // Keep that check and the insert serialised so concurrent staff sign-ups cannot race.
     return serialize(async () => {
-      if (domain.state().users.some((candidate: Row) => String(candidate.email ?? '').toLowerCase() === email)) {
+      if (domain.state().users.some(
+        (candidate: Row) => String(candidate.email ?? '').toLowerCase() === email && candidate.role !== 'participant',
+      )) {
         return fail(res, 409, 'An account with this email already exists.');
       }
 
@@ -427,7 +428,9 @@ export function createAuthRouter(store: Persistence, dependencies: GoogleAuthDep
       return fail(res, 429, 'Too many attempts. Please wait a few minutes and try again.');
     }
 
-    const user = domain.state().users.find((candidate: Row) => String(candidate.email ?? '').toLowerCase() === email);
+    const user = domain.state().users.find(
+      (candidate: Row) => String(candidate.email ?? '').toLowerCase() === email && candidate.role !== 'participant',
+    );
     const stored = await store.getResetCode(email);
     if (!user || (user.role !== 'admin' && user.role !== 'organizer') || !stored || Date.parse(stored.expires_at) < Date.now() || !verifySecret(code, stored)) {
       return fail(res, 400, 'That code is invalid or has expired.');
