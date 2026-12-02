@@ -26,6 +26,10 @@ export function certDataFor(s: S, reg: Registration, tplOverride?: CertificateTe
   };
 }
 
+export function isCertificateReleased(s: Pick<DataSnapshot, 'certificateTemplates'>, reg: Registration): boolean {
+  return !!s.certificateTemplates.find((template) => template.eventId === reg.eventId)?.releasedRegistrationIds?.includes(reg.id);
+}
+
 /** Look up a certificate code in the loaded workspace data. */
 export function verifyCertificate(s: S & Pick<DataSnapshot, 'registrations'>, code: string) {
   const c = code.trim().toUpperCase().replace(/^EVENTOPIA-CERT\|/, '').split('|')[0];

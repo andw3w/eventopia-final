@@ -212,7 +212,9 @@ function guestSlice(token) {
     invitations: [inv], registrations: reg ? [reg] : [], users: s.users.filter((u) => u.id === inv.guestId),
     events: event ? [event] : [], venues: event ? s.venues.filter((v) => v.id === event.venueId) : [],
     sessions: of('sessions'), tables: reg?.tableId ? s.tables.filter((t) => t.id === reg.tableId) : [],
-    evaluationForms: of('evaluationForms').filter((f) => f.published), certificateTemplates: of('certificateTemplates'),
+    evaluationForms: of('evaluationForms').filter((f) => f.published),
+    evaluationResponses: s.evaluationResponses.filter((response) => response.eventId === inv.eventId && response.userId === inv.guestId),
+    certificateTemplates: of('certificateTemplates'),
     // Platform settings carry the company logo shown on guest pages (no personal data).
     platform: s.platform,
   };
@@ -289,7 +291,7 @@ const NEVER = new Set(['hydrate', 'merge', 'clearData', 'notify', 'log', 'sendMa
  * Argument position of the acting user for actions that take one. The server never trusts the id the browser
  * sends there: it is replaced with the signed-in user (so logs, ownership and "skip yourself" rules are real).
  */
-const ACTOR_ARG = { bulkUpdateUsers: 2, createTasksBatch: 2, updateUser: 2, saveTask: 1, bulkDecide: 2, bulkCheckIn: 1, decideRegistration: 2, autoSeat: 1, markInboxMessageRead: 1 };
+const ACTOR_ARG = { bulkUpdateUsers: 2, createTasksBatch: 2, updateUser: 2, saveTask: 1, bulkDecide: 2, bulkCheckIn: 1, decideRegistration: 2, notifyCertificates: 2, autoSeat: 1, markInboxMessageRead: 1 };
 /** Profile fields anyone may change on their own account (everything else on a user is admin-only). */
 const SELF_FIELDS = new Set(['name', 'phone', 'department', 'bio', 'avatar', 'jobTitle', 'interests']);
 

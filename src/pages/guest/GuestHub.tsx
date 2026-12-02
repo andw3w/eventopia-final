@@ -9,7 +9,8 @@ import { PassCard } from '@/components/studio/PassCard';
 import { Tabs } from '@/components/ui/Misc';
 import { EvalFormView } from '@/pages/organizer/Evaluations';
 import { isEligibleForCertificate } from '@/lib/selectors';
-import { certDataFor } from '@/lib/certs';
+import { certDataFor, isCertificateReleased } from '@/lib/certs';
+import { defaultGuestFeedbackForm } from '@/lib/evaluations';
 import { downloadCertificate, downloadTicketPDF } from '@/lib/pdf';
 import { ticketPayload } from '@/components/ui/QR';
 import { eventIcs, statusOf } from '@/lib/publicEvents';
@@ -18,7 +19,7 @@ import { cn, fmtDate, fmtTime, timeRange } from '@/lib/utils';
 import { GuestLoading, GuestShell, useBranding } from './GuestShell';
 import { CompanyLogo, showsIn } from '@/components/guest/CompanyLogo';
 import { dietarySummary } from '@/lib/dietary';
-import { useGuestData } from '@/store/sync';
+import { settled, useGuestData } from '@/store/sync';
 import { InviteProblem } from './Rsvp';
 
 type Tab = 'overview' | 'schedule' | 'pass' | 'after';
@@ -36,6 +37,7 @@ export default function GuestHub() {
   const view = useMemo(() => state.lookupInvitation(token), [token, state]);
   const [tab, setTab] = useState<Tab>('overview');
   const [busy, setBusy] = useState(false);
+  const [submittingFeedback, setSubmittingFeedback] = useState(false);
   const reduced = useReducedMotionPref();
   const branding = useBranding();
   useSeo({ title: view.ok ? `${view.event.title} — your event page` : 'Your event page', index: false });
@@ -49,9 +51,11 @@ export default function GuestHub() {
   const sessions = state.sessions.filter((x) => x.eventId === e.id).sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
   const status = statusOf(r, inv);
   const past = new Date(`${e.date}T${e.endTime}:00`).getTime() < Date.now();
-  const form = state.evaluationForms.find((f) => f.eventId === e.id && f.published);
+  const form = state.evaluationForms.find((f) => f.eventId === e.id && f.published)
+    ?? (!state.evaluationForms.some((f) => f.eventId === e.id) ? defaultGuestFeedbackForm(e.id, e.title) : undefined);
   const answered = !!form && state.evaluationResponses.some((x) => x.formId === form.id && x.userId === g.id);
   const cert = isEligibleForCertificate(state, r);
+  const certificateReleased = isCertificateReleased(state, r);
   const tableMates = table ? state.registrations.filter((x) => x.tableId === table.id && x.id !== r.id && x.status === 'approved').length : 0;
   const daysTo = Math.ceil((new Date(`${e.date}T${e.startTime}:00`).getTime() - Date.now()) / 86400_000);
 
@@ -172,15 +176,28 @@ export default function GuestHub() {
               {!form ? <p className="mt-3 text-muted">The organizer hasn’t opened a feedback form for this event.</p>
                 : answered ? <p className="mt-3 flex items-center gap-2 font-semibold text-success"><CheckCircle2 className="h-5 w-5" aria-hidden />Thank you — your feedback was sent.</p>
                   : !r.checkedInAt ? <p className="mt-3 text-muted">Feedback opens for guests who checked in at the event.</p>
-                    : <div className="mt-4"><p className="mb-4 text-sm text-muted">{form.intro}</p><EvalFormView form={form} onSubmit={(a) => { state.submitEvaluation(form.id, g.id, a); toast.success('Thank you for your feedback'); }} /></div>}
+                    : <div className="mt-4"><p className="mb-4 text-sm text-muted">{form.intro}</p><EvalFormView form={form} submitting={submittingFeedback} onSubmit={async (answers) => {
+                      setSubmittingFeedback(true);
+                      try {
+                        state.submitEvaluation(form.id, g.id, answers);
+                        await settled();
+                        toast.success('Thank you for your feedback', 'The organizer has been notified.');
+                      } catch (error) {
+                        toast.error('Feedback could not be submitted', error instanceof Error ? error.message : 'Please try again.');
+                      } finally {
+                        setSubmittingFeedback(false);
+                      }
+                    }} /></div>}
             </div>
             <div className="glass rounded-[26px] p-6 sm:p-8">
               <h2 className="flex items-center gap-2 font-display text-2xl text-ink"><Award className="h-6 w-6 text-gold dark:text-champagne" aria-hidden />Certificate of attendance</h2>
-              {cert.eligible ? (
+              {cert.eligible && certificateReleased ? (
                 <>
                   <p className="mt-3 text-muted">Your certificate is ready. It carries a verification code the organizer can confirm.</p>
                   <button type="button" onClick={certPdf} disabled={busy} className="pill-champagne mt-6 !h-12 !text-[0.95rem]"><Download className="h-4 w-4" aria-hidden />Download certificate</button>
                 </>
+              ) : cert.eligible ? (
+                <p className="mt-3 text-muted">You’re eligible. The organizer will notify you when your certificate is released.</p>
               ) : (
                 <ul className="mt-4 space-y-2 text-sm">
                   <Req ok={cert.attended} label="Checked in at the event" />

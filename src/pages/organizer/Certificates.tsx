@@ -6,7 +6,7 @@ import { useCurrentUser } from '@/store/session';
 import { useMyEvents, useEventParam } from '@/hooks/useMyEvents';
 import { PageHeader, Card, CardHeader, EmptyState, Avatar, Tabs } from '@/components/ui/Misc';
 import { Button, ButtonLink } from '@/components/ui/Button';
-import { Field, Input, Switch } from '@/components/ui/Field';
+import { Checkbox, Field, Input, Switch } from '@/components/ui/Field';
 import { Badge } from '@/components/ui/Badge';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { EventPicker } from '@/components/event/EventPicker';
@@ -18,6 +18,8 @@ import { cn, fmtDate, sleep } from '@/lib/utils';
 import { toast } from '@/store/toast';
 import type { Registration } from '@/types';
 import { TabPanel } from '@/components/animated/TabPanel';
+import { errorMessage } from '@/api';
+import { loadWorkspace, settled } from '@/store/sync';
 
 export default function Certificates() {
   const me = useCurrentUser()!;
@@ -30,11 +32,18 @@ export default function Certificates() {
   const [tpl, setTpl] = useState<CertificateTemplate | null>(null);
   const [tab, setTab] = useState<'design' | 'recipients' | 'verify'>('design');
   const [busy, setBusy] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   useEffect(() => { if (event) setTpl(saved ?? defaultTemplate(event.id, event.title, me.name)); }, [eventId, saved, event?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => setSelectedIds([]), [eventId]);
   const dirty = !!tpl && JSON.stringify(tpl) !== JSON.stringify(saved);
   const rows = useMemo(() => registrations.filter((r) => r.eventId === eventId && r.status === 'approved').map((r) => ({ r, el: isEligibleForCertificate(state, r) })), [registrations, eventId, state]);
   const eligible = rows.filter((x) => x.el.eligible);
+  const releasedIds = new Set(saved?.releasedRegistrationIds ?? []);
+  const emailedIds = new Set(state.outbox.filter((message) => message.kind === 'certificate' && message.deliveryStatus === 'sent').map((message) => message.registrationId));
+  const queuedIds = new Set(state.outbox.filter((message) => message.kind === 'certificate' && message.deliveryStatus === 'queued').map((message) => message.registrationId));
+  const releaseable = eligible.filter((x) => !releasedIds.has(x.r.id) || (!emailedIds.has(x.r.id) && !queuedIds.has(x.r.id)));
+  const selected = releaseable.filter((x) => selectedIds.includes(x.r.id));
 
   if (!event || !tpl) return <div><PageHeader title="Certificates" /><Card><EmptyState icon={Award} title="No published events" action={<ButtonLink to="/organizer/events">My events</ButtonLink>} /></Card></div>;
   const sample = certDataFor(state, rows[0]?.r ?? ({ id: 'preview', eventId: event.id, userId: '' } as Registration), tpl, rows[0] ? undefined : 'Participant Name')!;
@@ -42,12 +51,44 @@ export default function Certificates() {
   const save = () => { if (!tpl.title.trim() || !tpl.body.trim()) return toast.error('Title and body are required'); saveCertificateTemplate(tpl, me.id); toast.success('Template saved'); };
   const dl = async (r: Registration) => { if (dirty) save(); setBusy(r.id); const d = certDataFor(state, r, tpl); if (d) await downloadCertificate(d); setBusy(null); };
   const done = eventPhase(event) === 'completed';
+  const toggleSelected = (id: string, checked: boolean) => setSelectedIds((current) =>
+    checked ? [...new Set([...current, id])] : current.filter((value) => value !== id),
+  );
+  const releaseSelected = async () => {
+    if (!selected.length) return;
+    setBusy('release');
+    try {
+      if (dirty) save();
+      const result = notifyCertificates(event.id, selected.map(({ r }) => r.id), me.id);
+      if (!result.registrationIds.length) {
+        toast.info('No certificates released', 'The selected participants may no longer be eligible.');
+        return;
+      }
+      await settled();
+      await loadWorkspace();
+      const mail = useData.getState().outbox.filter((message) => result.mailIds.includes(message.id));
+      const delivered = mail.filter((message) => message.deliveryStatus === 'sent').length;
+      const notDelivered = result.registrationIds.length - delivered;
+      setSelectedIds((current) => current.filter((id) => !result.registrationIds.includes(id)));
+      if (notDelivered === 0) {
+        toast.success(`Released to ${delivered} participant(s)`, 'Certificate emails were sent to their Gmail inboxes.');
+      } else {
+        toast.error('Some certificate emails were not delivered', `${delivered} sent; ${notDelivered} not confirmed. Check the email outbox and backend SMTP settings.`);
+      }
+    } catch (error) {
+      toast.error('Certificate release could not be completed', errorMessage(error));
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const columns: Column<(typeof rows)[number]>[] = [
+    { key: 'select', header: <Checkbox label="Select all eligible participants" checked={releaseable.length > 0 && selected.length === releaseable.length} indeterminate={selected.length > 0 && selected.length < releaseable.length} onChange={(checked) => setSelectedIds(checked ? releaseable.map(({ r }) => r.id) : [])} />, cell: ({ r, el }) => <Checkbox label={`Select ${users.find((u) => u.id === r.userId)?.name ?? 'participant'}`} checked={selectedIds.includes(r.id)} disabled={!el.eligible || emailedIds.has(r.id) || queuedIds.has(r.id)} onChange={(checked) => toggleSelected(r.id, checked)} /> },
     { key: 'n', header: 'Participant', cell: ({ r }) => { const u = users.find((x) => x.id === r.userId); return <div className="flex items-center gap-2.5"><Avatar name={u?.name ?? '?'} src={u?.avatar} size={30} /><div><p className="font-medium">{u?.name}</p><p className="text-xs text-muted">{u?.department}</p></div></div>; }, sort: ({ r }) => users.find((x) => x.id === r.userId)?.name ?? '' },
     { key: 'a', header: 'Attended', cell: ({ el }) => <Check ok={el.attended} /> },
     { key: 'e', header: 'Evaluated', cell: ({ el }) => el.hasForm ? <Check ok={el.evaluated} /> : <span className="text-xs text-muted">no form</span> },
     { key: 's', header: 'Status', cell: ({ el }) => <Badge tone={el.eligible ? 'success' : 'neutral'} dot>{el.eligible ? 'Eligible' : 'Not yet'}</Badge>, sort: ({ el }) => (el.eligible ? 0 : 1) },
+    { key: 'released', header: 'Release', cell: ({ r }) => <Badge tone={emailedIds.has(r.id) ? 'success' : releasedIds.has(r.id) ? 'warning' : 'neutral'}>{emailedIds.has(r.id) ? 'Emailed' : queuedIds.has(r.id) ? 'Sending' : releasedIds.has(r.id) ? 'Email failed · retry' : 'Not released'}</Badge> },
     { key: 'd', header: <span className="sr-only">Download</span>, cell: ({ r, el }) => <div className="text-right"><Button size="sm" variant="ghost" disabled={!el.eligible} loading={busy === r.id} icon={<Download className="h-4 w-4" />} onClick={() => dl(r)}>PDF</Button></div> },
   ];
 
@@ -94,15 +135,19 @@ export default function Certificates() {
       {tab === 'recipients' && (
         <div className="space-y-4">
           <Card className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center">
-            <div className="flex-1"><p className="font-semibold">{eligible.length} of {rows.length} approved participants are eligible</p><p className="text-sm text-muted">{done ? 'Release to notify eligible participants that their certificates are ready in their Event Passport.' : 'This event has not finished yet — eligibility updates as people check in and evaluate.'}</p></div>
+            <div className="flex-1"><p className="font-semibold">{eligible.length} of {rows.length} approved participants are eligible · {selected.length} selected</p><p className="text-sm text-muted">{done ? 'Choose who should receive a private Event Passport link by email. Released participants can download their certificate there.' : 'This event has not finished yet — eligibility updates as people check in and evaluate.'}</p></div>
             <Button variant="secondary" disabled={!eligible.length} loading={busy === 'all'} icon={<Download className="h-4 w-4" />} onClick={async () => { setBusy('all'); for (const x of eligible) { const d = certDataFor(state, x.r, tpl); if (d) await downloadCertificate(d); await sleep(300); } setBusy(null); toast.success('Certificates downloaded', `${eligible.length} saved`); }}>Download all</Button>
-            <Button disabled={!eligible.length || !saved} icon={<Send className="h-4 w-4" />} onClick={() => { const n = notifyCertificates(event.id, me.id); toast.success(`Released to ${n} participant(s)`, 'In-app notifications sent.'); }}>Release & notify</Button>
+            <div className="flex gap-2">
+              <Button variant="ghost" disabled={!releaseable.length} onClick={() => setSelectedIds(releaseable.map(({ r }) => r.id))}>Select eligible</Button>
+              <Button disabled={!selected.length || !saved || busy === 'release'} loading={busy === 'release'} icon={<Send className="h-4 w-4" />} onClick={releaseSelected}>Release & email</Button>
+            </div>
           </Card>
           {!saved && <p className="text-sm text-warning">Save the template first to release certificates.</p>}
+          {!!saved && dirty && <p className="text-sm text-warning">Your template has unsaved changes. Save it before releasing certificates.</p>}
           <DataTable rows={rows} columns={columns} rowKey={(x) => x.r.id} initialSort={{ key: 's', dir: 'asc' }}
             empty={<EmptyState icon={Award} title="No approved participants" />}
             mobileCard={({ r, el }) => { const u = users.find((x) => x.id === r.userId); return (
-              <div className="flex items-center gap-3"><Avatar name={u?.name ?? '?'} size={36} /><div className="min-w-0 flex-1"><p className="truncate font-semibold">{u?.name}</p><p className="flex gap-3 text-xs text-muted"><span>Attended <Check ok={el.attended} /></span>{el.hasForm && <span>Evaluated <Check ok={el.evaluated} /></span>}</p></div>
+              <div className="flex items-center gap-3"><Checkbox label={`Select ${u?.name ?? 'participant'}`} checked={selectedIds.includes(r.id)} disabled={!el.eligible || emailedIds.has(r.id) || queuedIds.has(r.id)} onChange={(checked) => toggleSelected(r.id, checked)} /><Avatar name={u?.name ?? '?'} size={36} /><div className="min-w-0 flex-1"><p className="truncate font-semibold">{u?.name}</p><p className="flex gap-3 text-xs text-muted"><span>Attended <Check ok={el.attended} /></span>{el.hasForm && <span>Evaluated <Check ok={el.evaluated} /></span>}</p><p className="mt-1 text-xs text-muted">{emailedIds.has(r.id) ? 'Email sent' : queuedIds.has(r.id) ? 'Email sending' : releasedIds.has(r.id) ? 'Email failed · can retry' : 'Not released'}</p></div>
                 <Button size="sm" variant={el.eligible ? 'primary' : 'ghost'} disabled={!el.eligible} loading={busy === r.id} onClick={() => dl(r)} aria-label="Download certificate"><Download className="h-4 w-4" /></Button></div>); }} />
         </div>
       )}

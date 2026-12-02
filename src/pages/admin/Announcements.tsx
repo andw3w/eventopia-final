@@ -131,7 +131,7 @@ function Templates() {
         <div className="grid gap-4 xl:grid-cols-2">
           <div className="space-y-4 rounded-[22px] border border-ink/10 bg-surface/80 p-5">
             <Field label="Subject" htmlFor="tp-s"><Input placeholder="Email subject" id="tp-s" value={draft.subject} disabled={!editable} onChange={(e) => setDraft({ ...draft, subject: e.target.value })} /></Field>
-            <Field label="Body" htmlFor="tp-b" hint="Placeholders: {{name}} {{event}} {{date}} {{time}} {{venue}} {{organizer}} {{link}} {{reference}} {{expires}}"><Textarea placeholder="Write the email body…" id="tp-b" rows={11} value={draft.body} disabled={!editable} onChange={(e) => setDraft({ ...draft, body: e.target.value })} className="font-mono text-[0.82rem]" /></Field>
+            <Field label="Body" htmlFor="tp-b" hint="Placeholders: {{name}} {{event}} {{date}} {{time}} {{venue}} {{organizer}} {{link}} {{reference}} {{expires}} {{feedback}}"><Textarea placeholder="Write the email body…" id="tp-b" rows={11} value={draft.body} disabled={!editable} onChange={(e) => setDraft({ ...draft, body: e.target.value })} className="font-mono text-[0.82rem]" /></Field>
             {editable && <div className="flex flex-wrap gap-2"><Button variant="lime" onClick={save} disabled={!dirty}>Save template</Button><Button variant="ghost" icon={<RotateCcw className="h-4 w-4" />} onClick={reset}>Restore default</Button></div>}
           </div>
           <div className="rounded-[22px] border border-ink/10 bg-ivory p-5 text-forest" aria-label="Preview">

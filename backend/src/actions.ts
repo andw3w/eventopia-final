@@ -102,7 +102,7 @@ const ACTOR_ARG: Record<string, number> = {
   saveForm: 1,
   setFormPublished: 2,
   saveCertificateTemplate: 1,
-  notifyCertificates: 1,
+  notifyCertificates: 2,
   issueInvitation: 1,
   inviteGuests: 2,
   revokeInvitation: 1,
@@ -241,10 +241,17 @@ function authorise(name: string, args: any[], user: ActionRequestUser | null): A
     }
     if (name === 'submitEvaluation') {
       const form = state().evaluationForms.find((row: Row) => row.id === args[0]);
-      const registration = form
-        ? state().registrations.find((row: Row) => row.eventId === form.eventId && row.userId === args[1] && row.status === 'approved')
+      const formId = String(args[0] ?? '');
+      const fallbackEventId = formId.startsWith('eventopia-feedback-') ? formId.slice('eventopia-feedback-'.length) : '';
+      const fallbackAllowed = !form && !!fallbackEventId && !state().evaluationForms.some((row: Row) => row.eventId === fallbackEventId);
+      const eventId = form?.eventId ?? (fallbackAllowed ? fallbackEventId : '');
+      const registration = eventId
+        ? state().registrations.find((row: Row) =>
+          row.eventId === eventId && row.userId === args[1] && row.status === 'approved' && row.checkedInAt &&
+          row.rsvp !== 'invited' && row.rsvp !== 'declined',
+        )
         : undefined;
-      if (!form?.published || !registration) return { status: 404, body: { message: 'Not found.' } };
+      if ((!form?.published && !fallbackAllowed) || !registration) return { status: 404, body: { message: 'Not found.' } };
     }
     return null;
   }

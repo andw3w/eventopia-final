@@ -175,6 +175,7 @@ export function guestSlice(token: string) {
     sessions: ofEvent('sessions'),
     tables: registration?.tableId ? current.tables.filter((table: Row) => table.id === registration.tableId) : [],
     evaluationForms: ofEvent('evaluationForms').filter((form: Row) => form.published),
+    evaluationResponses: current.evaluationResponses.filter((response: Row) => response.eventId === invitation.eventId && response.userId === invitation.guestId),
     certificateTemplates: ofEvent('certificateTemplates'),
     platform: current.platform,
   };

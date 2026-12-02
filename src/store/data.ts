@@ -8,15 +8,18 @@
  */
 import { create } from 'zustand';
 import type {
-  Activity, AppNotification, CampusEvent, CertificateTemplate, DataSnapshot, EvaluationForm, Expense, NotificationType,
+  Activity, AppNotification, CampusEvent, CertificateTemplate, DataSnapshot, EvaluationForm, Expense, Invitation, NotificationType,
   OutboxMessage, Registration, Reservation, Session, Task, TeamMember, TicketTier, User, Venue,
 } from '@/types';
 import { DATA_KEYS, emptySnapshot } from '@/types';
 import { overlaps, ticketCode, uid, todayYMD, fmtDate, timeRange, money, uniqueSlug } from '@/lib/utils';
 import { createWorkflowActions, isConfirmed, type WorkflowActions } from './workflow';
-import { renderTemplate } from '@/lib/mail';
+import { absLink, renderTemplate } from '@/lib/mail';
 import { referenceCode } from '@/lib/crypto';
 import { isEligibleForCertificate } from '@/lib/selectors';
+import { DEFAULT_FEEDBACK_FORM_PREFIX, defaultGuestFeedbackForm } from '@/lib/evaluations';
+import { makeInvitation } from '@/lib/invitations';
+import { sha256HexSync } from '@/lib/sha256';
 
 export type ScanResult =
   | { status: 'success'; registration: Registration; user?: User; event?: CampusEvent }
@@ -99,7 +102,7 @@ interface Actions extends WorkflowActions {
   setFormPublished: (id: string, published: boolean, actorId: string) => void;
   submitEvaluation: (formId: string, userId: string, answers: Record<string, string | number>) => void;
   saveCertificateTemplate: (t: CertificateTemplate, actorId: string) => void;
-  notifyCertificates: (eventId: string, actorId: string) => number;
+  notifyCertificates: (eventId: string, registrationIds: string[], actorId: string) => { registrationIds: string[]; mailIds: string[]; links: { registrationId: string; link: string }[] };
   // notifications
   notify: (userId: string, type: NotificationType, title: string, message: string, link?: string) => void;
   markRead: (id: string) => void;
@@ -604,29 +607,147 @@ export const useData = create<DataState>()(
           }
         },
         submitEvaluation: (formId, userId, answers) => {
-          const f = get().evaluationForms.find((x) => x.id === formId);
-          if (!f) return;
+          let f = get().evaluationForms.find((x) => x.id === formId);
+          if (!f && formId.startsWith(DEFAULT_FEEDBACK_FORM_PREFIX)) {
+            const eventId = formId.slice(DEFAULT_FEEDBACK_FORM_PREFIX.length);
+            const event = ev(eventId);
+            const registration = get().registrations.find((r) => r.eventId === eventId && r.userId === userId && r.status === 'approved' && r.checkedInAt);
+            if (!event || !registration || get().evaluationForms.some((x) => x.eventId === eventId)) return;
+            f = defaultGuestFeedbackForm(event.id, event.title, now());
+            set((s) => ({ evaluationForms: [f!, ...s.evaluationForms] }));
+          }
+          if (!f?.published) return;
+          const registration = get().registrations.find((r) => r.eventId === f!.eventId && r.userId === userId && r.status === 'approved' && r.checkedInAt);
+          if (!registration) return;
           if (get().evaluationResponses.some((r) => r.formId === formId && r.userId === userId)) return;
-          set((s) => ({ evaluationResponses: [{ id: uid('er'), formId, eventId: f.eventId, userId, answers, submittedAt: now() }, ...s.evaluationResponses] }));
+          const submittedAnswers: Record<string, string | number> = {};
+          for (const question of f.questions) {
+            const value = answers?.[question.id];
+            if (question.type === 'rating' && typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 5) submittedAnswers[question.id] = value;
+            else if (question.type === 'choice' && typeof value === 'string' && question.options?.includes(value)) submittedAnswers[question.id] = value;
+            else if (question.type === 'text' && typeof value === 'string') submittedAnswers[question.id] = value.slice(0, 1000);
+            if (question.required && (submittedAnswers[question.id] === undefined || submittedAnswers[question.id] === '')) {
+              throw new Error('Please answer all required evaluation questions.');
+            }
+          }
+          set((s) => ({ evaluationResponses: [{ id: uid('er'), formId, eventId: f.eventId, userId, answers: submittedAnswers, submittedAt: now() }, ...s.evaluationResponses] }));
           const e = ev(f.eventId);
           log(userId, 'evaluation', `submitted an evaluation for ${e?.title}`);
-          const reg = get().registrations.find((r) => r.eventId === f.eventId && r.userId === userId && r.status === 'approved');
-          if (reg && isEligibleForCertificate(get(), reg).eligible) {
+          if (isEligibleForCertificate(get(), registration).eligible && get().certificateTemplates.find((template) => template.eventId === registration.eventId)?.releasedRegistrationIds?.includes(registration.id)) {
             notify(userId, 'certificate', 'Certificate available', `Your certificate for “${e?.title}” is ready to download.`, '/guest/access');
           }
-          if (e) notify(e.organizerId, 'evaluation', 'New evaluation response', `${usr(userId)?.name} evaluated ${e.title}.`, '/organizer/evaluations');
+          const organizer = e && usr(e.organizerId);
+          if (e && organizer) {
+            const guest = usr(userId);
+            const summary = f.questions
+              .map((question) => `${question.label}: ${submittedAnswers[question.id] ?? 'No response'}`)
+              .join('\n')
+              .slice(0, 8000);
+            const link = `/organizer/evaluations?event=${encodeURIComponent(e.id)}`;
+            notify(e.organizerId, 'evaluation', 'New evaluation response', `${guest?.name ?? 'A participant'} submitted feedback for “${e.title}”.`, link);
+            const { subject, body } = renderTemplate(get().templates, 'evaluation_response', {
+              name: guest?.name ?? 'Participant',
+              event: e.title,
+              organizer: e.organizerName,
+              link: absLink(link),
+              feedback: summary,
+            });
+            sendMail({
+              kind: 'evaluation_response',
+              to: organizer.email,
+              toName: organizer.name,
+              guestId: userId,
+              eventId: e.id,
+              registrationId: registration.id,
+              subject,
+              body,
+              link,
+            });
+          }
         },
         saveCertificateTemplate: (t, actorId) => {
           set((s) => ({ certificateTemplates: [t, ...s.certificateTemplates.filter((x) => x.eventId !== t.eventId)] }));
           log(actorId, 'certificate', `saved certificate template for ${ev(t.eventId)?.title}`);
         },
-        notifyCertificates: (eventId, actorId) => {
+        notifyCertificates: (eventId, registrationIds, actorId) => {
           const e = ev(eventId);
           const state = get();
-          const eligible = state.registrations.filter((r) => r.eventId === eventId && isEligibleForCertificate(state, r).eligible);
-          eligible.forEach((r) => notify(r.userId, 'certificate', 'Certificate available', `Your certificate for “${e?.title}” is ready.`, '/guest/access'));
-          log(actorId, 'certificate', `released ${eligible.length} certificates for ${e?.title}`);
-          return eligible.length;
+          const template = state.certificateTemplates.find((item) => item.eventId === eventId);
+          if (!e || !template) throw new Error('Save a certificate template before releasing certificates.');
+          const selected = new Set(Array.isArray(registrationIds) ? registrationIds.filter((id) => typeof id === 'string').slice(0, 500) : []);
+          const released = new Set(template.releasedRegistrationIds ?? []);
+          const emailed = new Set(state.outbox.filter((message) => message.kind === 'certificate' && message.deliveryStatus === 'sent').map((message) => message.registrationId));
+          const queued = new Set(state.outbox.filter((message) => message.kind === 'certificate' && message.deliveryStatus === 'queued').map((message) => message.registrationId));
+          const candidates = state.registrations.filter((r) =>
+            selected.has(r.id) && r.eventId === eventId && (!released.has(r.id) || (!emailed.has(r.id) && !queued.has(r.id))) && isEligibleForCertificate(state, r).eligible,
+          );
+          const links: { registrationId: string; link: string }[] = [];
+          const mailIds: string[] = [];
+
+          for (const registration of candidates) {
+            const guest = usr(registration.userId);
+            if (!guest?.email) continue;
+
+            const invitation = state.invitations.find((item) => item.registrationId === registration.id && !item.revokedAt);
+            const savedLink = state.outbox
+              .filter((message) => message.registrationId === registration.id && message.link)
+              .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+              .map((message) => message.link!.match(/\/(?:rsvp|guest)\/([A-Za-z0-9_-]{20,})/)?.[1])
+              .find((token) => token && invitation?.tokenHash === sha256HexSync(token));
+
+            let token = savedLink;
+            if (!token) {
+              const issuedAt = now();
+              const { token: freshToken, inv: fresh } = makeInvitation(e, registration, issuedAt, {
+                response: 'accepted',
+                respondedAt: invitation?.respondedAt ?? issuedAt,
+                openedAt: invitation?.openedAt ?? issuedAt,
+                direct: invitation?.direct ?? registration.source === 'manual',
+              });
+              const next: Invitation = invitation
+                ? { ...invitation, ...fresh, response: 'accepted', respondedAt: invitation.respondedAt ?? issuedAt, openedAt: invitation.openedAt ?? issuedAt, sendCount: invitation.sendCount }
+                : { ...fresh, sendCount: 0 };
+              set((s) => ({ invitations: [next, ...s.invitations.filter((item) => item.registrationId !== registration.id)] }));
+              token = freshToken;
+              if (registration.rsvp !== 'accepted') {
+                set((s) => ({ registrations: s.registrations.map((item) => item.id === registration.id ? { ...item, rsvp: 'accepted' } : item) }));
+              }
+            }
+
+            const link = `/guest/${token}`;
+            const { subject, body } = renderTemplate(state.templates, 'certificate', {
+              name: guest.name.split(' ')[0],
+              event: e.title,
+              date: fmtDate(e.date, 'MMMM d, yyyy'),
+              organizer: e.organizerName,
+              link: absLink(link),
+            });
+            const mail = sendMail({
+              kind: 'certificate',
+              to: guest.email,
+              toName: guest.name,
+              guestId: guest.id,
+              eventId,
+              registrationId: registration.id,
+              subject,
+              body,
+              link,
+            });
+            mailIds.push(mail.id);
+            links.push({ registrationId: registration.id, link });
+            if (!released.has(registration.id)) {
+              notify(guest.id, 'certificate', 'Certificate available', `Your certificate for “${e.title}” is ready to download.`, link);
+            }
+            released.add(registration.id);
+          }
+
+          set((s) => ({
+            certificateTemplates: s.certificateTemplates.map((item) =>
+              item.eventId === eventId ? { ...item, releasedRegistrationIds: [...released] } : item,
+            ),
+          }));
+          log(actorId, 'certificate', `released ${links.length} certificates for ${e.title}`);
+          return { registrationIds: links.map((item) => item.registrationId), mailIds, links };
         },
 
         // ---------------------------------------------------------- notifications

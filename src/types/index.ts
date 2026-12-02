@@ -327,6 +327,7 @@ export interface CertificateTemplate {
   signatory2Title: string;
   style: 'classic' | 'modern' | 'minimal';
   requireEvaluation: boolean;
+  releasedRegistrationIds?: string[];
 }
 
 export type NotificationType =
@@ -400,7 +401,7 @@ export interface Invitation {
   direct?: boolean;
 }
 
-export type OutboxKind = 'application_received' | 'decision_approved' | 'decision_rejected' | 'invitation' | 'reminder' | 'link_resent' | 'rsvp_confirmed' | 'announcement';
+export type OutboxKind = 'application_received' | 'decision_approved' | 'decision_rejected' | 'invitation' | 'reminder' | 'link_resent' | 'rsvp_confirmed' | 'announcement' | 'certificate' | 'evaluation_response';
 
 /** Email record. The server delivers it; organizers can read the outbox to see what guests receive. */
 export interface OutboxMessage {

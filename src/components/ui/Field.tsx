@@ -170,15 +170,15 @@ export function Switch({ checked, onChange, label, description, id }: { checked:
   );
 }
 
-export function Checkbox({ checked, onChange, label, className, indeterminate }: { checked: boolean; onChange: (v: boolean) => void; label: string; className?: string; indeterminate?: boolean }) {
+export function Checkbox({ checked, onChange, label, className, indeterminate, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; className?: string; indeterminate?: boolean; disabled?: boolean }) {
   return (
-    <label className={cn('inline-flex cursor-pointer items-center justify-center', className)}>
+    <label className={cn('inline-flex items-center justify-center', disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer', className)}>
       <span className="sr-only">{label}</span>
       <input
-        type="checkbox" checked={checked}
+        type="checkbox" checked={checked} disabled={disabled}
         ref={(el) => { if (el) el.indeterminate = !!indeterminate; }}
         onChange={(e) => onChange(e.target.checked)}
-        className="h-[18px] w-[18px] cursor-pointer rounded border-line accent-[rgb(var(--c-brand))]"
+        className={cn('h-[18px] w-[18px] rounded border-line accent-[rgb(var(--c-brand))]', !disabled && 'cursor-pointer')}
       />
     </label>
   );

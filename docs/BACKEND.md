@@ -84,7 +84,7 @@ POST /actions/createEvent
 - `args` are the exact call arguments. `result` is the local return value, which carries any **ids the browser generated**. Reuse those ids so later actions refer to the same records.
 - **Validate and authorize everything.** Ignore client-supplied actor ids and use the session user. The route guards in the app only shape the UI.
 - A non-2xx response makes the app show "That change wasn't saved" and re-fetch `/workspace`, which rolls the screen back to the server state.
-- **Public actions** arrive from anonymous visitors and must be validated and rate-limited: `contactHost` accepts a message only for a published event (5 per IP / 10 min) and creates an organizer-scoped inbox record plus notification; RSVP and status actions must be authorized by their token or reference: `apply`, `respondInvitation` (`args[2]` = optional food preferences), `updateDietary` (token, preferences; confirmed guests only, until the event starts), `requestAccessLink`, `cancelRegistration` (status-page withdraw), `submitEvaluation`, and `lookupInvitation` with `args[1] === true` (marks the invitation *opened*). Pure `lookupInvitation` reads are never sent.
+- **Public actions** arrive from anonymous visitors and must be validated and rate-limited: `contactHost` accepts a message only for a published event (5 per IP / 10 min) and creates an organizer-scoped inbox record plus notification; RSVP and status actions must be authorized by their token or reference: `apply`, `respondInvitation` (`args[2]` = optional food preferences), `updateDietary` (token, preferences; confirmed guests only, until the event starts), `requestAccessLink`, `cancelRegistration` (status-page withdraw), `submitEvaluation` (published form or built-in guest feedback; approved, checked-in guest only), and `lookupInvitation` with `args[1] === true` (marks the invitation *opened*). Pure `lookupInvitation` reads are never sent.
 - **Venues:** any staff member may *add* a venue (`saveVenue` without an `id`, e.g. "Add a room" in the event wizard); the call returns the new id as `result`. Updating a venue (`saveVenue` with an `id`) and `deleteVenue` are admin-only. Every staff member's `/workspace` includes all venues, so a room added by one organizer can be picked by others.
 - **Food preferences** are stored on the registration as `dietary: { none, prefs[], allergies[], otherAllergies?, notes?, updatedAt }` (values listed in `src/lib/dietary.ts`). Accept only known `prefs`/`allergies` values, cap `otherAllergies` at 120 and `notes` at 200 characters, and show them only to the event's organizer and admins.
 - **Company logo:** `updatePlatform` (admin-only, *settings* level) can carry `rsvpBranding: { logo, logoDark, companyName, size, placement, plate, cobrand }`. `logo`/`logoDark` are `data:image/(png|jpeg|webp|svg+xml);base64,…` URLs up to 700 KB; reject anything else. A production server may prefer to move the image to a file store and save its URL instead. Serve SVG logos only through `<img>` (as the app does), never inline.
@@ -122,7 +122,7 @@ The app never sends email. The `outbox` collection is a record of messages for d
 - application received, approved and declined;
 - RSVP invitations;
 - access-link requests;
-- reminders, announcements and certificates;
+- reminders, announcements, selected certificate releases (email a private Event Passport link), and evaluation responses (email the organizer the feedback);
 - staff set-password links;
 - password-reset codes and Google sign-up verification codes.
 

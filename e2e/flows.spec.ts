@@ -345,6 +345,85 @@ test.describe('organizer', () => {
     await guestContext.close();
   });
 
+  test('organizer releases a certificate to selected participants by email', async ({ page, browser, orgApi }) => {
+    const { event } = await seedEvent(orgApi, { access: 'invite' });
+    const firstEmail = `certificate.one.${uniq()}@example.com`;
+    const secondEmail = `certificate.two.${uniq()}@example.com`;
+    await orgApi.action('inviteGuests', event.id, [
+      { name: 'Certificate One', email: firstEmail },
+      { name: 'Certificate Two', email: secondEmail },
+    ], orgApi.userId);
+    const tokens = await rsvpTokens(orgApi, [firstEmail, secondEmail]);
+    await orgApi.action('respondInvitation', tokens[firstEmail], 'accepted');
+    await orgApi.action('respondInvitation', tokens[secondEmail], 'accepted');
+    let workspace = await orgApi.workspace();
+    for (const email of [firstEmail, secondEmail]) {
+      const guestId = workspace.users.find((user) => user.email === email)?.id;
+      const registration = workspace.registrations.find((row) => row.eventId === event.id && row.userId === guestId)!;
+      await orgApi.action('checkIn', registration.id, 'list', orgApi.userId);
+    }
+    await orgApi.action('saveCertificateTemplate', {
+      eventId: event.id, title: 'Certificate of Attendance', subtitle: 'Presented to', body: 'For attending',
+      signatory1: 'Olivia Santos', signatory1Title: 'Organizer', signatory2: '', signatory2Title: '',
+      style: 'classic', requireEvaluation: false,
+    }, orgApi.userId);
+
+    await page.goto(`/organizer/certificates?event=${event.id}`);
+    await page.getByRole('tab', { name: /Recipients/ }).click();
+    await page.getByRole('row').filter({ hasText: 'Certificate One' }).getByRole('checkbox').check();
+    await page.getByRole('button', { name: 'Release & email' }).click();
+    await expect(page.getByText('Released to 1 participant(s)')).toBeVisible();
+
+    workspace = await orgApi.workspace();
+    const firstRegistration = workspace.registrations.find((row) => row.eventId === event.id && row.userId === workspace.users.find((u) => u.email === firstEmail)?.id)!;
+    const secondRegistration = workspace.registrations.find((row) => row.eventId === event.id && row.userId === workspace.users.find((u) => u.email === secondEmail)?.id)!;
+    const mail = workspace.outbox.find((message) => message.kind === 'certificate' && message.registrationId === firstRegistration.id);
+    expect(mail).toMatchObject({ to: firstEmail, deliveryStatus: 'sent' });
+    expect(mail?.link).toMatch(/^\/guest\//);
+    expect(workspace.outbox.some((message) => message.kind === 'certificate' && message.registrationId === secondRegistration.id)).toBe(false);
+    expect(workspace.certificateTemplates.find((template) => template.eventId === event.id)?.releasedRegistrationIds).toContain(firstRegistration.id);
+
+    const guestContext = await browser.newContext();
+    const guest = await guestContext.newPage();
+    await guest.goto(mail!.link);
+    await guest.getByRole('tab', { name: 'Feedback & certificate' }).click();
+    await expect(guest.getByRole('button', { name: 'Download certificate' })).toBeVisible();
+    await guestContext.close();
+  });
+
+  test('checked-in guests can submit built-in feedback and notify the organizer by email', async ({ browser, orgApi }) => {
+    const { event } = await seedEvent(orgApi, { access: 'invite' });
+    const email = `feedback.${uniq()}@example.com`;
+    await orgApi.action('inviteGuests', event.id, [{ name: 'Feedback Guest', email }], orgApi.userId);
+    const token = (await rsvpTokens(orgApi, [email]))[email];
+    await orgApi.action('respondInvitation', token, 'accepted');
+    let workspace = await orgApi.workspace();
+    const guestId = workspace.users.find((user) => user.email === email)?.id;
+    const registration = workspace.registrations.find((row) => row.eventId === event.id && row.userId === guestId)!;
+    await orgApi.action('checkIn', registration.id, 'list', orgApi.userId);
+
+    const guestContext = await browser.newContext();
+    const guest = await guestContext.newPage();
+    await guest.goto(`/guest/${token}`);
+    await guest.getByRole('tab', { name: 'Feedback & certificate' }).click();
+    await expect(guest.getByRole('radiogroup', { name: 'How was your overall experience?' })).toBeVisible();
+    await guest.getByRole('radio', { name: '5 stars' }).click();
+    await guest.getByLabel('What did you enjoy, or what could we improve?').fill('The event was well organized.');
+    await guest.getByRole('button', { name: 'Submit evaluation' }).click();
+    await expect(guest.getByText('Thank you — your feedback was sent.')).toBeVisible();
+
+    workspace = await orgApi.workspace();
+    const response = workspace.evaluationResponses.find((item) => item.eventId === event.id && item.userId === guestId);
+    expect(response?.answers).toMatchObject({ 'overall-rating': 5, 'guest-comment': 'The event was well organized.' });
+    expect(workspace.notifications).toContainEqual(expect.objectContaining({
+      userId: orgApi.userId, type: 'evaluation', link: `/organizer/evaluations?event=${event.id}`,
+    }));
+    expect(workspace.outbox).toContainEqual(expect.objectContaining({
+      kind: 'evaluation_response', to: 'organizer@eventopia.test', registrationId: registration.id, deliveryStatus: 'sent',
+    }));
+    await guestContext.close();
+  });
+
   test('revoked invitations disappear from every list but remain in history', async ({ page, orgApi }) => {
     const { event } = await seedEvent(orgApi, { access: 'invite' });
     const name = `Revoked Guest ${uniq()}`;
