@@ -1,0 +1,33 @@
+{
+  "name": "eventopia-backend",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Eventopia API — Node.js + Express + Supabase (Postgres)",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node scripts/build-engine.mjs && tsx watch src/index.ts",
+    "start": "node scripts/build-engine.mjs && tsx src/index.ts",
+    "build": "node scripts/build-engine.mjs && esbuild src/index.ts --bundle --platform=node --format=esm --target=node20 --packages=external --outfile=dist/server.mjs",
+    "serve": "node dist/server.mjs",
+    "seed": "node scripts/build-engine.mjs && tsx src/seed.ts",
+    "build:engine": "node scripts/build-engine.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.47.10",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "nodemailer": "^6.9.16"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.10.5",
+    "@types/nodemailer": "^6.4.17",
+    "esbuild": "^0.24.2",
+    "tsx": "^4.19.2",
+    "typescript": "5.6.3"
+  }
+}

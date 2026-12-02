@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#0F100D" />
+    <meta name="description" content="Eventopia — discover curated events, apply to attend, and receive a private RSVP invitation once the organizer approves you." />
+    <title>Eventopia</title>
+    <script>
+      /* Pre-paint (mirrors the defaults in src/store/ui.ts — dark theme; nothing is read from browser storage),
+         and decide whether the brand intro plays.
+         The intro plays on every full page load (opening the site, a refresh, a new tab); in-app navigation never
+         reloads the document, so it never repeats while browsing. Automated browsers skip it unless ?intro. */
+      (function () {
+        var h = document.documentElement;
+        h.classList.add('dark');
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) h.classList.add('boot-reduced');
+        var bot = navigator.webdriver && !/[?&]intro\b/.test(location.search);
+        if (bot) h.classList.add('boot-skip');
+      })();
+    </script>
+    <style>
+      /* ===== Brand intro — "First light" (every full page load; driven by src/boot.ts) =====
+         Painted from the HTML before any JS. The logo is the .boot-star SVG (swap its paths to change the mark)
+         and EVENTOPIA sits directly below it. Colours follow the visitor's theme. */
+      html { background: #F2EDEB; } html.dark { background: #0F100D; }
+      html.boot-skip #boot { display: none; }
+      /* Pin the intro's box model and transitions up front. Otherwise, when the app stylesheet arrives after first
+         paint (dev server; slow CSS), Tailwind's preflight changes every element's border (medium/none → 0/solid)
+         and the app-wide reduced-motion reset (transition-duration on *, i.e. "all" properties) turns that change
+         into a one-frame transition, flashing a 3px currentColor box around the star, the name and each letter. */
+      #boot, #boot *, #boot *::before, #boot *::after { box-sizing: border-box; border: 0 solid transparent; transition-property: opacity, transform; }
+      #boot { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; overflow: hidden; color: #151717;
+        font-family: 'Fraunces Variable', Georgia, serif; pointer-events: auto; }
+      html.dark #boot { color: #ECEAE6; }
+      #boot .boot-bg { position: absolute; inset: 0; background: #F2EDEB; transition: opacity .8s cubic-bezier(.45,0,.55,1); }
+      html.dark #boot .boot-bg { background: radial-gradient(80vmax 60vmax at 78% -8%, #1B1B1D 0%, #0F100D 58%, #0C0C0C 100%); }
+      /* Light: morning sun from the upper right + soft window-pane shadows. Dark: a spotlight beam + dust. */
+      #boot .boot-light { position: absolute; inset: -20%; opacity: 0; }
+      #boot .boot-light.l1 { background: radial-gradient(38% 46% at 82% 10%, rgb(255 252 247 / 1), rgb(250 246 242 / .4) 50%, transparent 74%); }
+      #boot .boot-light.l2 { background: linear-gradient(118deg, transparent 0 38%, rgb(205 199 196 / .6) 44%, transparent 52%), linear-gradient(118deg, transparent 0 58%, rgb(205 199 196 / .42) 62%, transparent 69%), linear-gradient(28deg, transparent 0 60%, rgb(212 206 203 / .4) 63%, transparent 68%); filter: blur(16px); }
+      html.dark #boot .boot-light.l1 { inset: -40% -10% -40% 30%; transform: rotate(32deg); filter: blur(28px);
+        background: linear-gradient(90deg, transparent, rgb(255 255 255 / .06) 25%, rgb(255 255 255 / .15) 50%, rgb(255 255 255 / .06) 72%, transparent); }
+      html.dark #boot .boot-light.l2 { filter: none; background-image:
+        radial-gradient(1.5px 1.5px at 72% 22%, rgb(255 255 255 / .7), transparent 60%), radial-gradient(1px 1px at 84% 40%, rgb(255 255 255 / .55), transparent 60%),
+        radial-gradient(1.5px 1.5px at 64% 62%, rgb(255 255 255 / .6), transparent 60%), radial-gradient(1px 1px at 90% 70%, rgb(255 255 255 / .5), transparent 60%),
+        radial-gradient(2px 2px at 78% 54%, rgb(207 182 143 / .55), transparent 60%), radial-gradient(1px 1px at 58% 30%, rgb(245 241 238 / .45), transparent 60%); }
+      #boot .boot-center { position: relative; display: flex; flex-direction: column; align-items: center; gap: clamp(16px, 2.6vmin, 24px); }
+      #boot .boot-star { width: clamp(58px, 9vmin, 86px); height: auto; overflow: visible; }
+      #boot .boot-star .o { fill: none; stroke: currentColor; stroke-width: .55; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+      #boot .boot-star .f { fill: currentColor; opacity: 0; transform-box: fill-box; transform-origin: center; }
+      #boot .boot-star .m { fill: #B49574; opacity: 0; transform-box: fill-box; transform-origin: center; }
+      html.dark #boot .boot-star .m { fill: #CFB68F; }
+      /* The intro's wordmark font is inlined (1.6 KB: Fraunces, only E V N T O P I A, at the exact axes below),
+         so the timeline never waits on the network and the name can never swap typeface mid-animation.
+         Regenerate: Fraunces full-normal → instance wght 500 / opsz 144 / SOFT 100 / WONK 1 → subset “EVENTOPIA”. */
+      @font-face { font-family: 'Eventopia Boot'; font-weight: 500; font-style: normal; font-display: block;
+        src: url(data:font/woff2;base64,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) format('woff2'); }
+      #boot .boot-word { display: flex; font-size: clamp(21px, 3.1vw, 33px); font-weight: 500; letter-spacing: .34em; padding-left: .34em; font-family: 'Eventopia Boot', 'Fraunces Variable', Georgia, serif;
+        font-variation-settings: 'opsz' 144, 'SOFT' 100; line-height: 1; }
+      #boot .boot-word span { display: inline-block; opacity: 0; transform: translateY(.5em); filter: blur(5px); }
+      #boot .boot-hair { position: relative; width: clamp(96px, 14vw, 150px); height: 1px; overflow: hidden; background: currentColor; opacity: .14; transition: opacity .3s ease; }
+      #boot .boot-hair i { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, #B49574, transparent); transform: translateX(-100%); }
+      html.dark #boot .boot-hair i { background: linear-gradient(90deg, transparent, #E2C9A5, transparent); }
+      /* The timeline starts (.boot-go) once the brand font is ready, so the name never swaps typeface mid-animation. */
+      #boot.boot-go .boot-light.l1 { animation: bootIn 1.3s cubic-bezier(.22,1,.36,1) .05s forwards; }
+      #boot.boot-go .boot-light.l2 { animation: bootIn 1.6s cubic-bezier(.22,1,.36,1) .2s forwards; }
+      #boot.boot-go .boot-star .o { animation: bootTrace .8s cubic-bezier(.65,0,.35,1) .1s forwards, bootOut .35s ease 1.05s forwards; }
+      #boot.boot-go .boot-star .f { animation: bootIgnite .5s cubic-bezier(.22,1,.36,1) .72s forwards; }
+      #boot.boot-go .boot-star .m { animation: bootMini .45s cubic-bezier(.22,1,.36,1) .98s forwards; }
+      #boot.boot-go .boot-word span { animation: bootLetter .62s cubic-bezier(.22,1,.36,1) forwards; }
+      #boot.boot-go .boot-hair i { animation: bootSweep 1.05s cubic-bezier(.45,0,.2,1) .95s forwards; }
+      @keyframes bootIn { to { opacity: 1; } }
+      @keyframes bootOut { to { opacity: 0; } }
+      @keyframes bootTrace { to { stroke-dashoffset: 0; } }
+      @keyframes bootIgnite { 0% { opacity: 0; transform: scale(.86); } 60% { opacity: 1; filter: drop-shadow(0 0 14px rgb(180 149 116 / .55)); } 100% { opacity: 1; transform: none; filter: drop-shadow(0 0 5px rgb(180 149 116 / .18)); } }
+      html.dark #boot .boot-star .f { filter: none; }
+      @keyframes bootIgniteD { 0% { opacity: 0; transform: scale(.86); } 60% { opacity: 1; filter: drop-shadow(0 0 16px rgb(255 255 255 / .5)); } 100% { opacity: 1; transform: none; filter: drop-shadow(0 0 6px rgb(255 255 255 / .16)); } }
+      html.dark #boot.boot-go .boot-star .f { animation-name: bootIgniteD; }
+      @keyframes bootMini { from { opacity: 0; transform: scale(.3) rotate(-45deg); } to { opacity: .92; transform: none; } }
+      @keyframes bootLetter { to { opacity: 1; transform: none; filter: none; } }
+      @keyframes bootSweep { to { transform: translateX(100%); } }
+      /* Handoff (every page, landing included): one gentle dissolve in place; nothing moves to the header. */
+      #boot.boot-out { pointer-events: none; opacity: 0; transition: opacity .6s cubic-bezier(.45,0,.55,1); }
+      #boot.boot-out .boot-center { transform: scale(.985); transition: transform .6s cubic-bezier(.45,0,.55,1); }
+      /* Reduced motion: a calm version that is still clearly a loading screen — no movement, only fades:
+         the light comes up, the star and the name fade in, the hairline glows, then one soft crossfade.
+         These rules carry !important + #boot specificity so the app-wide reduced-motion reset
+         (animation/transition-duration: .01ms on *) can't flatten the intro into a one-frame flash. */
+      html.boot-reduced #boot .boot-star .o { display: none; }
+      html.boot-reduced #boot .boot-star .f, html.boot-reduced #boot .boot-star .m, html.boot-reduced #boot .boot-word span { transform: none; filter: none; }
+      html.boot-reduced #boot.boot-go .boot-light { animation: bootIn .9s ease both !important; }
+      html.boot-reduced #boot.boot-go .boot-star .f { animation: bootFade .7s ease .1s both !important; }
+      html.boot-reduced #boot.boot-go .boot-star .m { animation: bootFadeM .6s ease .55s both !important; }
+      html.boot-reduced #boot.boot-go .boot-word span { animation: bootFade .7s ease .35s both !important; }
+      html.boot-reduced #boot.boot-go .boot-hair { animation: bootHair 1s ease .7s both !important; }
+      html.boot-reduced #boot .boot-hair i { display: none; }
+      html.boot-reduced #boot.boot-out { transition: opacity .5s ease !important; }
+      html.boot-reduced #boot.boot-out .boot-center { transform: none; transition: none !important; }
+      @keyframes bootFade { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes bootFadeM { from { opacity: 0; } to { opacity: .92; } }
+      @keyframes bootHair { from { opacity: .14; } to { opacity: .4; } }
+      /* Same protection for the full intro's exit if the app CSS ever lands mid-intro. */
+      html:not(.boot-reduced) #boot.boot-out { transition: opacity .6s cubic-bezier(.45,0,.55,1) !important; }
+      /* JS failure fail-safe only (the controller always removes the intro within 4s). */
+      #boot { animation: bootFailsafe 0s linear 9s forwards; }
+      @keyframes bootFailsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+    </style>
+    <noscript><style>#boot { display: none !important; }</style></noscript>
+</head>
+  <body>
+    <div id="boot" role="status" aria-label="Loading Eventopia">
+      <div class="boot-bg" aria-hidden="true"><div class="boot-light l1"></div><div class="boot-light l2"></div></div>
+      <div class="boot-center" aria-hidden="true">
+        <svg class="boot-star" viewBox="0 0 32 32"><path class="o" pathLength="1" d="M16 2c.8 8.3 3.2 12.8 14 14-10.8 1.2-13.2 5.7-14 14-.8-8.3-3.2-12.8-14-14C12.8 14.8 15.2 10.3 16 2Z"/><path class="f" d="M16 2c.8 8.3 3.2 12.8 14 14-10.8 1.2-13.2 5.7-14 14-.8-8.3-3.2-12.8-14-14C12.8 14.8 15.2 10.3 16 2Z"/><path class="m" d="M26 3.5c.25 2.3.9 3.3 3.5 3.6-2.6.3-3.25 1.3-3.5 3.6-.25-2.3-.9-3.3-3.5-3.6 2.6-.3 3.25-1.3 3.5-3.6Z"/></svg>
+        <div class="boot-word"><span style="animation-delay:0.25s">E</span><span style="animation-delay:0.32s">V</span><span style="animation-delay:0.39s">E</span><span style="animation-delay:0.46s">N</span><span style="animation-delay:0.53s">T</span><span style="animation-delay:0.60s">O</span><span style="animation-delay:0.67s">P</span><span style="animation-delay:0.74s">I</span><span style="animation-delay:0.81s">A</span></div>
+        <div class="boot-hair"><i></i></div>
+      </div>
+    </div>
+    <script>
+      /* Start the intro timeline once the brand font is ready (capped), so nothing re-renders mid-animation. */
+      (function () {
+        var b = document.getElementById('boot'); if (!b || document.documentElement.classList.contains('boot-skip')) return;
+        var go = function () { if (b.classList.contains('boot-go')) return; b.classList.add('boot-go'); window.__bootT0 = performance.now(); window.dispatchEvent(new Event('boot:go')); };
+        try { document.fonts.load('500 48px "Eventopia Boot"').then(go, go); } catch (e) { go(); }
+        setTimeout(go, 900);
+      })();
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

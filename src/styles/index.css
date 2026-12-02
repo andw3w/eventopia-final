@@ -1,0 +1,1005 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Metric-matched fallbacks: while web fonts load, Georgia/Arial are scaled to Fraunces/Inter's advance
+   widths (measured: Fraunces ≈ 0.969 × Georgia, Inter ≈ 1.078 × Arial), so the swap causes no reflow (CLS). */
+@font-face { font-family: 'Fraunces Fallback'; src: local('Georgia'), local('Times New Roman'), local('DejaVu Serif'); size-adjust: 96.9%; ascent-override: 97%; descent-override: 25%; line-gap-override: 0%; }
+@font-face { font-family: 'Jakarta Fallback'; src: local('Arial'), local('Helvetica'), local('Liberation Sans'); size-adjust: 104%; ascent-override: 98%; descent-override: 21%; line-gap-override: 0%; }
+
+/* ==========================================================
+   Eventopia design tokens
+   Light: warm ivory-grey canvas #F2EDEB, near-black ink #151717, champagne #E2C9A5, gold #B49574.
+   Dark (default): near-black #0F100D, cool slate cards #1D2223, ivory ink #E5E5E5, champagne #CFB68F.
+   No green in the palette. Status colours are muted and always paired with an icon and text.
+   Legacy token names are kept so every component re-skins at once:
+     forest → near-black #151717 (solid "inverse" surfaces; ink on champagne)
+     ivory  → light text on dark/photo surfaces
+     sage   → warm neutral grey (hairlines, quiet accents)
+     lime/coral/brand → champagne/gold.
+   ========================================================== */
+
+:root {
+  /* ---- Shape (Elevation II design system: sm 8 · md 12 · lg 20 · pill) ---- */
+  --radius-sm: 0.5rem;   /* chips, inputs inside dense tables */
+  --radius-md: 0.75rem;  /* buttons, inputs, menu items */
+  --radius-lg: 1.25rem;  /* cards, sheets, dialogs */
+  --radius-pill: 9999px;
+  /* ---- Elevation (forest-tinted; e0 flat → e3 floating) ---- */
+  --e0: 0 0 0 1px rgb(var(--c-line));
+  --e1: 0 1px 2px rgb(var(--c-shadow) / 0.06), 0 4px 16px -4px rgb(var(--c-shadow) / 0.08);
+  --e2: 0 2px 4px rgb(var(--c-shadow) / 0.06), 0 16px 40px -12px rgb(var(--c-shadow) / 0.22);
+  --e3: 0 4px 8px rgb(var(--c-shadow) / 0.08), 0 32px 64px -16px rgb(var(--c-shadow) / 0.34);
+  /* ---- Layering (one scale; never ad-hoc z-[999]) ---- */
+  --z-sticky: 20;    /* sticky table heads, toolbars */
+  --z-nav: 30;       /* topbar, bottom nav */
+  --z-fab: 40;       /* concierge launcher */
+  --z-menu: 60;      /* mobile menu sheet */
+  --z-overlay: 70;   /* drawers, sheets, dialogs */
+  --z-palette: 80;   /* command palette */
+  --z-toast: 90;
+  /* ---- Layout ---- */
+  --space-page: clamp(1rem, 2.6vw, 2rem);
+  --content-max: 1480px;
+  --prose-max: 68ch;
+  --fab-size: 3.5rem;
+  /* Space a page must leave free at the bottom so floating UI never covers content (WCAG 2.4.11). */
+  --fab-clearance: calc(var(--fab-size) + 1.5rem);
+  /* ---- Motion system (single source of truth; mirrored in src/animations/transitions.ts) ---- */
+  --motion-instant: 100ms;   /* pressed states, checkboxes, icon swaps */
+  --motion-fast: 140ms;      /* button hover, links, input focus */
+  --motion-standard: 180ms;  /* dropdowns, tooltips, tabs, card hover */
+  --motion-medium: 240ms;    /* dialogs, panels, page entrance */
+  --motion-slow: 320ms;      /* large reveals */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --hover-lift: -2px;
+  --press-scale: 0.98;
+  --focus-ring-width: 3px;
+  /* legacy aliases */
+  --ease-out: var(--ease-enter);
+  --dur-fast: var(--motion-fast);
+  --dur-med: var(--motion-medium);
+
+  --glass-bg: rgb(var(--c-bg) / 0.85);
+  --glass-bg-strong: rgb(var(--c-surface) / 0.94);
+  --glass-border: rgb(var(--c-ink) / 0.10);
+  --overlay-bg: rgb(var(--c-shadow) / 0.42);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --topbar-h: 60px;
+  --bottom-nav-h: 64px;
+  color-scheme: light;
+
+  /* ---- Light ---- */
+  --c-bg: 242 237 235;          /* #F2EDEB canvas */
+  --c-bg-shade: 226 222 221;    /* #E2DEDD window-shadow tone */
+  --c-surface: 245 239 237;     /* #F5EFED cards */
+  --c-surface2: 236 230 226;    /* #ECE6E2 raised / inputs / skeleton */
+  --c-ink: 21 23 23;            /* #151717 */
+  --c-muted: 98 95 96;          /* #625F60 secondary text (body copy on the landing is #474649) */
+  --c-line: 226 219 213;        /* #E2DBD5 hairline */
+  --c-brand: 226 201 165;       /* champagne buttons */
+  --c-brand-ink: 21 23 23;
+  --c-forest: 21 23 23;         /* inverse surfaces */
+  --c-ivory: 245 241 238;
+  --c-sage: 168 160 152;        /* #A8A098 warm grey */
+  --c-champagne: 226 201 165;   /* #E2C9A5 */
+  --c-gold: 180 149 116;        /* #B49574 — decoration & large display text */
+  --c-gold-ink: 125 100 71;     /* #7D6447 — small gold text (4.8:1 on ivory) */
+  --c-lime: 226 201 165;
+  --c-coral: 180 149 116;
+  --c-panel: 21 23 23;
+  --c-rail: 245 239 237;        /* sidebar */
+  --c-rail-ink: 21 23 23;
+  --c-accent: 125 100 71;       /* #7D6447 strong champagne for text (active nav) */
+  --c-success: 85 102 58;       /* #55663A muted olive */
+  --c-warning: 142 98 32;       /* #8E6220 amber */
+  --c-danger: 151 64 44;        /* #97402C brick */
+  --c-info: 79 95 116;          /* #4F5F74 dusty blue */
+  --c-shadow: 40 32 26;
+  --c-amb-1: 226 201 165;
+  --c-amb-2: 200 194 190;
+  --c-chart-1: 180 149 116;     /* gold */
+  --c-chart-2: 226 201 165;     /* champagne */
+  --c-chart-3: 168 160 152;     /* warm grey */
+  --c-chart-4: 110 127 149;     /* dusty blue (extra series only) */
+  --c-chart-5: 98 95 96;        /* deep taupe */
+}
+
+.dark {
+  color-scheme: dark;
+  --c-bg: 15 16 13;             /* #0F100D */
+  --c-bg-shade: 27 27 29;       /* #1B1B1D lifted canvas */
+  --c-surface: 29 34 35;        /* #1D2223 slate cards */
+  --c-surface2: 38 44 45;       /* #262C2D raised / inputs / skeleton */
+  --c-ink: 229 229 229;         /* #E5E5E5 */
+  --c-muted: 147 147 145;       /* #939391 */
+  --c-line: 57 62 63;           /* #393E3F */
+  --c-brand: 207 182 143;       /* #CFB68F */
+  --c-brand-ink: 21 23 23;
+  --c-forest: 21 23 23;
+  --c-ivory: 229 229 229;
+  --c-sage: 142 143 136;        /* #8E8F88 */
+  --c-champagne: 207 182 143;
+  --c-gold: 211 189 156;        /* #D3BD9C */
+  --c-gold-ink: 211 189 156;    /* already AA on dark surfaces */
+  --c-lime: 207 182 143;
+  --c-coral: 211 189 156;
+  --c-panel: 29 34 35;
+  --c-rail: 25 29 30;           /* #191D1E sidebar */
+  --c-rail-ink: 229 229 229;
+  --c-accent: 215 198 172;      /* #D7C6AC */
+  --c-success: 169 185 138;     /* #A9B98A */
+  --c-warning: 221 176 106;     /* #DDB06A */
+  --c-danger: 218 134 112;      /* #DA8670 */
+  --c-info: 159 174 194;        /* #9FAEC2 */
+  --c-shadow: 0 0 0;
+  --c-amb-1: 207 182 143;
+  --c-amb-2: 120 120 124;
+  --c-chart-1: 207 182 143;     /* champagne */
+  --c-chart-2: 155 129 107;     /* deep gold #9B816B */
+  --c-chart-3: 142 143 136;     /* warm grey */
+  --c-chart-4: 140 157 179;     /* dusty blue */
+  --c-chart-5: 224 210 199;     /* pale champagne */
+}
+
+/* High contrast mode (user setting) */
+:root.hc {
+  --c-ink: 0 0 0;
+  --c-muted: 52 50 50;
+  --c-line: 128 120 114;
+  --c-bg: 250 248 246;
+  --c-surface: 255 255 255;
+  --c-gold: 112 86 56;
+  --c-gold-ink: 112 86 56;
+}
+:root.dark.hc {
+  --c-ink: 255 255 255;
+  --c-muted: 220 220 216;
+  --c-line: 150 156 158;
+  --c-bg: 0 0 0;
+  --c-surface: 14 17 18;
+  --c-gold: 232 214 178;
+  --c-gold-ink: 232 214 178;
+}
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+/* Inside the signed-in shell, keyboard focus and in-page jumps never land under the sticky top bar,
+   bottom nav or concierge launcher (WCAG 2.2 · 2.4.11 Focus Not Obscured). Toggled by AppShell. */
+html.app-scroll { scroll-padding-top: calc(var(--topbar-h) + 0.75rem); scroll-padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + var(--fab-clearance)); }
+@media (min-width: 768px) { html.app-scroll { scroll-padding-top: calc(68px + 0.75rem); scroll-padding-bottom: var(--fab-clearance); } }
+/* High contrast: no translucency at all */
+:root.hc { --glass-bg: rgb(var(--c-surface)); --glass-bg-strong: rgb(var(--c-surface)); --glass-border: rgb(var(--c-line)); }
+html[data-text='lg'] { font-size: 112.5%; }
+html[data-text='xl'] { font-size: 125%; }
+
+body {
+  @apply bg-bg text-ink font-sans antialiased;
+  font-feature-settings: 'kern', 'liga';
+  word-spacing: 0.06em; /* Plus Jakarta Sans ships a narrow space; open it slightly for comfortable reading */
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 { text-wrap: balance; }
+
+::selection { background: rgb(var(--c-champagne) / 0.55); color: rgb(21 23 23); }
+
+/* Smooth-by-default interactions. Every interactive element eases its colour / border / shadow
+   changes and its focus ring (which fades and settles in from 4px → 2px) instead of snapping.
+   :where() keeps specificity at 0, so any component's own `transition` still wins. transform and
+   opacity are intentionally NOT listed — Framer Motion drives those per-frame on motion elements. */
+:where(a, button, summary, label, select, input, textarea, [role='button'], [role='tab'], [role='menuitem'], [role='option'], [role='switch'], [role='checkbox'], [role='radio'], [tabindex]:not([tabindex='-1'])) {
+  outline: 0 solid transparent;
+  outline-offset: 4px;
+  transition-property: color, background-color, border-color, outline-color, outline-width, outline-offset, box-shadow, text-decoration-color, fill, stroke;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease-standard);
+}
+
+/* Focus visibility */
+/* Champagne focus ring; on light surfaces the deeper gold tone keeps it at ≥ 3:1 (WCAG 2.2 focus appearance). */
+:focus-visible { outline: var(--focus-ring-width) solid rgb(var(--c-gold)); outline-offset: 2px; border-radius: 6px; }
+.dark :focus-visible { outline-color: rgb(var(--c-champagne)); }
+
+/* Scrollbars */
+* { scrollbar-width: thin; scrollbar-color: rgb(var(--c-line)) transparent; }
+
+@layer components {
+  .font-display { font-variation-settings: 'opsz' 96, 'SOFT' 100, 'WONK' 0; letter-spacing: -0.015em; }
+  .eyebrow { @apply text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-muted; }
+  .card { @apply bg-surface border border-line/80 rounded-2xl shadow-soft; }
+  .card-flat { @apply bg-surface border border-line/80 rounded-2xl; }
+  .divider { @apply border-t border-line/80; }
+  .input {
+    @apply w-full min-h-[44px] rounded-xl border border-line bg-surface px-3.5 py-2.5 text-[0.95rem] text-ink placeholder:text-muted/70
+      focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10;
+    transition: border-color var(--motion-fast) var(--ease-standard), box-shadow var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard);
+  }
+  .input:hover:not(:focus):not(:disabled):not([aria-invalid='true']) { border-color: rgb(var(--c-ink) / 0.22); }
+  .input[data-valid='true'] { @apply border-success/70 focus:ring-success/15; }
+  .dark .input { @apply focus:ring-lime/15; }
+  .input[aria-invalid='true'] { @apply border-danger focus:ring-danger/15; }
+  .input[data-warn='true']:not([aria-invalid='true']) { @apply border-warning/80 focus:ring-warning/15; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink/80;
+    transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard), transform var(--motion-instant) var(--ease-standard); }
+  @media (hover: hover) and (pointer: fine) { button.chip:not([aria-pressed='true']):hover { border-color: rgb(var(--c-ink) / 0.25); color: rgb(var(--c-ink)); } }
+  .chip[aria-pressed='true'] { @apply bg-brand text-brand-ink border-brand; }
+  /* FilterChips: the fill is a gliding SwitchPill, so the chip itself stays transparent. */
+  .chip-switch .chip[aria-pressed='true'] { @apply bg-transparent border-transparent; transition: color .25s ease .05s; }
+  .grid-motif {
+    background-image:
+      linear-gradient(rgb(var(--c-line) / 0.55) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--c-line) / 0.55) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .ticket-notch {
+    --notch: 14px;
+    -webkit-mask: radial-gradient(circle var(--notch) at 0 var(--notch-y, 62%), transparent 98%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% var(--notch-y, 62%), transparent 98%, #000) right / 51% 100% no-repeat;
+    mask: radial-gradient(circle var(--notch) at 0 var(--notch-y, 62%), transparent 98%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% var(--notch-y, 62%), transparent 98%, #000) right / 51% 100% no-repeat;
+  }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .scroll-x { @apply relative overflow-x-auto overscroll-x-contain; -webkit-overflow-scrolling: touch; }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  /* Bottom nav + concierge launcher clearance: the last row of every page can always scroll clear of floating UI. */
+  .pb-safe-nav { padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + var(--fab-clearance)); }
+  @media (min-width: 768px) { .pb-safe-nav { padding-bottom: var(--fab-clearance); } }
+}
+
+/* ==========================================================
+   Motion system — interaction primitives
+   ========================================================== */
+
+/* Buttons: hover lift (hover-capable only), press scale, never on disabled */
+.btn {
+  transition:
+    transform var(--motion-fast) var(--ease-standard),
+    background-color var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard),
+    color var(--motion-fast) var(--ease-standard),
+    box-shadow var(--motion-standard) var(--ease-standard),
+    filter var(--motion-fast) var(--ease-standard),
+    opacity var(--motion-fast) var(--ease-standard);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled):not([aria-disabled='true']):not([aria-busy='true']) { transform: translateY(-1px); }
+  .btn-raise:hover:not(:disabled):not([aria-busy='true']) { box-shadow: 0 1px 2px rgb(var(--c-shadow) / 0.10), 0 8px 18px -8px rgb(var(--c-shadow) / 0.35); }
+}
+.btn[aria-busy='true'] { cursor: progress; }
+.btn:disabled:not([aria-busy='true']), .btn[aria-disabled='true'] { cursor: not-allowed; }
+
+/* Directional icons inside buttons/links nudge toward their destination */
+.btn svg.lucide-arrow-right, .btn svg.lucide-arrow-up-right, .btn svg.lucide-chevron-right, .hover-lift svg.lucide-arrow-right, .hover-lift svg.lucide-chevron-right {
+  transition: transform var(--motion-fast) var(--ease-standard);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover svg.lucide-arrow-right, .btn:hover svg.lucide-chevron-right, .hover-lift:hover svg.lucide-arrow-right, .hover-lift:hover svg.lucide-chevron-right { transform: translateX(2px); }
+  .btn:hover svg.lucide-arrow-up-right { transform: translate(2px, -2px); }
+}
+
+/* Interactive cards: lift + stronger shadow + border shift. Press feedback only on real links/buttons. */
+.hover-lift {
+  transition:
+    transform var(--motion-standard) var(--ease-standard),
+    box-shadow var(--motion-standard) var(--ease-standard),
+    border-color var(--motion-standard) var(--ease-standard),
+    background-color var(--motion-standard) var(--ease-standard);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift:hover {
+    transform: translateY(-3px);
+    border-color: rgb(var(--c-sage) / 0.75);
+    box-shadow: 0 2px 4px rgb(var(--c-shadow) / 0.06), 0 18px 40px -14px rgb(var(--c-shadow) / 0.25);
+  }
+}
+a.hover-lift:active, button.hover-lift:active, .hover-lift:has(.stretched-link:active) { transform: scale(0.99); transition-duration: var(--motion-instant); }
+
+/* Generic small press feedback for icon buttons / list rows */
+.press { transition: transform var(--motion-instant) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard); }
+/* Switch thumb stretch (components/ui/Field.tsx). Uses the independent `scale` property so the translate transition still runs. */
+@keyframes thumb-stretch-a { 0% { scale: 1 1; } 40% { scale: 1.42 0.86; } 70% { scale: 0.94 1.06; } 100% { scale: 1 1; } }
+@keyframes thumb-stretch-b { 0% { scale: 1 1; } 40% { scale: 1.42 0.86; } 70% { scale: 0.94 1.06; } 100% { scale: 1 1; } }
+[data-touched] > .switch-thumb.switch-on { animation: thumb-stretch-a 440ms cubic-bezier(0.3, 0.7, 0.4, 1); transform-origin: right center; }
+[data-touched] > .switch-thumb.switch-off { animation: thumb-stretch-b 440ms cubic-bezier(0.3, 0.7, 0.4, 1); transform-origin: left center; }
+/* Press squish + ripple for all button-like controls: animations/pressfx.ts (global, WAAPI `scale`). */
+.fx-ripple { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; z-index: 1; }
+.fx-ripple > span { position: absolute; border-radius: 9999px; background: radial-gradient(circle, currentColor 0%, currentColor 45%, transparent 70%); transform: scale(0); }
+
+/* Rotating chevron for disclosures / selects */
+.chev { transition: transform var(--motion-standard) var(--ease-standard); }
+[aria-expanded='true'] > .chev, [aria-expanded='true'] .chev, .chev[data-open='true'] { transform: rotate(180deg); }
+
+/* Layered translucent surfaces (solid fallback first) */
+.glass-surface, .glass-elevated { background-color: rgb(var(--c-surface)); border-color: var(--glass-border); }
+.glass-overlay { background-color: var(--overlay-bg); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-surface { background-color: var(--glass-bg); -webkit-backdrop-filter: blur(12px) saturate(1.3); backdrop-filter: blur(12px) saturate(1.3); }
+  .glass-elevated { background-color: var(--glass-bg-strong); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); }
+  @media (min-width: 768px) { .glass-overlay { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); } }
+}
+.hc .glass-surface, .hc .glass-elevated { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ── Workspace sidebar (layouts/Sidebar.tsx) ──────────────────────────────────────────────────
+   Smoothness model: nothing animates layout. The panel is always 248px wide. Collapsed, it is shifted
+   176px left (off-screen) while its content is shifted 176px right by the same amount, so only the
+   right edge appears to move and the icons stay put. Both are transforms on the same duration and
+   curve, so they cancel exactly on every frame and run on the compositor. Labels, titles, badges, the
+   edge shadow and the toggle use the same timing. Opening starts on the first frame with a strong
+   ease-out (≈70% there in 90ms); closing is a touch shorter. Section heights are identical in both
+   states, so no row ever moves vertically. */
+.sb { --sb-shift: 176px; --sb-dur: 240ms; --sb-ease: cubic-bezier(0.32, 0.72, 0, 1); --sb-fade: 120ms; }
+.sb[data-collapsed='false'] { --sb-dur: 300ms; --sb-ease: cubic-bezier(0.16, 1, 0.3, 1); --sb-fade: 220ms; }
+.sb-panel {
+  overflow: hidden; contain: layout paint;
+  box-shadow: inset -1px 0 0 rgb(var(--c-rail-ink) / 0.08);
+  transform: translate3d(calc(var(--sb-shift) * -1), 0, 0);
+  transition: transform var(--sb-dur) var(--sb-ease);
+  will-change: transform;
+}
+.sb-panel > .sb-inner {
+  background: rgb(var(--c-rail));
+  background-image: radial-gradient(130% 50% at 0% 0%, rgb(var(--c-champagne) / 0.10), transparent 62%), radial-gradient(100% 40% at 100% 100%, rgb(var(--c-amb-2) / 0.08), transparent 60%);
+  transform: translate3d(var(--sb-shift), 0, 0);
+  transition: transform var(--sb-dur) var(--sb-ease);
+  will-change: transform;
+}
+.sb[data-collapsed='false'] .sb-panel, .sb[data-collapsed='false'] .sb-panel > .sb-inner { transform: translate3d(0, 0, 0); }
+/* Floating (hover/focus/overlay) panels cast a soft shadow onto the page: a gradient strip that rides
+   the edge — opacity + transform only, never an animated box-shadow. */
+.sb-edge { position: absolute; top: 0; bottom: 0; left: 72px; width: 28px; pointer-events: none; z-index: 0;
+  background: linear-gradient(90deg, rgb(var(--c-shadow) / 0.16), rgb(var(--c-shadow) / 0.05) 45%, transparent);
+  opacity: 0; transform: translate3d(0, 0, 0);
+  transition: transform var(--sb-dur) var(--sb-ease), opacity var(--sb-dur) var(--sb-ease); }
+.sb[data-floating='true'] .sb-edge { opacity: 1; transform: translate3d(var(--sb-shift), 0, 0); }
+.sb[data-pinned='true'] .sb-edge { transform: translate3d(var(--sb-shift), 0, 0); }
+
+/* Labels, wordmark and inline badges: revealed by the moving edge and faded on the same clock. */
+.sb-label { transition: opacity var(--sb-fade) var(--ease-out, ease-out); }
+.sb[data-collapsed='true'] .sb-label { opacity: 0; pointer-events: none; }
+/* Counts: the inline pill (open) and the icon dot (rail) cross-fade; a cleared count fades out. */
+.sb-dot { opacity: 0; transition: opacity var(--sb-fade) var(--ease-out, ease-out); }
+.sb[data-collapsed='true'] .sb-dot { opacity: 1; }
+.sb .sb-dot[data-on='false'], .sb .sb-badge[data-on='false'] { opacity: 0; transition: opacity 200ms var(--ease-out, ease-out); }
+
+/* Section titles cross-fade with a short hairline in the rail. Same height in both states. */
+.sb-sec { position: relative; display: flex; align-items: center; height: 30px; margin-top: 10px; padding-left: 15px;
+  overflow: hidden; font-size: 0.64rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: rgb(var(--c-rail-ink) / var(--sb-sec-a, 0.6)); white-space: nowrap; }
+.dark .sb-sec { --sb-sec-a: 0.55; } /* ≥4.5:1 on both rail tones */
+.sb-sec-first { margin-top: 0; height: 26px; }
+.sb-sec-compact { margin-top: 0; height: 28px; }
+.sb-sec-text { transition: opacity var(--sb-fade) var(--ease-out, ease-out); }
+.sb-sec-rule { position: absolute; left: 15px; top: 50%; width: 18px; height: 1px; background: rgb(var(--c-gold) / 0.4); opacity: 0;
+  transition: opacity var(--sb-fade) var(--ease-out, ease-out); }
+.sb[data-collapsed='true'] .sb-sec-text { opacity: 0; }
+.sb[data-collapsed='true'] .sb-sec-rule { opacity: 1; }
+
+/* Items. Hover is one shared highlight that glides between rows (see useGlide), so moving down the
+   list reads as one continuous motion instead of rows blinking on and off. */
+.sb-item { cursor: pointer; transition: color 140ms var(--ease-standard); -webkit-tap-highlight-color: transparent; }
+.sb-item:not(.is-active):hover { color: rgb(var(--c-rail-ink) / 0.96); }
+.sb-item:not(.is-active):active { background-color: rgb(var(--c-rail-ink) / 0.06); }
+.sb-item.is-active:active { filter: brightness(1.08); }
+.sb-glide { position: absolute; left: 12px; right: 12px; top: 0; height: 34px; border-radius: 10px; pointer-events: none;
+  background: rgb(var(--c-rail-ink) / 0.06); opacity: 0;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 140ms var(--ease-standard); will-change: transform; }
+.sb-glide.is-on { opacity: 1; }
+.sb-pill { position: absolute; inset: 0; border-radius: 10px;
+  background: linear-gradient(90deg, rgb(var(--c-champagne) / 0.42), rgb(var(--c-champagne) / 0.2));
+  box-shadow: inset 0 0 0 1px rgb(var(--c-gold) / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.35); }
+.dark .sb-pill { background: linear-gradient(90deg, rgb(var(--c-champagne) / 0.2), rgb(var(--c-champagne) / 0.08));
+  box-shadow: inset 0 0 0 1px rgb(var(--c-champagne) / 0.24), inset 0 1px 0 rgb(255 255 255 / 0.05); }
+.sb-icon { color: rgb(var(--c-rail-ink) / 0.58); transition: color 140ms var(--ease-standard); }
+.sb-item:hover .sb-icon { color: rgb(var(--c-accent)); }
+.sb-item.is-active .sb-icon { color: rgb(var(--c-accent)); }
+.sb-badge { background: rgb(var(--c-champagne) / 0.3); color: rgb(var(--c-accent)); box-shadow: inset 0 0 0 1px rgb(var(--c-gold) / 0.3); }
+.sb-item.is-active .sb-badge { background: rgb(var(--c-champagne)); color: rgb(21 23 23); box-shadow: none; }
+
+/* Open/close handle: straddles the panel edge level with Settings and rides the edge on the same
+   transform, so it is always beside Settings. The chevron turns to show what a click will do. */
+.sb-toggle { position: absolute; left: 58px; bottom: 15px; z-index: 2; display: flex; width: 28px; height: 28px; align-items: center; justify-content: center;
+  border-radius: 9999px; cursor: pointer; color: rgb(var(--c-rail-ink) / 0.75); background: rgb(var(--c-rail));
+  box-shadow: 0 0 0 1px rgb(var(--c-gold) / 0.45), 0 6px 14px -6px rgb(var(--c-shadow) / 0.35);
+  transform: translate3d(0, 0, 0);
+  transition: transform var(--sb-dur) var(--sb-ease), color 140ms var(--ease-standard), box-shadow 140ms var(--ease-standard), background-color 140ms var(--ease-standard);
+  -webkit-tap-highlight-color: transparent; }
+.sb-toggle::before { content: ''; position: absolute; inset: -8px; border-radius: 9999px; } /* 44px touch target */
+.sb[data-collapsed='false'] .sb-toggle { transform: translate3d(var(--sb-shift), 0, 0); }
+.sb-toggle:hover { color: rgb(var(--c-accent)); box-shadow: 0 0 0 1px rgb(var(--c-gold) / 0.8), 0 0 16px -4px rgb(var(--c-champagne) / 0.6), 0 6px 14px -6px rgb(var(--c-shadow) / 0.35); }
+.sb-toggle:active { background-color: rgb(var(--c-rail) / 0.8); color: rgb(var(--c-accent)); }
+.sb-toggle.sb-focus:focus-visible { outline: 2px solid rgb(var(--c-gold)); outline-offset: 2px; }
+.sb-toggle-icon { transform: rotate(180deg); transition: transform var(--sb-dur) var(--sb-ease); }
+.sb-toggle[aria-expanded='true'] .sb-toggle-icon { transform: rotate(0deg); }
+
+/* Scroll area: no visible scrollbar (wheel, touch, keyboard and focus still scroll it); soft fades
+   at the top/bottom appear only when there is more to see. */
+.sb-scroll { scrollbar-width: none; -ms-overflow-style: none; overscroll-behavior: contain; }
+.sb-scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.sb-fade { position: absolute; left: 0; right: 0; height: 22px; z-index: 1; pointer-events: none; opacity: 0;
+  --tw-gradient-from: rgb(var(--c-rail)) var(--tw-gradient-from-position); --tw-gradient-to: rgb(var(--c-rail) / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); transition: opacity 200ms var(--ease-standard); }
+.sb-fade.is-on { opacity: 1; }
+
+/* Focus: a clear champagne ring inside the panel (never clipped by the scroller). */
+.sb-focus:focus-visible { outline: 2px solid rgb(var(--c-gold)); outline-offset: -2px; }
+
+/* High contrast: stronger text, solid active fill. */
+.hc .sb-item { color: rgb(var(--c-rail-ink) / 0.95); }
+.hc .sb-sec { color: rgb(var(--c-rail-ink) / 0.8); }
+.hc .sb-icon { color: rgb(var(--c-rail-ink) / 0.92); }
+
+/* Reduced motion: state changes are instant. */
+.reduce-motion .sb, .reduce-motion .sb * { transition-duration: 0ms !important; transition-delay: 0ms !important; }
+@media (prefers-reduced-motion: reduce) { .sb, .sb * { transition-duration: 0ms !important; transition-delay: 0ms !important; } }
+
+/* Ticket stub: two real (transparent) notches cut at the perforation, which sits --stub from the right. */
+.ticket-notch { --stub: 104px;
+  -webkit-mask: radial-gradient(circle 9px at calc(100% - var(--stub) - 1px) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+                radial-gradient(circle 9px at calc(100% - var(--stub) - 1px) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+          mask: radial-gradient(circle 9px at calc(100% - var(--stub) - 1px) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+                radial-gradient(circle 9px at calc(100% - var(--stub) - 1px) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
+@media (min-width: 640px) { .ticket-notch { --stub: 116px; } }
+
+/* ==========================================================
+   Studio surfaces — Bento cards, Forest panels, spotlight & sheen
+   ========================================================== */
+.bento { background-color: rgb(var(--c-surface)); border: 1px solid rgb(var(--c-sage) / 0.35); border-radius: 1rem;
+  box-shadow: 0 1px 2px rgb(var(--c-shadow) / 0.04), 0 8px 24px -16px rgb(var(--c-shadow) / 0.18); }
+.dark .bento { border-color: rgb(var(--c-line)); }
+.bento-forest { background-color: rgb(var(--c-forest)); color: rgb(245 241 238); border: 1px solid rgb(var(--c-champagne) / 0.22); border-radius: 1rem;
+  box-shadow: 0 1px 2px rgb(var(--c-shadow) / 0.1), 0 16px 36px -18px rgb(var(--c-forest) / 0.75); }
+.dark .bento-forest { background-color: rgb(var(--c-panel)); }
+/* Cards with a gentle pointer tilt (MotionPrimitives). The cursor-following light was removed by request. */
+.spotlight-card { transform-style: preserve-3d; will-change: transform; }
+/* Sheen sweep across primary actions */
+.sheen { overflow: hidden; isolation: isolate; }
+.sheen::after { content: ''; position: absolute; inset: 0; z-index: -0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.28) 48%, rgb(255 255 255 / 0.05) 56%, transparent 70%);
+  transform: translateX(-120%); transition: transform 700ms var(--ease-standard); }
+@media (hover: hover) and (pointer: fine) { .sheen:hover::after { transform: translateX(120%); } }
+/* Laser scan beam for the QR scanner */
+/* Toast countdown line (Toaster.tsx): shrinks to nothing over the toast's lifetime; paused inline on hover/drag. */
+.toast-life { animation-name: toast-life; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes toast-life { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes laser { 0% { transform: translateY(0); } 100% { transform: translateY(var(--laser-travel, 200px)); } }
+@keyframes verify-pulse { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(1.9); opacity: 0; } }
+.verify-pulse { animation: verify-pulse 900ms var(--ease-enter) 2; }
+/* Live telemetry ticker strip */
+@keyframes tick-in { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
+.tick-in { animation: tick-in 320ms var(--ease-enter) both; }
+/* Thin hairline divider in the 4-colour system */
+.hairline { border-color: rgb(var(--c-sage) / 0.35); }
+.dark .hairline { border-color: rgb(var(--c-line)); }
+.num { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+/* Skeleton shimmer — transform-based (GPU friendly), gentle 1.6s */
+.skeleton { position: relative; overflow: hidden; background-color: rgb(var(--c-surface2)); }
+.skeleton::after {
+  content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.45) 50%, transparent 100%);
+  animation: skeleton-shimmer 1.6s var(--ease-standard) infinite;
+}
+.dark .skeleton::after { background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.05) 50%, transparent 100%); }
+@keyframes skeleton-shimmer { to { transform: translateX(100%); } }
+
+/* Row highlight after an update (registrations, attendance…) */
+@keyframes row-flash { 0% { background-color: rgb(var(--c-lime) / 0.38); } 100% { background-color: transparent; } }
+.row-flash { animation: row-flash 1.6s var(--ease-enter) 1; }
+
+/* Ambient hero drift (decorative; disabled by reduced motion) */
+@keyframes ambient-drift { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(2%, -3%, 0) scale(1.06); } }
+.ambient-drift { animation: ambient-drift 18s ease-in-out infinite; }
+
+/* Bell nudge when a new notification arrives */
+@keyframes bell-nudge { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-14deg); } 45% { transform: rotate(10deg); } 70% { transform: rotate(-5deg); } }
+.bell-nudge { animation: bell-nudge 560ms var(--ease-standard) 1; transform-origin: 50% 10%; }
+
+/* Tooltips (portal) */
+.tooltip { @apply pointer-events-none fixed z-[95] max-w-[16rem] rounded-lg bg-ink px-2.5 py-1.5 text-xs font-medium text-bg shadow-lift; }
+
+/* Coarse pointers get larger hit areas */
+@media (pointer: coarse) {
+  .tap-target { min-height: 44px; min-width: 44px; }
+}
+
+/* Recharts theming */
+.recharts-cartesian-grid line { stroke: rgb(var(--c-line)); }
+.recharts-text { fill: rgb(var(--c-muted)); font-size: 11px; }
+.recharts-tooltip-wrapper { outline: none; }
+.recharts-legend-item-text { color: rgb(var(--c-muted)) !important; font-size: 12px; }
+
+/* html5-qrcode cleanup */
+#qr-reader video { object-fit: cover; width: 100% !important; height: 100% !important; border-radius: 1rem; }
+#qr-reader { border: none !important; }
+#qr-reader img[alt='Info icon'] { display: none; }
+
+/* Reduced motion — OS preference or the in-app toggle (Settings → Appearance).
+   Motion for React is configured separately via <MotionConfig reducedMotion>. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+  .ambient-drift, .animate-marquee, .animate-orbit { animation: none !important; }
+}
+.reduce-motion { scroll-behavior: auto !important; }
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+.reduce-motion .ambient-drift, .reduce-motion .animate-marquee, .reduce-motion .animate-orbit { animation: none !important; }
+/* Keep loading feedback understandable when motion is reduced: spinners become a static ring segment, skeletons stay static */
+@media (prefers-reduced-motion: reduce) { .skeleton::after { display: none; } }
+.reduce-motion .skeleton::after { display: none; }
+
+@media print {
+  .no-print { display: none !important; }
+}
+
+/* ---------------------------------------------------------------- density: compact */
+html.compact { --space-page: clamp(0.75rem, 1.8vw, 1.25rem); }
+html.compact main .p-5, html.compact main .sm\:p-6 { padding: 0.875rem; }
+html.compact main .px-5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+html.compact main .pb-5 { padding-bottom: 0.875rem; }
+html.compact main .p-4 { padding: 0.75rem; }
+html.compact main .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+html.compact main .space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.875rem; }
+html.compact main .gap-4 { gap: 0.75rem; }
+html.compact main .h-72 { height: 15rem; }
+html.compact main .h-64 { height: 13.5rem; }
+html.compact main table td, html.compact main table th { padding-top: 0.45rem; padding-bottom: 0.45rem; }
+
+/* Grid children may shrink below their content (prevents truncate/nowrap blowouts on phones) */
+.grid > * { min-width: 0; }
+
+@media (min-width: 768px) { :root { --topbar-h: 68px; } }
+
+/* ================================================================ Landing: "The Evening, Composed" */
+/* Static paper grain (tiny inline SVG noise, never animated). */
+/* In @layer components so positioning utilities (fixed / absolute) on the same element win. */
+@layer components { .paper-grain { position: relative; isolation: isolate; } }
+/* Theme v2: no film grain anywhere (the references are smooth). The class stays as a no-op hook. */
+.paper-grain::before { content: none; }
+
+/* Hairline link: underline grows from the left, retracts to the right. */
+.hairline-link { position: relative; display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none; }
+.hairline-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: currentColor; opacity: 0.45;
+  transform: scaleX(1); transform-origin: left; transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s; }
+@media (hover: hover) and (pointer: fine) {
+  .hairline-link:hover::after { animation: hairline 0.7s cubic-bezier(0.22, 1, 0.36, 1); opacity: 0.9; }
+}
+.hairline-link:focus-visible::after { opacity: 1; }
+@keyframes hairline { 0% { transform: scaleX(1); transform-origin: right; } 45% { transform: scaleX(0); transform-origin: right; } 46% { transform-origin: left; } 100% { transform: scaleX(1); transform-origin: left; } }
+.hairline-link .arrow { transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.hairline-link:hover .arrow, .hairline-link:focus-visible .arrow { transform: translateX(3px); }
+
+/* Programme strip: glides; pauses on hover / keyboard focus. */
+.programme-track { animation: programme-glide 80s linear infinite; }
+@keyframes programme-glide { from { transform: translate3d(0,0,0); } to { transform: translate3d(-50%,0,0); } }
+.programme-strip:hover .programme-track, .programme-strip:focus-within .programme-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .programme-track { animation: none; } }
+.reduce-motion .programme-track { animation: none; }
+
+/* Champagne focus ring for the landing (2px ring, 3px offset). */
+.landing :focus-visible { outline: 2px solid rgb(var(--c-champagne)); outline-offset: 3px; border-radius: 6px; }
+
+/* Display type: Fraunces at its largest optical size. */
+@layer components {
+  .display-xl { font-family: "Fraunces Variable", "Fraunces Fallback", Georgia, serif; font-optical-sizing: auto; font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 0; letter-spacing: -0.03em; line-height: 0.92; }
+  .display-lg { font-family: "Fraunces Variable", "Fraunces Fallback", Georgia, serif; font-variation-settings: "opsz" 120, "SOFT" 100, "WONK" 0; letter-spacing: -0.022em; line-height: 0.98; }
+}
+@keyframes scrollcue { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(200%); } }
+.reduce-motion [class*="animate-[scrollcue"] { animation: none !important; }
+/* Champagne foil type (static gradient — no animated repaint). */
+.foil-text { background: linear-gradient(100deg, #B49574 0%, #F1E6D3 42%, #CFB68F 58%, #E8D4B9 78%, #9B816B 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: 0.06em; }
+.hc .foil-text { background: none; color: rgb(var(--c-champagne)); }
+/* Theme v2: in light mode italic headline accents are solid gold #B49574 (the foil gradient would wash out on ivory). */
+html:not(.dark) .foil, html:not(.dark) .foil-text { background: none; -webkit-text-fill-color: currentColor; color: rgb(var(--c-gold)); }
+
+/* ==========================================================
+   NOCTURNE — ambient light, grain and glass (dark theme)
+   Fixed, pointer-transparent layers behind everything: two soft champagne/sage light pools and a
+   very light film grain. Pure CSS, painted once (no per-frame work).
+   ========================================================== */
+/* Theme v2: flat canvases everywhere; the only lighting effects live in the landing hero. No grain. */
+.dark body { background: rgb(var(--c-bg)); }
+@layer components {
+  /* Frosted panel used by public nav, floating cards and hero chips */
+  .glass { background: rgb(var(--c-surface) / 0.6); border: 1px solid rgb(255 255 255 / 0.10); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+    backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); }
+  :root:not(.dark) .glass { background: rgb(255 255 255 / 0.5); border-color: rgb(var(--c-ink) / 0.08); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 10px 30px -22px rgb(var(--c-shadow) / 0.3); }
+  /* Champagne edge-glow for highlighted cards */
+  .glow-edge { box-shadow: 0 0 0 1px rgb(var(--c-champagne) / 0.28), 0 18px 50px -20px rgb(var(--c-champagne) / 0.35); }
+  .text-glow { text-shadow: 0 0 32px rgb(var(--c-champagne) / 0.35); }
+  .foil { background: linear-gradient(100deg, #E2C9A5 0%, #CFB68F 35%, #F1E6D3 55%, #B49574 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+}
+.dark .card, .dark .card-flat { background: rgb(var(--c-surface) / 0.9); border-color: rgb(255 255 255 / 0.07); }
+
+/* ==========================================================
+   NOCTURNE — landing primitives (pills, beams, spotlight, ticker)
+   ========================================================== */
+@layer components {
+  .pill-champagne, .pill-outline, .pill-ghost { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: .55rem; height: 3.25rem; padding: 0 1.75rem;
+    border-radius: 999px; font-weight: 650; font-size: .98rem; letter-spacing: -0.005em; white-space: nowrap;
+    transition: transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1), background-color .3s ease, border-color .3s ease, color .3s ease; }
+  /* light sweep across the button on hover */
+  .pill-champagne::after, .pill-outline::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+    background: linear-gradient(105deg, transparent 30%, rgb(255 250 235 / .55) 50%, transparent 70%); transform: translateX(-120%); transition: transform .9s cubic-bezier(.22,1,.36,1); }
+  .pill-outline::after { background: linear-gradient(105deg, transparent 30%, rgb(var(--c-champagne) / .18) 50%, transparent 70%); }
+  @media (hover: hover) { .pill-champagne:hover::after, .pill-outline:hover::after { transform: translateX(120%); } }
+  /* Reference buttons: soft champagne pill with near-black text; outline pill with a gold (light) / grey (dark) edge. */
+  .pill-champagne { color: #151717; background: linear-gradient(180deg, #E9D6BB 0%, #E2C9A5 55%, #DBC09B 100%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 10px 26px -14px rgb(150 115 70 / .55); }
+  .dark .pill-champagne { background: linear-gradient(180deg, #D8C19E 0%, #CFB68F 55%, #C6AB83 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / .4), 0 10px 30px -14px rgb(207 182 143 / .45); }
+  .pill-champagne:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), 0 16px 34px -14px rgb(150 115 70 / .6); }
+  .dark .pill-champagne:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), 0 16px 38px -14px rgb(207 182 143 / .6); }
+  .pill-outline { color: rgb(var(--c-ink)); border: 1px solid #C3A48A; background: transparent; }
+  .dark .pill-outline { border-color: #777670; }
+  .pill-outline:hover { border-color: rgb(var(--c-gold)); background: rgb(var(--c-champagne) / .1); transform: translateY(-2px); }
+  .pill-ghost { height: 2.75rem; padding: 0 1.25rem; font-size: .9rem; font-weight: 600; color: rgb(var(--c-ink)); border: 1px solid rgb(var(--c-ink) / .14); }
+  .pill-ghost:hover { border-color: rgb(var(--c-champagne) / .7); background: rgb(var(--c-champagne) / .08); }
+
+}
+
+@keyframes tick { to { transform: translateX(-50%); } }
+
+
+/* ==========================================================
+   LANDING v3 — "The Invitation"
+   One type scale, one motion vocabulary, light tuned for both themes.
+   Type: Fraunces (display, SOFT axis = friendly serif) + Plus Jakarta Sans (UI/body).
+   ========================================================== */
+.landing { --l-ease: cubic-bezier(.22,1,.36,1); --l-ease-io: cubic-bezier(.65,0,.35,1);
+  /* dark (default): the reference's champagne gradient #D7C6AC → #9B816B */
+  --l-accent-a: #D7C6AC; --l-accent-b: #C4AA88; --l-accent-c: #E2D5C4; --l-accent-d: #9B816B;
+  }
+/* light: the reference's solid gold #B49574 (a whisper of sheen, no visible gradient) */
+:root:not(.dark) .landing { --l-accent-a: #B49574; --l-accent-b: #B09170; --l-accent-c: #C2A584; --l-accent-d: #A8896A; }
+@layer components {
+  .l-eyebrow { display: inline-flex; align-items: center; gap: .6rem; font-size: .75rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #6B6768; }
+  .dark .l-eyebrow { color: #8E8F88; }
+  .l-display { font-family: "Fraunces Variable", "Fraunces Fallback", Georgia, serif; font-optical-sizing: auto; font-variation-settings: "SOFT" 100, "WONK" 0; font-weight: 400; word-spacing: normal; color: rgb(var(--c-ink)); }
+  .l-h1 { font-size: clamp(2.9rem, 1.5rem + 4.4vw, 5.5rem); line-height: .97; letter-spacing: -0.03em; }
+  .l-h2 { font-size: clamp(2.25rem, 1.35rem + 2.9vw, 3.9rem); line-height: 1.03; letter-spacing: -0.024em; }
+  .l-h3 { font-size: clamp(1.35rem, 1.1rem + .6vw, 1.65rem); line-height: 1.15; letter-spacing: -0.012em; }
+  .l-lead { font-size: clamp(1.05rem, .98rem + .3vw, 1.2rem); line-height: 1.65; color: rgb(var(--c-muted)); letter-spacing: -0.003em; }
+  .l-body { font-size: .97rem; line-height: 1.7; color: rgb(var(--c-muted)); }
+  .l-accent { font-style: italic; font-variation-settings: "SOFT" 100, "WONK" 1; padding: .04em .1em .2em .04em; margin: -.04em -.06em -.2em -.04em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    background: linear-gradient(100deg, var(--l-accent-a) 0%, var(--l-accent-b) 35%, var(--l-accent-c) 55%, var(--l-accent-d) 100%);
+    background-size: 200% 100%; background-position: 0% 0; -webkit-background-clip: text; background-clip: text; color: transparent; }
+  /* a slow sheen that travels across accent words once they are revealed */
+  .l-accent.is-lit { animation: l-sheen 2.4s var(--l-ease) .2s both; }
+  .hc .l-accent { background: none; color: rgb(var(--c-gold)); }
+  .l-section { position: relative; padding-block: clamp(4.75rem, 3.5rem + 4.6vw, 8rem); scroll-margin-top: 4.5rem; }
+  .l-wrap { margin-inline: auto; width: 100%; max-width: 1320px; padding-inline: clamp(1.25rem, .8rem + 2vw, 2.5rem); }
+  .l-hairline { height: 1px; background: linear-gradient(90deg, transparent, rgb(var(--c-ink) / .14) 20%, rgb(var(--c-ink) / .14) 80%, transparent); }
+  .l-card { border: 1px solid rgb(var(--c-ink) / .08); background: rgb(var(--c-surface) / .72); }
+  .dark .l-card { background: linear-gradient(180deg, rgb(var(--c-surface) / .85), rgb(var(--c-surface) / .6)); border-color: rgb(255 255 255 / .07); }
+  :root:not(.dark) .l-card { background: rgb(var(--c-surface) / .85); box-shadow: 0 1px 0 rgb(255 255 255 / .8) inset, 0 20px 40px -28px rgb(var(--c-shadow) / .25); }
+  /* text link with an underline that draws in on hover */
+  .l-link { position: relative; color: rgb(var(--c-ink) / .78); transition: color .3s ease; }
+  .l-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px; background: rgb(var(--c-champagne)); transform: scaleX(0); transform-origin: right; transition: transform .5s var(--l-ease); }
+  .l-link:hover { color: rgb(var(--c-ink)); } .l-link:hover::after { transform: scaleX(1); transform-origin: left; }
+  .l-link-under { text-decoration: underline; text-decoration-color: rgb(var(--c-champagne) / .55); text-underline-offset: 4px; text-decoration-thickness: 1px; transition: text-decoration-color .3s ease, color .3s ease; }
+  .l-link-under:hover { text-decoration-color: rgb(var(--c-champagne)); }
+}
+@keyframes l-sheen { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+
+
+/* Marquees (ticker, journey cards) — components/landing/v3/Marquee.tsx drives them with a compositor-run
+   Web Animation, so they stay smooth even when the main thread is busy. Edges fade with a mask (theme-proof). */
+.l-marquee-track { will-change: transform; backface-visibility: hidden; }
+/* Nothing inside a moving strip blinks or pulses (e.g. the phone mock-up's text caret) — only the strip moves. */
+.l-marquee .animate-pulse { animation: none; }
+.l-marquee-fade { -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+.l-marquee-btn { background: rgb(var(--c-bg) / .7); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 0 0 1px rgb(var(--c-ink) / .08); }
+.l-marquee-btn:focus-visible { outline: 2px solid rgb(var(--c-champagne)); outline-offset: 2px; }
+
+/* ===== Experience v1 — landing motion layer (GSAP; see components/landing/v3/scene.tsx) ===== */
+/* Scroll-linked light: four fixed layers, crossfaded per section (opacity only). */
+.l-scene-layer { position: absolute; inset: 0; opacity: 0; will-change: opacity; }
+.l-scene-0 { background: radial-gradient(60vmax 48vmax at 90% -12%, rgb(255 251 245 / .95), rgb(255 251 245 / 0) 70%); }            /* morning sun */
+.l-scene-1 { background: radial-gradient(58vmax 46vmax at 8% 6%, rgb(226 201 165 / .34), transparent 70%),
+                         radial-gradient(40vmax 30vmax at 96% 60%, rgb(255 248 238 / .6), transparent 70%); }                         /* golden hour */
+.l-scene-2 { background: radial-gradient(62vmax 48vmax at 94% 96%, rgb(196 158 146 / .22), transparent 70%),
+                         radial-gradient(44vmax 34vmax at 6% 18%, rgb(195 164 138 / .18), transparent 70%); }                         /* dusk */
+.l-scene-3 { background: radial-gradient(76vmax 52vmax at 50% 112%, rgb(207 168 124 / .34), transparent 70%); }                        /* evening glow */
+.dark .l-scene-0 { background: radial-gradient(52vmax 44vmax at 86% -14%, rgb(255 255 255 / .055), transparent 70%); }
+.dark .l-scene-1 { background: radial-gradient(52vmax 44vmax at 10% -6%, rgb(255 255 255 / .05), transparent 70%); }
+.dark .l-scene-2 { background: radial-gradient(56vmax 44vmax at 92% 104%, rgb(207 182 143 / .055), transparent 70%); }
+.dark .l-scene-3 { background: radial-gradient(70vmax 50vmax at 50% 112%, rgb(207 182 143 / .1), transparent 70%); }
+.hc .l-scene { display: none; }
+@media print { .l-scene { display: none; } }
+/* Masked lines (SplitText): extend the mask so descenders and italics are never clipped. */
+.l-line-mask { padding-bottom: .14em; margin-bottom: -.14em; }
+/* Hero pass glint: a narrow sheen that crosses the card every few seconds. */
+.hero-glint { background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .38) 49%, rgb(255 250 240 / .12) 54%, transparent 62%); mix-blend-mode: soft-light; }
+.dark .hero-glint { background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .16) 49%, rgb(226 201 165 / .08) 54%, transparent 62%); mix-blend-mode: screen; }
+/* Finale CTA bloom */
+.l-bloom { background: radial-gradient(closest-side, rgb(var(--c-champagne) / .38), rgb(var(--c-champagne) / .12) 55%, transparent); filter: blur(10px); }
+:root:not(.dark) .l-bloom { background: radial-gradient(closest-side, rgb(226 201 165 / .55), rgb(226 201 165 / .16) 55%, transparent); }
+
+/* Phone mockup (journey) */
+.l-phone { border-radius: 44px; padding: 10px; background: linear-gradient(160deg, #2A2E30, #0E0F0F); box-shadow: 0 0 0 1px rgb(255 255 255 / .06) inset, 0 40px 90px -30px rgb(0 0 0 / .65), 0 0 0 1px rgb(var(--c-champagne) / .18); }
+:root:not(.dark) .l-phone { box-shadow: 0 0 0 1px rgb(255 255 255 / .08) inset, 0 40px 80px -34px rgb(var(--c-shadow) / .55); }
+.l-screen { border-radius: 34px; background: #121414; color: #ECEAE6; overflow: hidden; }
+
+/* Footer wordmark: sized to the content width (container units), an outline layer plus a champagne fill
+   that is revealed on scroll, with a thin light "pen" at the leading edge. */
+.l-wordmark-box { container-type: inline-size; }
+.l-wordmark { font-family: "Fraunces Variable", Georgia, serif; font-variation-settings: "SOFT" 100; font-weight: 300; letter-spacing: .08em; line-height: .82;
+  font-size: 15.4vw; font-size: 16.2cqi; white-space: nowrap; text-align: center; padding-left: .08em; padding-block: .06em;
+  color: transparent; -webkit-text-stroke: 1px rgb(var(--c-ink) / .16); }
+/* Fraunces widens at small sizes (optical sizing), so phones need a slightly smaller ratio to fit. */
+@media (max-width: 639px) { .l-wordmark { font-size: 13.8vw; font-size: 14.6cqi; } }
+.l-wordmark-fill { -webkit-text-stroke: 0; pointer-events: none;
+  background: linear-gradient(100deg, rgb(var(--c-gold-ink)) 0%, rgb(var(--c-gold)) 38%, #C2A47C 50%, rgb(var(--c-gold)) 62%, rgb(var(--c-gold-ink)) 100%);
+  background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; animation: l-wordmark-sheen 14s ease-in-out infinite alternate; }
+.dark .l-wordmark-fill { background-image: linear-gradient(100deg, rgb(var(--c-gold) / .75) 0%, rgb(var(--c-champagne)) 34%, #F4E9D6 50%, rgb(var(--c-champagne)) 66%, rgb(var(--c-gold) / .75) 100%); }
+.l-wordmark-edge { position: absolute; top: 8%; bottom: 8%; width: 1px; margin-left: -.5px; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgb(var(--c-champagne)), transparent); box-shadow: 0 0 14px 2px rgb(var(--c-champagne) / .45); }
+@keyframes l-wordmark-sheen { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+@media (prefers-reduced-motion: reduce) { .l-wordmark-fill { animation: none; } }
+html.reduce-motion .l-wordmark-fill { animation: none; }
+.hc .l-wordmark { -webkit-text-stroke-color: rgb(var(--c-ink) / .5); }
+
+@media (prefers-reduced-motion: reduce) {
+  .l-accent.is-lit { animation: none !important; }
+}
+html.reduce-motion .l-accent.is-lit { animation: none !important; }
+/* The journey panel is always "night": keep the champagne foil luminous in both themes. */
+.landing [data-tone="night"], :root:not(.dark) .landing [data-tone="night"] { --l-accent-a: #D7C6AC; --l-accent-b: #C4AA88; --l-accent-c: #E2D5C4; --l-accent-d: #9B816B; }
+
+/* Notification panel: read/unread states change in place (no jump), bulk actions respond on press. */
+.notif-row { transition: background-color 260ms var(--ease-standard), border-color 260ms var(--ease-standard); }
+.notif-dot { transition: opacity 200ms var(--ease-standard), transform 200ms var(--ease-standard); }
+.notif-dot[data-on='false'] { opacity: 0; transform: scale(0.4); }
+.notif-act { cursor: pointer; transition: background-color 160ms var(--ease-standard), border-color 160ms var(--ease-standard), color 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard); }
+.notif-act:active:not([aria-disabled]) { box-shadow: inset 0 0 0 999px rgb(0 0 0 / 0.06); }
+.notif-act[aria-disabled] { cursor: default; }
+.notif-act:focus-visible { outline: 2px solid rgb(var(--c-champagne)); outline-offset: 2px; }
+/* In the rail the active pill and hover highlight become a rounded 48px pill around the icon; they
+   widen with the panel edge on the same curve (clip-path on two small elements only). */
+.sb-pill, .sb-glide { clip-path: inset(0 0 0 0 round 10px); transition-property: clip-path, transform, opacity; transition-duration: var(--sb-dur), 180ms, 140ms; transition-timing-function: var(--sb-ease), cubic-bezier(0.16, 1, 0.3, 1), var(--ease-standard); }
+.sb[data-collapsed='true'] .sb-pill, .sb[data-collapsed='true'] .sb-glide { clip-path: inset(0 176px 0 0 round 10px); }
+
+/* Route skeletons: shown for a fixed minimum on every in-app navigation (RouteGate), fading in
+   quickly; the page that replaces one fades in too (SuspenseReveal), so there is never a hard cut. */
+.route-sk { animation: route-sk-in 180ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.route-sk.route-sk-cont { animation: none; }
+.route-sk .skeleton::after { animation-delay: var(--sk-phase, 0ms); }
+@keyframes route-sk-in { from { opacity: 0; } to { opacity: 1; } }
+.reduce-motion .route-sk { animation-duration: 1ms; animation-delay: 0ms; }
+@media (prefers-reduced-motion: reduce) { .route-sk { animation-duration: 1ms; animation-delay: 0ms; } }
+.sk-swap-in { animation: route-sk-in 220ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.reduce-motion .sk-swap-in { animation: none; }
+@media (prefers-reduced-motion: reduce) { .sk-swap-in { animation: none; } }
+
+/* ==========================================================
+   LANDING HERO (theme v2) — lighting, Event pass, links row
+   ========================================================== */
+/* Light: sunlight from the upper right and soft window-pane shadows falling diagonally. */
+.hero-sun { background: radial-gradient(closest-side, rgb(255 252 247 / .95), rgb(250 246 242 / .5) 45%, transparent 72%); }
+.hero-panes {
+  background:
+    linear-gradient(118deg, transparent 0 30%, rgb(205 199 196 / .75) 35%, transparent 44%),
+    linear-gradient(118deg, transparent 0 50%, rgb(205 199 196 / .55) 54%, transparent 61%),
+    linear-gradient(118deg, transparent 0 68%, rgb(208 202 199 / .45) 71%, transparent 77%),
+    linear-gradient(28deg, transparent 0 57%, rgb(212 206 203 / .5) 60%, transparent 65%),
+    linear-gradient(28deg, transparent 0 74%, rgb(214 208 205 / .35) 76%, transparent 80%);
+  filter: blur(18px); }
+/* Dark: a spotlight beam from the upper right, plus a fainter companion, and floating dust. */
+.hero-beam { top: -36%; right: -2%; width: 40vw; height: 190%; transform: rotate(32deg); transform-origin: top right;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .07) 22%, rgb(255 255 255 / .17) 48%, rgb(255 255 255 / .1) 66%, transparent);
+  filter: blur(26px); mix-blend-mode: screen; }
+.hero-beam-2 { right: 22%; width: 12vw; transform: rotate(36deg); background: linear-gradient(90deg, transparent, rgb(255 255 255 / .07) 50%, transparent); filter: blur(30px); }
+
+/* Event pass (8s) — one design in both themes, after the reference card (uploads/image-19.png): a phone-
+   style frame (dark band + thin edge), full-bleed photo that dissolves into the card, caption on the photo,
+   Date / Doors / Team between dashed rules, a second dashed rule, then guest + code and a white QR tile.
+   Only the materials change with the theme. */
+.hero-pass { --pass-card: #F7F2EF; --pass-ink: #151717; --pass-meta: #5E5A56; --pass-dash: #D3C7BC;
+  --pass-band: rgb(255 255 255 / .78); --pass-edge: #D6CBC1;
+  border-radius: 26px; padding: 0; background: var(--pass-card);
+  box-shadow: 0 0 0 4px var(--pass-band), 0 0 0 5.5px var(--pass-edge), 0 2px 8px -2px rgb(60 45 30 / .14), 0 40px 76px -32px rgb(60 45 30 / .5); }
+.dark .hero-pass { --pass-card: #1D2223; --pass-ink: #E5E5E5; --pass-meta: #8C8E88; --pass-dash: #3B4142;
+  --pass-band: #202526; --pass-edge: #5E6164;
+  box-shadow: 0 0 0 4px var(--pass-band), 0 0 0 5.5px var(--pass-edge), 0 0 30px rgb(255 255 255 / .06), 0 44px 84px -30px #000; }
+.hero-pass-body { border-radius: 26px; background: var(--pass-card); }
+.hero-pass-photo { height: 214px; border-radius: 26px 26px 0 0; }
+/* the photo dissolves into the card below the caption (dark: seamless; light: a soft dissolve into the paper) */
+.hero-pass-shade { background: linear-gradient(180deg, rgb(10 11 10 / .28) 0%, transparent 22%, transparent 34%, rgb(14 15 13 / .62) 60%, rgb(14 15 13 / .7) 80%, var(--pass-card) 100%); }
+.hero-pass-chip { background: rgb(28 30 30 / .62); color: #E2E1DC; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.hero-pass-grid { border-top: 1px dashed var(--pass-dash); border-bottom: 1px dashed var(--pass-dash); padding: .8rem 0 .85rem; }
+.hero-pass-k { font-size: .66rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--pass-meta); }
+.hero-pass-v { margin-top: .3rem; font-size: 1.06rem; color: var(--pass-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hero-pass-rule { height: 0; border-top: 1px dashed var(--pass-dash); }
+.hero-pass-name { font-size: 1.08rem; color: var(--pass-ink); }
+.hero-pass-code { font-size: .74rem; letter-spacing: .1em; color: var(--pass-meta); }
+.hero-pass-qr { border-radius: 14px; box-shadow: 0 6px 18px -8px rgb(60 45 30 / .35), 0 0 0 1px rgb(21 23 23 / .05); }
+.dark .hero-pass-qr { box-shadow: 0 6px 18px -8px rgb(0 0 0 / .7); }
+.hero-pass-venue { color: rgb(255 255 255 / .78); }
+.hero-pass-pin { color: rgb(255 255 255 / .7); }
+
+/* Hero links row — plain text with even gaps, identical in both themes (only the colours change). */
+.hero-link-item { display: inline-flex; align-items: center; font-weight: 400; }
+.hero-links { column-gap: 1.4rem; }
+
+/* Landing nav pill (reference): light ivory glass with a hairline; dark #242424 glass with a #454447 edge. */
+/* Borderless frosted pill (Round 8h): no outline ring — only the glass fill, a top highlight and a soft shadow. */
+.land-navpill { background: rgb(245 241 238 / .78); box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), 0 6px 20px -14px rgb(60 45 30 / .35);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.dark .land-navpill { background: rgb(36 36 36 / .72); box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 8px 24px -16px #000; }
+
+/* Floating back button (public event pages): frosted pill, champagne icon disc. */
+.fb-pill { border-color: rgb(195 164 138 / .45); background: rgb(245 239 237 / .78); box-shadow: 0 14px 34px -16px rgb(21 23 23 / .35), 0 1px 0 rgb(255 255 255 / .7) inset; }
+.fb-pill:hover { border-color: #B49574; background: rgb(245 239 237 / .94); }
+.fb-icon { background: #E2C9A5; color: #151717; }
+.dark .fb-pill { border-color: rgb(207 182 143 / .26); background: rgb(29 34 35 / .72); box-shadow: 0 16px 38px -16px rgb(0 0 0 / .7), 0 1px 0 rgb(255 255 255 / .05) inset; }
+.dark .fb-pill:hover { border-color: rgb(207 182 143 / .55); background: rgb(29 34 35 / .9); }
+.dark .fb-icon { background: #CFB68F; color: #0F100D; }
+
+/* ===== Auth micro-interactions (Experience v1) — scoped to sign-in / sign-up forms ===== */
+.auth-form .input { background-image: linear-gradient(#B49574, #B49574); background-repeat: no-repeat; background-position: 50% 100%; background-size: 0% 2px;
+  transition: background-size .45s cubic-bezier(.22,1,.36,1), border-color .2s ease, box-shadow .2s ease; }
+.dark .auth-form .input { background-image: linear-gradient(#CFB68F, #CFB68F); }
+.auth-form .input:focus { background-size: 100% 2px; }
+.auth-form .field-label { transition: transform .3s cubic-bezier(.22,1,.36,1), color .3s ease; }
+.auth-form .field:focus-within > .field-label { transform: translateY(-2px); color: #7D6447; }
+.dark .auth-form .field:focus-within > .field-label { color: #E2C9A5; }
+/* Valid-field tick: champagne family, not sage. Light uses the AA ink gold (#7D6447) because a #B49574 disc with a light tick is only 2.46:1 (non-text needs 3:1). */
+.field-ok { background: #7D6447; color: #F5EFED; }
+.dark .field-ok { background: #CFB68F; color: #0F100D; }
+.hc .field-ok { background: #705638; } .dark.hc .field-ok { background: #E8D6B2; }
+@media (prefers-reduced-motion: reduce) { .auth-form .input, .auth-form .field-label { transition: none; } .auth-form .field:focus-within > .field-label { transform: none; } }
+html.reduce-motion .auth-form .field:focus-within > .field-label { transform: none; }
+
+/* ===== Route crossfade (View Transitions; src/routes/TransitionRouter.tsx) ===== */
+::view-transition-old(root) { animation: vt-out .2s cubic-bezier(.4,0,1,1) both; }
+::view-transition-new(root) { animation: vt-in .34s cubic-bezier(.22,1,.36,1) .04s both; }
+::view-transition-group(site-logo) { animation-duration: .34s; animation-timing-function: cubic-bezier(.22,1,.36,1); }
+@keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes vt-out { to { opacity: 0; } }
+/* phones: the auth page's small logo is the shared element (the side panel is hidden) */
+@media (max-width: 1023.98px) { .auth-logo-m { view-transition-name: site-logo; } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+/* ---------------------------------------------------------------------------------------------
+   Hero micro-animations — "the living pass" (Round 8p). Hero.tsx drives the timed parts (GSAP);
+   these are the looks plus the CSS-only loops. Everything is off under reduced motion.
+   --------------------------------------------------------------------------------------------- */
+/* Live beacon on the eyebrow dot */
+.hero-beacon::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: hero-beacon 2.8s cubic-bezier(.22,1,.36,1) 2.2s infinite; opacity: 0; }
+@keyframes hero-beacon { 0% { transform: scale(1); opacity: .75; } 70%, 100% { transform: scale(3.4); opacity: 0; } }
+
+/* "intelligently": after the one-time reveal sheen, a slow light sweep returns every ~9 s */
+#hero-title .l-accent.is-lit {
+  background-image: linear-gradient(105deg, transparent 42%, var(--accent-sweep, rgb(255 255 255 / .6)) 50%, transparent 58%),
+    linear-gradient(100deg, var(--l-accent-a) 0%, var(--l-accent-b) 35%, var(--l-accent-c) 55%, var(--l-accent-d) 100%);
+  background-size: 250% 100%, 200% 100%; background-position: 130% 0, 0% 0;
+  animation: hero-accent-in 2.4s var(--l-ease) .2s both, hero-accent-sweep 9s cubic-bezier(.45,0,.25,1) 4s infinite;
+}
+:root:not(.dark) #hero-title .l-accent.is-lit { --accent-sweep: rgb(255 248 236 / .85); }
+@keyframes hero-accent-in { from { background-position: 130% 0, 100% 0; } to { background-position: 130% 0, 0% 0; } }
+@keyframes hero-accent-sweep { 0%, 78% { background-position: 130% 0, 0% 0; } 100% { background-position: -30% 0, 0% 0; } }
+.hc #hero-title .l-accent, .hc #hero-title .l-accent.is-lit { background: none; animation: none; }
+
+/* Host an event: a champagne light traces the outline on hover */
+@property --hero-trace { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.hero-host::before { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: conic-gradient(from var(--hero-trace), transparent 0deg 250deg, rgb(var(--c-champagne) / .35) 300deg, #E2C9A5 345deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity .45s var(--l-ease); }
+:root:not(.dark) .hero-host::before { background: conic-gradient(from var(--hero-trace), transparent 0deg 250deg, rgb(180 149 116 / .4) 300deg, #9B7A55 345deg, transparent 360deg); }
+@media (hover: hover) { .hero-host:hover::before { opacity: 1; animation: hero-trace 2.4s linear infinite; } }
+@keyframes hero-trace { to { --hero-trace: 360deg; } }
+
+/* Small links: the icon nudges on hover (light mode shows the icons) */
+
+/* Pass: foil highlight that follows the pointer */
+.hero-sheen { --sheen-hi: rgb(255 255 255 / .42); --foil-a: rgb(226 201 165 / .16); --foil-b: rgb(200 214 255 / .14); --foil-c: rgb(255 214 228 / .12);
+  background-size: 100% 100%, 260% 100%; background-repeat: no-repeat; mix-blend-mode: soft-light; border-radius: inherit; }
+.dark .hero-sheen { --sheen-hi: rgb(255 255 255 / .1); --foil-a: rgb(226 201 165 / .07); --foil-b: rgb(190 205 255 / .06); --foil-c: rgb(255 210 225 / .05); mix-blend-mode: screen; }
+.hero-float { will-change: transform; }
+
+/* Pass: check-in scan on the QR */
+.hero-corner { position: absolute; width: 13px; height: 13px; border-color: #B49574; }
+.dark .hero-corner { border-color: #E2C9A5; }
+.hero-scan-laser { background: linear-gradient(90deg, transparent, #B49574 18%, #E2C9A5 50%, #B49574 82%, transparent); box-shadow: 0 0 10px 2px rgb(226 201 165 / .75); }
+.hero-scan-ok { background: #E2C9A5; color: #151717; box-shadow: 0 0 0 3px #F7F2EF, 0 6px 14px -4px rgb(60 45 30 / .5); }
+.dark .hero-scan-ok { background: #CFB68F; box-shadow: 0 0 0 3px #1D2223, 0 0 18px rgb(207 182 143 / .45); }
+.hero-status-ok { color: #7D6447; font-weight: 600; letter-spacing: .02em; transform: translateY(115%); }
+.dark .hero-status-ok { color: #CFB68F; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-beacon::after, #hero-title .l-accent.is-lit, .hero-host::before { animation: none !important; }
+}
+html.reduce-motion .hero-beacon::after, html.reduce-motion #hero-title .l-accent.is-lit, html.reduce-motion .hero-host::before { animation: none !important; }
+
+/* ---------------------------------------------------------------------------------------------
+   Ambient background (Round 8q) — "the conservatory". Hero: Atmosphere.tsx (motes · bokeh · key light
+   canvas) + palm-frond shadows + a follow-spot sway on the beams. Whole landing: the section light
+   pools drift slowly and a fine film grain sits over the canvas colour (no gradient banding).
+   --------------------------------------------------------------------------------------------- */
+/* (8q.3) No cursor glow — the hero ambience plays like footage and never reacts to input. */
+.hero-leaves { position: absolute; pointer-events: none; user-select: none; mix-blend-mode: multiply; transform-origin: 92% 0%; will-change: transform; }
+.hero-leaves-near { top: -6%; right: -6%; width: min(74vw, 1080px); opacity: .16; animation: hero-sway-a 7s ease-in-out infinite alternate; }
+.hero-leaves-far { top: -14%; right: -14%; width: min(90vw, 1300px); opacity: .095; animation: hero-sway-b 10s ease-in-out -4s infinite alternate; }
+@keyframes hero-sway-a { 0% { transform: rotate(-2.4deg) translate3d(0, 0, 0); } 55% { transform: rotate(1deg) translate3d(-16px, 9px, 0); } 100% { transform: rotate(3deg) translate3d(-26px, 16px, 0) scale(1.015); } }
+@keyframes hero-sway-b { 0% { transform: rotate(1.8deg) translate3d(0, 0, 0) scale(1.03); } 100% { transform: rotate(-2.4deg) translate3d(22px, -10px, 0) scale(1); } }
+
+/* Dark: the beams sway like a follow-spot and breathe a little wider / narrower (transform only — the
+   entrance fade owns their opacity). */
+.dark .hero-beam { animation: hero-beam-sway 11s ease-in-out infinite alternate; }
+.dark .hero-beam-2 { animation: hero-beam-sway-2 14s ease-in-out -6s infinite alternate; }
+@keyframes hero-beam-sway { 0% { transform: rotate(28.5deg) scaleX(.85); } 100% { transform: rotate(35deg) scaleX(1.15); } }
+@keyframes hero-beam-sway-2 { 0% { transform: rotate(40deg) scaleX(1.2); } 100% { transform: rotate(32deg) scaleX(.8); } }
+
+/* Whole landing: section light pools drift (opacity is still GSAP's cross-fade) + film grain. */
+.l-scene-layer { animation: scene-drift 22s ease-in-out infinite alternate; }
+.l-scene-1 { animation-duration: 41s; animation-delay: -9s; }
+.l-scene-2 { animation-duration: 37s; animation-delay: -17s; animation-direction: alternate-reverse; }
+.l-scene-3 { animation-duration: 45s; animation-delay: -5s; }
+@keyframes scene-drift { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(-6%, 4%, 0) scale(1.1); } 100% { transform: translate3d(5%, -3.5%, 0) scale(1.06); } }
+.l-grain { position: absolute; inset: -50%; background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMjAiIGhlaWdodD0iMjIwIj48ZmlsdGVyIGlkPSJuIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjg1IiBudW1PY3RhdmVzPSIyIiBzdGl0Y2hUaWxlcz0ic3RpdGNoIi8+PGZlQ29sb3JNYXRyaXggdmFsdWVzPSIwIDAgMCAwIC41NSAgMCAwIDAgMCAuNTUgIDAgMCAwIDAgLjU1ICAwIDAgMCAuOSAwIi8+PC9maWx0ZXI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsdGVyPSJ1cmwoI24pIi8+PC9zdmc+"); background-size: 220px 220px; opacity: .056; }
+.dark .l-grain { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMjAiIGhlaWdodD0iMjIwIj48ZmlsdGVyIGlkPSJuIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjg1IiBudW1PY3RhdmVzPSIyIiBzdGl0Y2hUaWxlcz0ic3RpdGNoIi8+PGZlQ29sb3JNYXRyaXggdmFsdWVzPSIwIDAgMCAwIC41ICAwIDAgMCAwIC41ICAwIDAgMCAwIC41ICAwIDAgMCAuOSAwIi8+PC9maWx0ZXI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsdGVyPSJ1cmwoI24pIi8+PC9zdmc+"); opacity: .066; }
+/* Perf (round 9, approved): the grain used mix-blend-mode (multiply / overlay) across the whole viewport — the
+   single most expensive effect on the page (~30% fewer frames while scrolling). It now uses normal blending
+   with a tile tint + opacity fitted per theme against the old blend (mean difference < 0.3 / 255 on the
+   canvas and card colours), so it looks the same but composites as a plain layer. */
+/* Film grain flickers like real footage (8 fps jumps of a pre-rendered tile — compositor-only). */
+.l-grain { animation: grain-flicker .75s steps(1) infinite; will-change: transform; }
+@keyframes grain-flicker { 0% { transform: translate3d(0, 0, 0); } 17% { transform: translate3d(-3%, 2%, 0); } 33% { transform: translate3d(2%, -4%, 0); } 50% { transform: translate3d(-5%, -1%, 0); } 67% { transform: translate3d(4%, 3%, 0); } 83% { transform: translate3d(-1%, 5%, 0); } }
+
+/* Dark: a soft shade behind the copy column, so the beam / ambience never wash out the lead text. */
+.hero-quiet { pointer-events: none; background: radial-gradient(70% 34% at 50% 34%, rgb(15 16 13 / .62), transparent 78%); }
+@media (min-width: 1024px) { .hero-quiet { background: radial-gradient(34% 40% at 24% 56%, rgb(15 16 13 / .68), transparent 80%); } }
+.hc .hero-atmos, .hc .hero-leaves-wrap, .hc .l-grain { display: none; }
+@media print { .hero-atmos, .hero-leaves-wrap { display: none; } }
+/* Reduced motion (OS setting or the in-app toggle): the background footage still plays — like the marquees,
+   it is part of the look — but as a "calm cut": no camera dolly/zoom (canvas) and no grain flicker. These
+   rules re-assert the slow sways over the global "animation-duration: .01ms" reduced-motion reset. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-leaves-near { animation: hero-sway-a 7s ease-in-out infinite alternate !important; }
+  .hero-leaves-far { animation: hero-sway-b 10s ease-in-out -4s infinite alternate !important; }
+  .dark .hero-beam { animation: hero-beam-sway 11s ease-in-out infinite alternate !important; }
+  .dark .hero-beam.hero-beam-2 { animation: hero-beam-sway-2 14s ease-in-out -6s infinite alternate !important; }
+  .l-scene .l-scene-layer { animation: scene-drift 22s ease-in-out infinite alternate !important; }
+  .l-scene .l-grain { animation: none !important; }
+}
+html.reduce-motion .hero-leaves-near { animation: hero-sway-a 7s ease-in-out infinite alternate !important; }
+html.reduce-motion .hero-leaves-far { animation: hero-sway-b 10s ease-in-out -4s infinite alternate !important; }
+html.reduce-motion.dark .hero-beam { animation: hero-beam-sway 11s ease-in-out infinite alternate !important; }
+html.reduce-motion.dark .hero-beam.hero-beam-2 { animation: hero-beam-sway-2 14s ease-in-out -6s infinite alternate !important; }
+html.reduce-motion .l-scene .l-scene-layer { animation: scene-drift 22s ease-in-out infinite alternate !important; }
+html.reduce-motion .l-scene .l-grain { animation: none !important; }
+
+/* Perf (round 9): landing QR scan line — same 3.2 s ease-in-out sweep as before, now compositor-driven. */
+.qr-scan { transform: translateY(12%); animation: qr-scan 3.2s ease-in-out infinite; will-change: transform; }
+@keyframes qr-scan { 0%, 100% { transform: translateY(12%); } 50% { transform: translateY(86%); } }
+
+/* Perf (round 9): sign-in panel mini passes — the slow drift (x + tilt, cycle×1.4) and bob (y, cycle) that
+   framer used to tick from JS every frame. Individual transform properties keep the two loops independent. */
+.mini-pass-drift { rotate: var(--mp-r); animation: mini-pass-drift calc(var(--mp-cycle) * 1.4) ease-in-out var(--mp-delay) infinite; }
+@keyframes mini-pass-drift {
+  0%, 50%, 100% { translate: 0 0; rotate: var(--mp-r); }
+  25% { translate: var(--mp-dx1) 0; rotate: calc(var(--mp-r) + 1.2deg); }
+  75% { translate: var(--mp-dx2) 0; rotate: calc(var(--mp-r) - 0.8deg); }
+}
+.mini-pass-bob { animation: mini-pass-in 0.6s ease-out var(--mp-delay) both, mini-pass-bob var(--mp-cycle) ease-in-out var(--mp-delay) infinite; }
+@keyframes mini-pass-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mini-pass-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -14px; } }
+
+/* Perf (round 9): rows of long lists (applications, invitations — 500+ entries in some filters) skip layout
+   and paint while off screen. `auto` remembers each row's real height once seen, so the scrollbar stays put. */
+.cv-row { content-visibility: auto; contain-intrinsic-size: auto 68px; }
+
+/* Auth form column (desktop): its own scroll frame with a permanently reserved, quiet scrollbar gutter,
+   so a taller form (Sign up) never shifts the layout. The thumb stays faint until hovered. */
+@media (min-width: 1024px) {
+  .auth-scroll { scrollbar-gutter: stable; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgb(var(--c-ink) / 0.12) transparent; transition: scrollbar-color .3s ease; }
+  .auth-scroll:hover { scrollbar-color: rgb(var(--c-ink) / 0.26) transparent; }
+}
+
+/* Perf: landing sections that are well off screen pause their CSS loops (see useOffstagePause in pages/Landing.tsx).
+   Anchored on the landing root's id so it also outranks the reduced-motion "keep the ambience" !important rules. */
+#top.landing [data-offstage] *, #top.landing [data-offstage] *::before, #top.landing [data-offstage] *::after { animation-play-state: paused !important; }

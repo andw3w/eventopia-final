@@ -1,0 +1,244 @@
+import { test, expect, STORAGE, uniq, seedEvent, rsvpTokens, apiAs } from './support/fixtures';
+
+/**
+ * The main journeys, end to end, the way people actually use the site:
+ *   organizer creates an event → a visitor applies → organizer approves → guest RSVPs → guest page → check-in,
+ *   inviting guests directly, and the admin reviewing a new organizer.
+ * Each test makes its own event, so they can run in any order (and in parallel).
+ */
+
+test.describe('organizer', () => {
+  test.use({ storageState: STORAGE.organizer });
+
+  test('the wizard warns as soon as capacity goes past what the venue holds @phone', async ({ page }) => {
+    const venueName = `Garden Room ${uniq()}`;
+    await page.goto('/organizer/events/new');
+    await expect(page.locator('h1').first()).toContainText('Create your next event');
+    await page.getByLabel('Title').first().fill(`Capacity Check ${uniq()}`);
+    await page.getByRole('button', { name: 'Design', exact: true }).click();
+    await page.getByPlaceholder('What will guests experience?', { exact: false }).fill('Checking the capacity reminder against a small venue.');
+    await page.getByTestId('wizard-next').click();
+    await page.getByRole('button', { name: 'Add a venue' }).first().click();
+    const dialog = page.getByRole('dialog');
+    await dialog.locator('#vf-name').fill(venueName);
+    await dialog.locator('#vf-b').fill('Garden Wing');
+    await dialog.locator('#vf-c').fill('120');
+    await dialog.getByRole('button', { name: 'Add venue' }).click();
+    await expect(dialog).toBeHidden();
+    await page.getByTestId('wizard-next').click();
+
+    const capacity = page.getByTestId('wizard-capacity');
+    const field = page.locator('.field').filter({ has: capacity });
+    // Over the venue: flagged straight away, without pressing Next, with a one-click fix.
+    await capacity.fill('249');
+    await expect(field.getByRole('alert')).toHaveText('Over by 129 · venue holds 120');
+    await expect(capacity).toHaveAttribute('aria-invalid', 'true');
+    await field.getByRole('button', { name: 'Use 120' }).click();
+    await expect(capacity).toHaveValue('120');
+    await expect(field.getByRole('alert')).toHaveCount(0);
+    // Exactly full: a short amber note that doesn't block.
+    await expect(field.getByRole('status')).toHaveText('Venue full · 120 seats');
+    // Below: just the quiet hint — no reminder when there are seats to spare.
+    await capacity.fill('110');
+    await expect(field.getByRole('status')).toHaveCount(0);
+    await expect(field).toContainText('Venue holds 120');
+    // Back on the venue step, a venue that's too small says so.
+    await capacity.fill('249');
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await expect(page.getByRole('button', { name: new RegExp(venueName) })).toContainText('Too small for 249');
+  });
+
+  test('a schedule slot picks a venue and flags a capacity the venue can’t hold @phone', async ({ page, orgApi }) => {
+    const { event, venue } = await seedEvent(orgApi);
+    await page.goto(`/organizer/schedule?event=${event.id}`);
+    await page.getByTestId('add-slot').click();
+    const dialog = page.getByRole('dialog', { name: 'Add slot' });
+    const venuePick = dialog.getByTestId('slot-venue');
+    await expect(venuePick).toHaveValue(venue.id);
+    await expect(dialog.locator('label').filter({ hasText: /^Venue/ })).toHaveCount(1);
+    await expect(dialog.locator('label').filter({ hasText: /^Room/ })).toHaveCount(0);
+    // A brand-new agenda shows the default track rather than "+ New track…".
+    await expect(dialog.getByRole('combobox').first()).toHaveValue('Main Stage');
+
+    const capacity = dialog.getByTestId('slot-capacity');
+    const field = dialog.locator('.field').filter({ has: page.getByTestId('slot-capacity') });
+    await expect(field).toContainText('Venue holds 300');
+    await capacity.fill('1203');
+    await expect(field.getByRole('alert')).toHaveText('Over by 903 · venue holds 300');
+    await field.getByRole('button', { name: 'Use 300' }).click();
+    await expect(capacity).toHaveValue('300');
+    await expect(field.getByRole('status')).toHaveText('Venue full · 300 seats');
+    await capacity.fill('150');
+    await expect(field.getByRole('alert')).toHaveCount(0);
+    await expect(field.getByRole('status')).toHaveCount(0);
+  });
+
+  test('creates and publishes an event with the wizard, adding a venue on the way @phone', async ({ page, orgApi }) => {
+    const title = `Northwind Launch ${uniq()}`;
+    const venueName = `Harbour Ballroom ${uniq()}`;
+    await page.goto('/organizer/events/new');
+
+    // Step 1 — basics
+    await page.getByLabel('Title').first().fill(title);
+    await page.getByRole('button', { name: 'Design', exact: true }).click();
+    await page.getByPlaceholder('What will guests experience?', { exact: false }).fill('Launch night for the new Northwind line, with demos and partners.');
+    await page.getByTestId('wizard-next').click();
+
+    // Step 2 — add a venue without leaving the wizard
+    await page.getByRole('button', { name: 'Add a venue' }).first().click();
+    const dialog = page.getByRole('dialog');
+    await dialog.locator('#vf-name').fill(venueName);
+    await dialog.locator('#vf-b').fill('Harbour Hotel');
+    await dialog.locator('#vf-c').fill('300');
+    await dialog.getByRole('button', { name: 'Add venue' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText(venueName).first()).toBeVisible();
+    await page.getByTestId('wizard-next').click();
+
+    // Step 3 — capacity and prices (peso, "Free" for zero)
+    const capacity = page.getByLabel('Capacity', { exact: false }).first();
+    await capacity.fill('120');
+    const price = page.getByLabel('Price (₱)').first();
+    await price.fill('0');
+    await page.getByTestId('wizard-publish').click();
+
+    await expect(page).toHaveURL(/\/organizer\/events\/[^/]+$/);
+    await expect(page.locator('h1').first()).toContainText(title);
+
+    // Saved on the server, with the new venue.
+    // (Each change is sent to the server as it happens, so give the last ones a moment to land.)
+    await expect.poll(async () => {
+      const w = await orgApi.workspace();
+      const e = w.events.find((x) => x.title === title);
+      return e && { status: e.status, maxParticipants: e.maxParticipants, venue: w.venues.find((v) => v.id === e.venueId)?.name };
+    }).toEqual({ status: 'published', maxParticipants: 120, venue: venueName });
+    const ws = await orgApi.workspace();
+    const ev = ws.events.find((e) => e.title === title)!;
+
+    // Visible to the public.
+    await page.goto(`/events/${ev.slug}`);
+    await expect(page.locator('h1').first()).toContainText(title);
+  });
+
+  test('visitor applies → organizer approves → guest RSVPs → guest page → checked in at the door', async ({ page, browser, orgApi }) => {
+    const { event } = await seedEvent(orgApi, { prices: { general: 0, vip: 2500 } });
+    const name = 'Amelia Cruz';
+    const email = `amelia.${uniq()}@example.com`;
+
+    // 1. A visitor (no account) applies from the public event page.
+    const visitor = await browser.newContext();
+    const v = await visitor.newPage();
+    await v.goto(`/events/${event.slug}`);
+    await v.getByRole('link', { name: /Apply/ }).first().click();
+    await expect(v).toHaveURL(new RegExp(`/events/${event.slug}/apply$`));
+    await v.getByPlaceholder('e.g. Amelia Cruz').fill(name);
+    await v.getByPlaceholder('you@example.com').fill(email);
+    await v.getByPlaceholder('e.g. Cruz & Co.').fill('Cruz & Co.');
+    await v.getByRole('button', { name: 'Continue' }).click();
+    await expect(v.getByTestId('ap-tier-vip')).toContainText('₱2,500');
+    await v.getByTestId('ap-tier-vip').click();
+    await v.getByRole('button', { name: 'Continue' }).click();
+    await v.locator('form input[type=checkbox]').check();
+    await v.getByTestId('apply-submit').click();
+    const reference = (await v.getByTestId('apply-reference').textContent())!.trim();
+    expect(reference).toMatch(/^[A-Z]+-[A-Z0-9]+$/);
+
+    // 2. They can look up their status with the reference.
+    await v.goto('/status');
+    await v.locator('#st-ref').fill(reference);
+    await v.locator('#st-email').fill(email);
+    await v.getByRole('button', { name: 'Check status' }).click();
+    await expect(v.getByTestId('status-result')).toContainText(event.title);
+
+    // 3. The organizer approves it.
+    await page.goto(`/organizer/applications?event=${event.id}`);
+    const row = page.locator('li, tr').filter({ hasText: name }).filter({ has: page.getByRole('button', { name: 'Approve', exact: true }) });
+    await row.getByRole('button', { name: 'Approve', exact: true }).click();
+    await expect(page.getByText(/approved|invit/i).first()).toBeVisible();
+
+    // 4. The guest opens the RSVP link from their email and accepts.
+    const token = (await rsvpTokens(orgApi, [email]))[email];
+    await v.goto(`/rsvp/${token}`);
+    await expect(v.locator('h1').first()).toContainText(event.title);
+    await v.getByRole('button', { name: 'Joyfully accept' }).click();
+    await expect(v.getByText('You’re on the guest list.')).toBeVisible();
+
+    // 5. Their event page shows the pass.
+    await v.getByRole('button', { name: 'Open my event page' }).click();
+    await expect(v).toHaveURL(new RegExp(`/guest/${token}$`));
+    await expect(v.locator('h1').first()).toContainText(event.title);
+    await expect(v.getByText('Show my pass')).toBeVisible();
+    await visitor.close();
+
+    // 6. Door check-in by pass code: admitted once, flagged the second time.
+    const ws = await orgApi.workspace();
+    const guestId = ws.users.find((u) => u.email === email)?.id;
+    const reg = ws.registrations.find((r) => r.eventId === event.id && r.userId === guestId)!;
+    expect(reg, 'registration for the guest').toBeTruthy();
+    expect(reg).toMatchObject({ status: 'approved', rsvp: 'accepted', tier: 'vip' });
+    expect(reg.ticketCode).toBeTruthy();
+    await page.goto(`/organizer/scanner?event=${event.id}`);
+    await page.getByRole('tab', { name: 'Enter code' }).click();
+    const code = page.getByLabel('Pass code');
+    await code.fill(reg.ticketCode);
+    await page.getByRole('button', { name: 'Verify' }).click();
+    await expect(page.getByTestId('scan-result')).toContainText('Verified · Admitted');
+    await code.fill(reg.ticketCode);
+    await page.getByRole('button', { name: 'Verify' }).click();
+    await expect(page.getByTestId('scan-result')).toContainText('Already checked in');
+
+    const after = (await orgApi.workspace()).registrations.find((r) => r.id === reg.id)!;
+    expect(after.checkedInAt).toBeTruthy();
+  });
+
+  test('invites a guest directly; the guest declines, then accepts after all', async ({ page, browser, orgApi }) => {
+    const { event } = await seedEvent(orgApi, { access: 'invite' });
+    const email = `sam.lee.${uniq()}@example.com`;
+
+    await page.goto(`/organizer/invitations?event=${event.id}`);
+    await page.getByRole('button', { name: 'Invite guests' }).first().click();
+    const dialog = page.getByRole('dialog');
+    await dialog.locator('#inv-n-0').fill('Sam Lee');
+    await dialog.locator('#inv-e-0').fill(email);
+    await dialog.getByRole('button', { name: 'Send invitation' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText('Sam Lee').first()).toBeVisible();
+
+    const token = (await rsvpTokens(orgApi, [email]))[email];
+    const guest = await browser.newContext();
+    const g = await guest.newPage();
+    await g.goto(`/rsvp/${token}`);
+    await g.getByRole('button', { name: 'Regretfully decline' }).click();
+    await g.getByRole('dialog').getByRole('button', { name: /decline/i }).last().click();
+    await expect(g.getByText('We’ll miss you.')).toBeVisible();
+    await g.getByRole('button', { name: 'Accept after all' }).click();
+    await expect(g.getByText('You’re on the guest list.')).toBeVisible();
+    await guest.close();
+
+    const ws = await orgApi.workspace();
+    const guestId = ws.users.find((u) => u.email === email)?.id;
+    const inv = ws.invitations.find((i) => i.eventId === event.id && i.guestId === guestId);
+    expect(inv?.response).toBe('accepted');
+  });
+});
+
+test.describe('admin', () => {
+  test.use({ storageState: STORAGE.admin });
+
+  test('approves a newly registered organizer', async ({ page, request, baseURL }) => {
+    const name = `Paula Reyes ${uniq()}`;
+    const email = `paula.${uniq()}@example.com`;
+    const reg = await request.post('/api/auth/register', { data: { name, email, password: 'Launch2026!', company: 'Reyes Events' } });
+    expect(reg.ok()).toBeTruthy();
+
+    await page.goto('/admin/organizers');
+    const row = page.locator('tr, li').filter({ hasText: name });
+    await expect(row.first()).toContainText('Awaiting review');
+    await row.first().getByRole('button', { name: 'Approve' }).click();
+    await expect(page.getByText(`${name} approved`)).toBeVisible();
+
+    const admin = await apiAs(baseURL!, 'admin');
+    expect((await admin.workspace()).users.find((u) => u.email === email)?.review).toBe('approved');
+    await admin.ctx.dispose();
+  });
+});

@@ -1,0 +1,9 @@
+/* Applied only while a screenshot is taken (playwright.lab.config.ts → stylePath).
+   The hero's light canvas redraws every frame, so its pixels can never match twice; it is hidden here and its
+   motion is checked separately ("the animations still run" in site.visual.ts). Everything else is captured as is. */
+canvas { visibility: hidden !important; }
+
+/* The hero's Event pass never stops moving (float, 3D tilt, rolling numbers, the periodic scan) and its tilt reaches
+   outside its own box, so it can't be masked reliably: it is hidden in screenshots only. Its motion is verified by
+   "the animations still run". */
+.hero-pass-stage { visibility: hidden !important; }

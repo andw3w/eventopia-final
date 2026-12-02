@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-ssr
+*.local
+# local API/tooling configuration (never commit keys)
+.env
+.env.*
+!.env.example
+# automated browser tests: build, throwaway database, reports
+e2e/.output/

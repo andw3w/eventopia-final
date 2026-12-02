@@ -1,0 +1,6255 @@
+{
+ "recordedAt": "2026-12-01T14:27:18.953Z",
+ "machine": "Intel(R) Xeon(R) Processor @ 2.60GHz ×2, 2 GB, linux",
+ "results": {
+  "desktop/event-detail/cold": {
+   "ttfb": 42,
+   "fcp": 456,
+   "lcp": 524,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 127,
+   "transferKB": 373.2,
+   "requests": 23
+  },
+  "desktop/event-detail/warm": {
+   "ttfb": 41,
+   "fcp": 224,
+   "lcp": 224,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 53,
+   "transferKB": 10.9,
+   "requests": 23
+  },
+  "desktop/events/cold": {
+   "ttfb": 42,
+   "fcp": 408,
+   "lcp": 616,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 156,
+   "transferKB": 432.2,
+   "requests": 27
+  },
+  "desktop/events/warm": {
+   "ttfb": 41,
+   "fcp": 116,
+   "lcp": 224,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 68,
+   "transferKB": 13.6,
+   "requests": 27
+  },
+  "desktop/guest-access/cold": {
+   "ttfb": 41,
+   "fcp": 556,
+   "lcp": 568,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 87,
+   "transferKB": 356.7,
+   "requests": 18
+  },
+  "desktop/guest-access/warm": {
+   "ttfb": 41,
+   "fcp": 0,
+   "lcp": 0,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 29,
+   "transferKB": 10.9,
+   "requests": 18
+  },
+  "desktop/landing/cold": {
+   "ttfb": 41,
+   "fcp": 528,
+   "lcp": 2384,
+   "cls": 0.1005,
+   "tbt": 41,
+   "scriptMs": 447,
+   "transferKB": 598.3,
+   "requests": 23
+  },
+  "desktop/landing/warm": {
+   "ttfb": 41,
+   "fcp": 300,
+   "lcp": 1956,
+   "cls": 0,
+   "tbt": 2,
+   "scriptMs": 316,
+   "transferKB": 26.1,
+   "requests": 23
+  },
+  "desktop/login/cold": {
+   "ttfb": 42,
+   "fcp": 636,
+   "lcp": 636,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 138,
+   "transferKB": 637.5,
+   "requests": 32
+  },
+  "desktop/login/warm": {
+   "ttfb": 41,
+   "fcp": 244,
+   "lcp": 244,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 48,
+   "transferKB": 10.9,
+   "requests": 32
+  },
+  "desktop/organizer/cold": {
+   "ttfb": 42,
+   "fcp": 396,
+   "lcp": 932,
+   "cls": 0,
+   "tbt": 49,
+   "scriptMs": 188,
+   "transferKB": 538.1,
+   "requests": 26
+  },
+  "desktop/organizer/warm": {
+   "ttfb": 42,
+   "fcp": 152,
+   "lcp": 1164,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 105,
+   "transferKB": 18.2,
+   "requests": 26
+  },
+  "desktop/privacy/cold": {
+   "ttfb": 42,
+   "fcp": 0,
+   "lcp": 0,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 56,
+   "transferKB": 332.9,
+   "requests": 13
+  },
+  "desktop/privacy/warm": {
+   "ttfb": 41,
+   "fcp": 116,
+   "lcp": 0,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 19,
+   "transferKB": 13.4,
+   "requests": 13
+  },
+  "mobile/event-detail/cold": {
+   "ttfb": 564,
+   "fcp": 2552,
+   "lcp": 5040,
+   "cls": 0,
+   "tbt": 168,
+   "scriptMs": 422,
+   "transferKB": 343.8,
+   "requests": 21
+  },
+  "mobile/event-detail/warm": {
+   "ttfb": 563,
+   "fcp": 1504,
+   "lcp": 1504,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 176,
+   "transferKB": 10.9,
+   "requests": 21
+  },
+  "mobile/events/cold": {
+   "ttfb": 564,
+   "fcp": 2032,
+   "lcp": 5000,
+   "cls": 0,
+   "tbt": 131,
+   "scriptMs": 439,
+   "transferKB": 432.2,
+   "requests": 27
+  },
+  "mobile/events/warm": {
+   "ttfb": 564,
+   "fcp": 652,
+   "lcp": 1492,
+   "cls": 0,
+   "tbt": 20,
+   "scriptMs": 173,
+   "transferKB": 13.6,
+   "requests": 27
+  },
+  "mobile/guest-access/cold": {
+   "ttfb": 564,
+   "fcp": 2528,
+   "lcp": 3972,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 249,
+   "transferKB": 356.7,
+   "requests": 18
+  },
+  "mobile/guest-access/warm": {
+   "ttfb": 564,
+   "fcp": 0,
+   "lcp": 0,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 107,
+   "transferKB": 10.9,
+   "requests": 18
+  },
+  "mobile/landing/cold": {
+   "ttfb": 564,
+   "fcp": 2156,
+   "lcp": 6756,
+   "cls": 0.0011,
+   "tbt": 595,
+   "scriptMs": 2601,
+   "transferKB": 598.3,
+   "requests": 23
+  },
+  "mobile/landing/warm": {
+   "ttfb": 564,
+   "fcp": 664,
+   "lcp": 2788,
+   "cls": 0,
+   "tbt": 629,
+   "scriptMs": 2382,
+   "transferKB": 26.1,
+   "requests": 23
+  },
+  "mobile/login/cold": {
+   "ttfb": 564,
+   "fcp": 4880,
+   "lcp": 4880,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 772,
+   "transferKB": 385.9,
+   "requests": 30
+  },
+  "mobile/login/warm": {
+   "ttfb": 564,
+   "fcp": 1572,
+   "lcp": 1572,
+   "cls": 0,
+   "tbt": 220,
+   "scriptMs": 771,
+   "transferKB": 95,
+   "requests": 30
+  },
+  "mobile/organizer/cold": {
+   "ttfb": 564,
+   "fcp": 3372,
+   "lcp": 5716,
+   "cls": 0,
+   "tbt": 20,
+   "scriptMs": 608,
+   "transferKB": 516.4,
+   "requests": 25
+  },
+  "mobile/organizer/warm": {
+   "ttfb": 563,
+   "fcp": 732,
+   "lcp": 2372,
+   "cls": 0,
+   "tbt": 26,
+   "scriptMs": 347,
+   "transferKB": 18.2,
+   "requests": 25
+  },
+  "mobile/privacy/cold": {
+   "ttfb": 564,
+   "fcp": 2048,
+   "lcp": 3008,
+   "cls": 0,
+   "tbt": 17,
+   "scriptMs": 183,
+   "transferKB": 332.9,
+   "requests": 13
+  },
+  "mobile/privacy/warm": {
+   "ttfb": 563,
+   "fcp": 712,
+   "lcp": 712,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 61,
+   "transferKB": 13.4,
+   "requests": 13
+  },
+  "desktop/inp-landing": {
+   "inp": 1184
+  },
+  "desktop/inp-events": {
+   "inp": 80
+  },
+  "desktop/inp-login": {
+   "inp": 72
+  },
+  "desktop/inp-organizer": {
+   "inp": 360
+  },
+  "mobile/inp-landing": {
+   "inp": 936
+  },
+  "mobile/inp-events": {
+   "inp": 96
+  },
+  "mobile/inp-login": {
+   "inp": 112
+  },
+  "mobile/inp-organizer": {
+   "inp": 680
+  },
+  "desktop/scroll": {
+   "p95Frame": 0,
+   "tbt": 0,
+   "fps": 0
+  },
+  "desktop/idle-bottom": {
+   "cpuPct": 8.4
+  },
+  "desktop/idle-top": {
+   "cpuPct": 4.5
+  },
+  "mobile/scroll": {
+   "p95Frame": 0,
+   "tbt": 638,
+   "fps": 0
+  },
+  "mobile/idle-bottom": {
+   "cpuPct": 57
+  },
+  "mobile/idle-top": {
+   "cpuPct": 70.4
+  }
+ },
+ "raw": [
+  {
+   "kind": "coverage",
+   "files": [
+    {
+     "file": "/assets/Landing-C3Cgixn2.js",
+     "kind": "js",
+     "kb": 235.2,
+     "unusedPct": 49
+    },
+    {
+     "file": "/assets/index-DfuJuYsr.css",
+     "kind": "css",
+     "kb": 205.9,
+     "unusedPct": 73
+    },
+    {
+     "file": "/assets/react-D-Yq6of9.js",
+     "kind": "js",
+     "kb": 161.8,
+     "unusedPct": 52
+    },
+    {
+     "file": "/assets/index-BtIbQ4e6.js",
+     "kind": "js",
+     "kb": 155.5,
+     "unusedPct": 72
+    },
+    {
+     "file": "/assets/motion-Fzi9P7ua.js",
+     "kind": "js",
+     "kb": 126.9,
+     "unusedPct": 61
+    },
+    {
+     "file": "/assets/icons-qzHPMCPK.js",
+     "kind": "js",
+     "kb": 49.4,
+     "unusedPct": 1
+    },
+    {
+     "file": "/assets/browser-D7iBpwos.js",
+     "kind": "js",
+     "kb": 24.8,
+     "unusedPct": 31
+    },
+    {
+     "file": "/assets/studio-HffTv76x.js",
+     "kind": "js",
+     "kb": 7.9,
+     "unusedPct": 78
+    },
+    {
+     "file": "/assets/shared-C924d0Cv.js",
+     "kind": "js",
+     "kb": 1.7,
+     "unusedPct": 46
+    },
+    {
+     "file": "/assets/CountUp-9gvV9RIq.js",
+     "kind": "js",
+     "kb": 1.5,
+     "unusedPct": 20
+    },
+    {
+     "file": "/assets/category-CwAXk0LP.js",
+     "kind": "js",
+     "kb": 1.2,
+     "unusedPct": 1
+    },
+    {
+     "file": "/assets/QR-BxlbG8Tr.js",
+     "kind": "js",
+     "kb": 0.7,
+     "unusedPct": 4
+    },
+    {
+     "file": "/assets/eventImages-CIEtNDtP.js",
+     "kind": "js",
+     "kb": 0.2,
+     "unusedPct": 10
+    },
+    {
+     "file": "/assets/addDays-ZFSc50EA.js",
+     "kind": "js",
+     "kb": 0.2,
+     "unusedPct": 8
+    }
+   ]
+  },
+  {
+   "kind": "inp",
+   "profile": "desktop",
+   "results": [
+    {
+     "name": "landing",
+     "inp": 1184,
+     "count": 2,
+     "worst": [
+      {
+       "name": "pointerdown",
+       "d": 1184,
+       "delay": 16,
+       "proc": 4
+      },
+      {
+       "name": "pointerdown",
+       "d": 592,
+       "delay": 1,
+       "proc": 2
+      }
+     ],
+     "errors": []
+    },
+    {
+     "name": "events",
+     "inp": 80,
+     "count": 6,
+     "worst": [
+      {
+       "name": "keydown",
+       "d": 80,
+       "delay": 0,
+       "proc": 0
+      },
+      {
+       "name": "keydown",
+       "d": 48,
+       "delay": 1,
+       "proc": 14
+      },
+      {
+       "name": "keydown",
+       "d": 40,
+       "delay": 0,
+       "proc": 0
+      }
+     ],
+     "errors": []
+    },
+    {
+     "name": "login",
+     "inp": 72,
+     "count": 33,
+     "worst": [
+      {
+       "name": "keyup",
+       "d": 72,
+       "delay": 0,
+       "proc": 0
+      },
+      {
+       "name": "keydown",
+       "d": 72,
+       "delay": 0,
+       "proc": 0
+      },
+      {
+       "name": "keyup",
+       "d": 64,
+       "delay": 0,
+       "proc": 0
+      }
+     ],
+     "errors": []
+    },
+    {
+     "name": "organizer",
+     "inp": 360,
+     "count": 8,
+     "worst": [
+      {
+       "name": "keyup",
+       "d": 360,
+       "delay": 1,
+       "proc": 0
+      },
+      {
+       "name": "keydown",
+       "d": 352,
+       "delay": 0,
+       "proc": 0
+      },
+      {
+       "name": "keydown",
+       "d": 336,
+       "delay": 1,
+       "proc": 8
+      }
+     ],
+     "errors": []
+    }
+   ]
+  },
+  {
+   "kind": "inp",
+   "profile": "mobile",
+   "results": [
+    {
+     "name": "landing",
+     "inp": 936,
+     "count": 4,
+     "worst": [
+      {
+       "name": "pointerdown",
+       "d": 936,
+       "delay": 37,
+       "proc": 13
+      },
+      {
+       "name": "pointerdown",
+       "d": 504,
+       "delay": 14,
+       "proc": 7
+      },
+      {
+       "name": "keydown",
+       "d": 296,
+       "delay": 30,
+       "proc": 32
+      }
+     ],
+     "errors": []
+    },
+    {
+     "name": "events",
+     "inp": 96,
+     "count": 8,
+     "worst": [
+      {
+       "name": "keydown",
+       "d": 96,
+       "delay": 1,
+       "proc": 1
+      },
+      {
+       "name": "keydown",
+       "d": 88,
+       "delay": 1,
+       "proc": 60
+      },
+      {
+       "name": "keydown",
+       "d": 56,
+       "delay": 0,
+       "proc": 0
+      }
+     ],
+     "errors": []
+    },
+    {
+     "name": "login",
+     "inp": 112,
+     "count": 31,
+     "worst": [
+      {
+       "name": "keyup",
+       "d": 112,
+       "delay": 82,
+       "proc": 1
+      },
+      {
+       "name": "keydown",
+       "d": 64,
+       "delay": 25,
+       "proc": 3
+      },
+      {
+       "name": "keydown",
+       "d": 48,
+       "delay": 1,
+       "proc": 4
+      }
+     ],
+     "errors": []
+    },
+    {
+     "name": "organizer",
+     "inp": 680,
+     "count": 6,
+     "worst": [
+      {
+       "name": "keydown",
+       "d": 680,
+       "delay": 4,
+       "proc": 0
+      },
+      {
+       "name": "keydown",
+       "d": 680,
+       "delay": 4,
+       "proc": 513
+      },
+      {
+       "name": "keydown",
+       "d": 320,
+       "delay": 148,
+       "proc": 1
+      }
+     ],
+     "errors": []
+    }
+   ]
+  },
+  {
+   "kind": "intro",
+   "results": {
+    "desktop": {
+     "lcp": 3628,
+     "fcp": 812,
+     "tbt": 53,
+     "cls": 0.1005,
+     "introDone": 2566
+    },
+    "mobile": {
+     "lcp": 2336,
+     "fcp": 2072,
+     "tbt": 769,
+     "cls": 0.0011,
+     "introDone": 4777
+    }
+   }
+  },
+  {
+   "kind": "slow",
+   "key": "mobile-3g/landing",
+   "cold": {
+    "url": "http://localhost:4175/",
+    "ttfb": 1127,
+    "fcp": 4312,
+    "lcp": 11464,
+    "lcpEl": "p.l-lead.mt-7",
+    "cls": 0.0011,
+    "tbt": 983,
+    "longTasks": 32,
+    "domContentLoaded": 4819,
+    "load": 9270,
+    "scriptMs": 2740,
+    "layoutMs": 558,
+    "styleMs": 3365,
+    "taskMs": 23331,
+    "heapMB": 6.5,
+    "domNodes": 1187,
+    "requests": 23,
+    "transferKB": 598.3,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 21.7
+     },
+     "script": {
+      "n": 14,
+      "kb": 229.4
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 28.4
+     },
+     "font": {
+      "n": 4,
+      "kb": 313.7
+     },
+     "image": {
+      "n": 1,
+      "kb": 0.8
+     },
+     "fetch": {
+      "n": 2,
+      "kb": 4.3
+     }
+    },
+    "cachedRequests": 0,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "italic",
+      "weight": "100 900"
+     },
+     {
+      "family": "Fraunces Fallback",
+      "style": "normal",
+      "weight": "normal"
+     },
+     {
+      "family": "Jakarta Fallback",
+      "style": "normal",
+      "weight": "normal"
+     }
+    ],
+    "images": {
+     "n": 15,
+     "lazy": 12,
+     "offscreenEager": []
+    },
+    "shifts": [
+     {
+      "t": 8187,
+      "v": 0.0011,
+      "src": [
+       "span.inline-block.will-change-transform"
+      ]
+     }
+    ],
+    "slowest": [
+     {
+      "path": "/assets/fraunces-latin-full-italic-D2JnYqd-.woff2",
+      "ms": 8029,
+      "kb": 146.6
+     },
+     {
+      "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+      "ms": 6934,
+      "kb": 118.5
+     },
+     {
+      "path": "/assets/addDays-ZFSc50EA.js",
+      "ms": 4880,
+      "kb": 0.5
+     },
+     {
+      "path": "/assets/studio-HffTv76x.js",
+      "ms": 4864,
+      "kb": 3.3
+     },
+     {
+      "path": "/assets/Landing-C3Cgixn2.js",
+      "ms": 4629,
+      "kb": 72.8
+     }
+    ],
+    "topScripts": [
+     {
+      "src": "react-D-Yq6of9.js pt",
+      "ms": 364
+     },
+     {
+      "src": "index-BtIbQ4e6.js",
+      "ms": 248
+     },
+     {
+      "src": "Landing-C3Cgixn2.js m",
+      "ms": 173
+     },
+     {
+      "src": "Landing-C3Cgixn2.js",
+      "ms": 122
+     },
+     {
+      "src": "(inline)",
+      "ms": 80
+     },
+     {
+      "src": "motion-Fzi9P7ua.js d",
+      "ms": 20
+     }
+    ],
+    "consoleErrors": [],
+    "failed": []
+   }
+  },
+  {
+   "kind": "load",
+   "key": "desktop/event-detail",
+   "page": "event-detail",
+   "path": "/events/visayas-business-summit",
+   "profile": "desktop",
+   "runs": 3,
+   "cold": {
+    "url": "http://localhost:4175/events/visayas-business-summit",
+    "ttfb": 42,
+    "fcp": 456,
+    "lcp": 524,
+    "lcpEl": "p.mt-3.max-w-[65ch]",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 1,
+    "domContentLoaded": 310,
+    "load": 374,
+    "scriptMs": 127,
+    "layoutMs": 23,
+    "styleMs": 28,
+    "taskMs": 276,
+    "heapMB": 3.6,
+    "domNodes": 369,
+    "requests": 23,
+    "transferKB": 373.2,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 6.6
+     },
+     "script": {
+      "n": 14,
+      "kb": 158.1
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 28.4
+     },
+     "font": {
+      "n": 4,
+      "kb": 174.9
+     },
+     "fetch": {
+      "n": 2,
+      "kb": 4.3
+     },
+     "image": {
+      "n": 1,
+      "kb": 0.8
+     }
+    },
+    "cachedRequests": 0,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     },
+     {
+      "family": "JetBrains Mono",
+      "style": "normal",
+      "weight": "600"
+     },
+     {
+      "family": "JetBrains Mono",
+      "style": "normal",
+      "weight": "600"
+     }
+    ],
+    "images": {
+     "n": 4,
+     "lazy": 3,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+      "ms": 316,
+      "kb": 118.5
+     },
+     {
+      "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+      "ms": 241,
+      "kb": 27
+     },
+     {
+      "path": "/assets/react-D-Yq6of9.js",
+      "ms": 234,
+      "kb": 46.4
+     },
+     {
+      "path": "/assets/index-BtIbQ4e6.js",
+      "ms": 212,
+      "kb": 42.5
+     },
+     {
+      "path": "/assets/motion-Fzi9P7ua.js",
+      "ms": 205,
+      "kb": 38.1
+     }
+    ],
+    "topScripts": [
+     {
+      "src": "index-BtIbQ4e6.js",
+      "ms": 82
+     },
+     {
+      "src": "react-D-Yq6of9.js pt",
+      "ms": 18
+     }
+    ],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "warm": {
+    "url": "http://localhost:4175/events/visayas-business-summit",
+    "ttfb": 41,
+    "fcp": 224,
+    "lcp": 224,
+    "lcpEl": "p.mt-3.max-w-[65ch]",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "domContentLoaded": 78,
+    "load": 80,
+    "scriptMs": 53,
+    "layoutMs": 9,
+    "styleMs": 21,
+    "taskMs": 155,
+    "heapMB": 5.2,
+    "domNodes": 369,
+    "requests": 23,
+    "transferKB": 10.9,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 6.6
+     },
+     "script": {
+      "n": 14,
+      "kb": 0
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 0
+     },
+     "font": {
+      "n": 4,
+      "kb": 0
+     },
+     "fetch": {
+      "n": 2,
+      "kb": 4.3
+     },
+     "image": {
+      "n": 1,
+      "kb": 0
+     }
+    },
+    "cachedRequests": 20,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     },
+     {
+      "family": "JetBrains Mono",
+      "style": "normal",
+      "weight": "600"
+     },
+     {
+      "family": "JetBrains Mono",
+      "style": "normal",
+      "weight": "600"
+     }
+    ],
+    "images": {
+     "n": 4,
+     "lazy": 3,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/events/visayas-business-summit",
+      "ms": 48,
+      "kb": 6.6
+     },
+     {
+      "path": "/api/public/data",
+      "ms": 47,
+      "kb": 4.1
+     },
+     {
+      "path": "/api/auth/me",
+      "ms": 45,
+      "kb": 0.2
+     },
+     {
+      "path": "/images/placeholder.svg",
+      "ms": 2,
+      "kb": 0
+     },
+     {
+      "path": "/assets/index-BtIbQ4e6.js",
+      "ms": 0,
+      "kb": 0
+     }
+    ],
+    "topScripts": [],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "coldLcpRuns": [
+    520,
+    632,
+    524
+   ],
+   "cache": [
+    {
+     "path": "/events/visayas-business-summit",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    },
+    {
+     "path": "/events/visayas-business-summit",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    }
+   ],
+   "regressions": [],
+   "warmReqs": [
+    {
+     "path": "/events/visayas-business-summit",
+     "cached": "network",
+     "kb": 6.6
+    },
+    {
+     "path": "/assets/index-BtIbQ4e6.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/shared-C924d0Cv.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/react-D-Yq6of9.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/motion-Fzi9P7ua.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/icons-qzHPMCPK.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/index-DfuJuYsr.css",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/EventDetail-BmdEUBLB.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/PublicLayout-ByeCSe3V.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/EventPoster-CCFOu1UP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/category-CwAXk0LP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/eventImages-CIEtNDtP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/EventCard-Cx-83sKK.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/Badge-BfiDP-O6.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/ProgressTrail-ZtFwdNeK.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/publicEvents-BBllSfZD.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/jetbrains-mono-latin-ext-600-normal-BfB_LPfz.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/jetbrains-mono-latin-600-normal-C8RAYTDA.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/api/public/data",
+     "cached": "network",
+     "kb": 4.1
+    },
+    {
+     "path": "/api/auth/me",
+     "cached": "network",
+     "kb": 0.2
+    },
+    {
+     "path": "/images/placeholder.svg",
+     "cached": "memory",
+     "kb": 0
+    }
+   ]
+  },
+  {
+   "kind": "load",
+   "key": "desktop/events",
+   "page": "events",
+   "path": "/events",
+   "profile": "desktop",
+   "runs": 3,
+   "cold": {
+    "url": "http://localhost:4175/events",
+    "ttfb": 42,
+    "fcp": 408,
+    "lcp": 616,
+    "lcpEl": "img.absolute.inset-0",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 1,
+    "domContentLoaded": 320,
+    "load": 397,
+    "scriptMs": 156,
+    "layoutMs": 36,
+    "styleMs": 36,
+    "taskMs": 354,
+    "heapMB": 4.1,
+    "domNodes": 344,
+    "requests": 27,
+    "transferKB": 432.2,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 9.3
+     },
+     "script": {
+      "n": 20,
+      "kb": 243.8
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 28.4
+     },
+     "font": {
+      "n": 2,
+      "kb": 145.6
+     },
+     "fetch": {
+      "n": 2,
+      "kb": 4.3
+     },
+     "image": {
+      "n": 1,
+      "kb": 0.8
+     }
+    },
+    "cachedRequests": 0,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     },
+     {
+      "family": "Fraunces Fallback",
+      "style": "normal",
+      "weight": "normal"
+     },
+     {
+      "family": "Jakarta Fallback",
+      "style": "normal",
+      "weight": "normal"
+     }
+    ],
+    "images": {
+     "n": 4,
+     "lazy": 3,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+      "ms": 325,
+      "kb": 118.5
+     },
+     {
+      "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+      "ms": 235,
+      "kb": 27
+     },
+     {
+      "path": "/assets/react-D-Yq6of9.js",
+      "ms": 229,
+      "kb": 46.4
+     },
+     {
+      "path": "/assets/motion-Fzi9P7ua.js",
+      "ms": 204,
+      "kb": 38.1
+     },
+     {
+      "path": "/assets/index-BtIbQ4e6.js",
+      "ms": 191,
+      "kb": 42.5
+     }
+    ],
+    "topScripts": [
+     {
+      "src": "index-BtIbQ4e6.js",
+      "ms": 70
+     },
+     {
+      "src": "react-D-Yq6of9.js pt",
+      "ms": 15
+     }
+    ],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "warm": {
+    "url": "http://localhost:4175/events",
+    "ttfb": 41,
+    "fcp": 116,
+    "lcp": 224,
+    "lcpEl": "img.absolute.inset-0",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "domContentLoaded": 66,
+    "load": 80,
+    "scriptMs": 68,
+    "layoutMs": 12,
+    "styleMs": 30,
+    "taskMs": 191,
+    "heapMB": 6,
+    "domNodes": 344,
+    "requests": 27,
+    "transferKB": 13.6,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 9.3
+     },
+     "script": {
+      "n": 20,
+      "kb": 0
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 0
+     },
+     "font": {
+      "n": 2,
+      "kb": 0
+     },
+     "fetch": {
+      "n": 2,
+      "kb": 4.3
+     },
+     "image": {
+      "n": 1,
+      "kb": 0
+     }
+    },
+    "cachedRequests": 24,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     }
+    ],
+    "images": {
+     "n": 4,
+     "lazy": 3,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/events",
+      "ms": 50,
+      "kb": 9.3
+     },
+     {
+      "path": "/api/public/data",
+      "ms": 46,
+      "kb": 4.1
+     },
+     {
+      "path": "/api/auth/me",
+      "ms": 43,
+      "kb": 0.2
+     },
+     {
+      "path": "/images/placeholder.svg",
+      "ms": 2,
+      "kb": 0
+     },
+     {
+      "path": "/assets/index-BtIbQ4e6.js",
+      "ms": 0,
+      "kb": 0
+     }
+    ],
+    "topScripts": [],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "coldLcpRuns": [
+    592,
+    616,
+    684
+   ],
+   "cache": [
+    {
+     "path": "/events",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    },
+    {
+     "path": "/events",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    }
+   ],
+   "regressions": [],
+   "warmReqs": [
+    {
+     "path": "/events",
+     "cached": "network",
+     "kb": 9.3
+    },
+    {
+     "path": "/assets/index-BtIbQ4e6.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/shared-C924d0Cv.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/react-D-Yq6of9.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/motion-Fzi9P7ua.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/icons-qzHPMCPK.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/index-DfuJuYsr.css",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/Events-BQP-Pyd4.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/category-CwAXk0LP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/PublicLayout-ByeCSe3V.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/EventCard-Cx-83sKK.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/EventPoster-CCFOu1UP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/eventImages-CIEtNDtP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/Badge-BfiDP-O6.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/ProgressTrail-ZtFwdNeK.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/publicEvents-BBllSfZD.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/api/public/data",
+     "cached": "network",
+     "kb": 4.1
+    },
+    {
+     "path": "/api/auth/me",
+     "cached": "network",
+     "kb": 0.2
+    },
+    {
+     "path": "/images/placeholder.svg",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/Landing-C3Cgixn2.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/QR-BxlbG8Tr.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/browser-D7iBpwos.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/CountUp-9gvV9RIq.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/studio-HffTv76x.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/addDays-ZFSc50EA.js",
+     "cached": "memory",
+     "kb": 0
+    }
+   ]
+  },
+  {
+   "kind": "load",
+   "key": "desktop/guest-access",
+   "page": "guest-access",
+   "path": "/guest/access",
+   "profile": "desktop",
+   "runs": 3,
+   "cold": {
+    "url": "http://localhost:4175/guest/access",
+    "ttfb": 41,
+    "fcp": 556,
+    "lcp": 568,
+    "lcpEl": "p.mt-2.text-center",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "domContentLoaded": 307,
+    "load": 375,
+    "scriptMs": 87,
+    "layoutMs": 13,
+    "styleMs": 21,
+    "taskMs": 197,
+    "heapMB": 3.6,
+    "domNodes": 74,
+    "requests": 18,
+    "transferKB": 356.7,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 6.6
+     },
+     "script": {
+      "n": 11,
+      "kb": 150.8
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 28.4
+     },
+     "font": {
+      "n": 3,
+      "kb": 166.6
+     },
+     "fetch": {
+      "n": 2,
+      "kb": 4.3
+     }
+    },
+    "cachedRequests": 0,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     },
+     {
+      "family": "JetBrains Mono",
+      "style": "normal",
+      "weight": "400"
+     }
+    ],
+    "images": {
+     "n": 0,
+     "lazy": 0,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+      "ms": 315,
+      "kb": 118.5
+     },
+     {
+      "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+      "ms": 239,
+      "kb": 27
+     },
+     {
+      "path": "/assets/react-D-Yq6of9.js",
+      "ms": 230,
+      "kb": 46.4
+     },
+     {
+      "path": "/assets/index-BtIbQ4e6.js",
+      "ms": 218,
+      "kb": 42.5
+     },
+     {
+      "path": "/assets/motion-Fzi9P7ua.js",
+      "ms": 203,
+      "kb": 38.1
+     }
+    ],
+    "topScripts": [
+     {
+      "src": "index-BtIbQ4e6.js",
+      "ms": 24
+     },
+     {
+      "src": "react-D-Yq6of9.js pt",
+      "ms": 17
+     }
+    ],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "warm": {
+    "url": "http://localhost:4175/guest/access",
+    "ttfb": 41,
+    "fcp": 0,
+    "lcp": 0,
+    "lcpEl": "",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "domContentLoaded": 68,
+    "load": 69,
+    "scriptMs": 29,
+    "layoutMs": 3,
+    "styleMs": 16,
+    "taskMs": 90,
+    "heapMB": 4.7,
+    "domNodes": 74,
+    "requests": 18,
+    "transferKB": 10.9,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 6.6
+     },
+     "script": {
+      "n": 11,
+      "kb": 0
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 0
+     },
+     "font": {
+      "n": 3,
+      "kb": 0
+     },
+     "fetch": {
+      "n": 2,
+      "kb": 4.3
+     }
+    },
+    "cachedRequests": 15,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     },
+     {
+      "family": "JetBrains Mono",
+      "style": "normal",
+      "weight": "400"
+     }
+    ],
+    "images": {
+     "n": 0,
+     "lazy": 0,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/guest/access",
+      "ms": 48,
+      "kb": 6.6
+     },
+     {
+      "path": "/api/public/data",
+      "ms": 47,
+      "kb": 4.1
+     },
+     {
+      "path": "/api/auth/me",
+      "ms": 44,
+      "kb": 0.2
+     },
+     {
+      "path": "/assets/GuestAccess-DTA0a61r.js",
+      "ms": 1,
+      "kb": 0
+     },
+     {
+      "path": "/assets/index-BtIbQ4e6.js",
+      "ms": 0,
+      "kb": 0
+     }
+    ],
+    "topScripts": [],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "coldLcpRuns": [
+    556,
+    620,
+    568
+   ],
+   "cache": [
+    {
+     "path": "/guest/access",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    },
+    {
+     "path": "/guest/access",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    }
+   ],
+   "regressions": [],
+   "warmReqs": [
+    {
+     "path": "/guest/access",
+     "cached": "network",
+     "kb": 6.6
+    },
+    {
+     "path": "/assets/index-BtIbQ4e6.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/shared-C924d0Cv.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/react-D-Yq6of9.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/motion-Fzi9P7ua.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/icons-qzHPMCPK.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/index-DfuJuYsr.css",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/GuestAccess-DTA0a61r.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/Field-DQW85v0-.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/publicEvents-BBllSfZD.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/GuestShell-Bmcljmbx.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/eventImages-CIEtNDtP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/CompanyLogo-Bwd2tlVr.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/jetbrains-mono-latin-400-normal-V6pRDFza.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/api/public/data",
+     "cached": "network",
+     "kb": 4.1
+    },
+    {
+     "path": "/api/auth/me",
+     "cached": "network",
+     "kb": 0.2
+    }
+   ]
+  },
+  {
+   "kind": "load",
+   "key": "desktop/landing",
+   "page": "landing",
+   "path": "/",
+   "profile": "desktop",
+   "runs": 3,
+   "cold": {
+    "url": "http://localhost:4175/",
+    "ttfb": 41,
+    "fcp": 528,
+    "lcp": 2384,
+    "lcpEl": "p.l-lead.mt-7",
+    "cls": 0.1005,
+    "tbt": 41,
+    "longTasks": 3,
+    "domContentLoaded": 308,
+    "load": 590,
+    "scriptMs": 447,
+    "layoutMs": 164,
+    "styleMs": 220,
+    "taskMs": 2195,
+    "heapMB": 6.4,
+    "domNodes": 945,
+    "requests": 23,
+    "transferKB": 598.3,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 21.7
+     },
+     "script": {
+      "n": 14,
+      "kb": 229.4
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 28.4
+     },
+     "font": {
+      "n": 4,
+      "kb": 313.7
+     },
+     "image": {
+      "n": 1,
+      "kb": 0.8
+     },
+     "fetch": {
+      "n": 2,
+      "kb": 4.3
+     }
+    },
+    "cachedRequests": 0,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "italic",
+      "weight": "100 900"
+     },
+     {
+      "family": "Fraunces Fallback",
+      "style": "normal",
+      "weight": "normal"
+     },
+     {
+      "family": "Jakarta Fallback",
+      "style": "normal",
+      "weight": "normal"
+     }
+    ],
+    "images": {
+     "n": 11,
+     "lazy": 8,
+     "offscreenEager": []
+    },
+    "shifts": [
+     {
+      "t": 555,
+      "v": 0.1005,
+      "src": [
+       "div.relative.z-10",
+       "div.hero-pass-stage.relative",
+       "div.absolute.inset-x-0"
+      ]
+     }
+    ],
+    "slowest": [
+     {
+      "path": "/assets/fraunces-latin-full-italic-D2JnYqd-.woff2",
+      "ms": 513,
+      "kb": 146.6
+     },
+     {
+      "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+      "ms": 473,
+      "kb": 118.5
+     },
+     {
+      "path": "/assets/Landing-C3Cgixn2.js",
+      "ms": 285,
+      "kb": 72.8
+     },
+     {
+      "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+      "ms": 245,
+      "kb": 27
+     },
+     {
+      "path": "/images/placeholder.svg",
+      "ms": 242,
+      "kb": 0.8
+     }
+    ],
+    "topScripts": [
+     {
+      "src": "react-D-Yq6of9.js pt",
+      "ms": 214
+     },
+     {
+      "src": "index-BtIbQ4e6.js",
+      "ms": 59
+     },
+     {
+      "src": "Landing-C3Cgixn2.js",
+      "ms": 18
+     }
+    ],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "warm": {
+    "url": "http://localhost:4175/",
+    "ttfb": 41,
+    "fcp": 300,
+    "lcp": 1956,
+    "lcpEl": "p.l-lead.mt-7",
+    "cls": 0,
+    "tbt": 2,
+    "longTasks": 2,
+    "domContentLoaded": 111,
+    "load": 140,
+    "scriptMs": 316,
+    "layoutMs": 45,
+    "styleMs": 228,
+    "taskMs": 2115,
+    "heapMB": 6.5,
+    "domNodes": 945,
+    "requests": 23,
+    "transferKB": 26.1,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 21.7
+     },
+     "script": {
+      "n": 14,
+      "kb": 0
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 0
+     },
+     "font": {
+      "n": 4,
+      "kb": 0
+     },
+     "image": {
+      "n": 1,
+      "kb": 0
+     },
+     "fetch": {
+      "n": 2,
+      "kb": 4.3
+     }
+    },
+    "cachedRequests": 19,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "italic",
+      "weight": "100 900"
+     },
+     {
+      "family": "Jakarta Fallback",
+      "style": "normal",
+      "weight": "normal"
+     }
+    ],
+    "images": {
+     "n": 11,
+     "lazy": 8,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/",
+      "ms": 61,
+      "kb": 21.7
+     },
+     {
+      "path": "/api/public/data",
+      "ms": 51,
+      "kb": 4.1
+     },
+     {
+      "path": "/api/auth/me",
+      "ms": 49,
+      "kb": 0.2
+     },
+     {
+      "path": "/assets/react-D-Yq6of9.js",
+      "ms": 1,
+      "kb": 0
+     },
+     {
+      "path": "/assets/Landing-C3Cgixn2.js",
+      "ms": 1,
+      "kb": 0
+     }
+    ],
+    "topScripts": [
+     {
+      "src": "react-D-Yq6of9.js pt",
+      "ms": 101
+     },
+     {
+      "src": "index-BtIbQ4e6.js",
+      "ms": 40
+     },
+     {
+      "src": "Landing-C3Cgixn2.js r",
+      "ms": 24
+     }
+    ],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "coldLcpRuns": [
+    2336,
+    2384,
+    2440
+   ],
+   "cache": [
+    {
+     "path": "/",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/assets/atmos.worker-CkiLQ1Sv.js",
+     "problem": "hashed asset without a 1-year immutable cache (no Cache-Control)"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    },
+    {
+     "path": "/",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/assets/atmos.worker-CkiLQ1Sv.js",
+     "problem": "hashed asset without a 1-year immutable cache (no Cache-Control)"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    }
+   ],
+   "regressions": [],
+   "warmReqs": [
+    {
+     "path": "/",
+     "cached": "network",
+     "kb": 21.7
+    },
+    {
+     "path": "/assets/index-BtIbQ4e6.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/shared-C924d0Cv.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/react-D-Yq6of9.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/motion-Fzi9P7ua.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/icons-qzHPMCPK.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/index-DfuJuYsr.css",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/fraunces-latin-full-italic-D2JnYqd-.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/Landing-C3Cgixn2.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/QR-BxlbG8Tr.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/browser-D7iBpwos.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/eventImages-CIEtNDtP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/category-CwAXk0LP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/CountUp-9gvV9RIq.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/studio-HffTv76x.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/addDays-ZFSc50EA.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/images/placeholder.svg",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/plus-jakarta-sans-latin-ext-wght-normal-DmpS2jIq.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/atmos.worker-CkiLQ1Sv.js",
+     "cached": "network",
+     "kb": 0
+    },
+    {
+     "path": "/api/public/data",
+     "cached": "network",
+     "kb": 4.1
+    },
+    {
+     "path": "/api/auth/me",
+     "cached": "network",
+     "kb": 0.2
+    }
+   ]
+  },
+  {
+   "kind": "load",
+   "key": "desktop/login",
+   "page": "login",
+   "path": "/login",
+   "profile": "desktop",
+   "runs": 3,
+   "cold": {
+    "url": "http://localhost:4175/login",
+    "ttfb": 42,
+    "fcp": 636,
+    "lcp": 636,
+    "lcpEl": "p.mt-1.text-muted",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "domContentLoaded": 300,
+    "load": 409,
+    "scriptMs": 138,
+    "layoutMs": 23,
+    "styleMs": 42,
+    "taskMs": 343,
+    "heapMB": 4.6,
+    "domNodes": 270,
+    "requests": 32,
+    "transferKB": 637.5,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 6.6
+     },
+     "script": {
+      "n": 24,
+      "kb": 285
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 28.4
+     },
+     "font": {
+      "n": 4,
+      "kb": 313.1
+     },
+     "fetch": {
+      "n": 2,
+      "kb": 4.3
+     }
+    },
+    "cachedRequests": 0,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "italic",
+      "weight": "100 900"
+     },
+     {
+      "family": "JetBrains Mono",
+      "style": "normal",
+      "weight": "400"
+     },
+     {
+      "family": "Fraunces Fallback",
+      "style": "normal",
+      "weight": "normal"
+     }
+    ],
+    "images": {
+     "n": 0,
+     "lazy": 0,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+      "ms": 347,
+      "kb": 118.5
+     },
+     {
+      "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+      "ms": 235,
+      "kb": 27
+     },
+     {
+      "path": "/assets/react-D-Yq6of9.js",
+      "ms": 229,
+      "kb": 46.4
+     },
+     {
+      "path": "/assets/index-BtIbQ4e6.js",
+      "ms": 217,
+      "kb": 42.5
+     },
+     {
+      "path": "/assets/addDays-ZFSc50EA.js",
+      "ms": 206,
+      "kb": 0.5
+     }
+    ],
+    "topScripts": [
+     {
+      "src": "react-D-Yq6of9.js pt",
+      "ms": 18
+     },
+     {
+      "src": "index-BtIbQ4e6.js",
+      "ms": 16
+     }
+    ],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "warm": {
+    "url": "http://localhost:4175/login",
+    "ttfb": 41,
+    "fcp": 244,
+    "lcp": 244,
+    "lcpEl": "p.mt-1.text-muted",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "domContentLoaded": 72,
+    "load": 73,
+    "scriptMs": 48,
+    "layoutMs": 7,
+    "styleMs": 34,
+    "taskMs": 196,
+    "heapMB": 6.5,
+    "domNodes": 270,
+    "requests": 32,
+    "transferKB": 10.9,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 6.6
+     },
+     "script": {
+      "n": 24,
+      "kb": 0
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 0
+     },
+     "font": {
+      "n": 4,
+      "kb": 0
+     },
+     "fetch": {
+      "n": 2,
+      "kb": 4.3
+     }
+    },
+    "cachedRequests": 29,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "italic",
+      "weight": "100 900"
+     },
+     {
+      "family": "JetBrains Mono",
+      "style": "normal",
+      "weight": "400"
+     }
+    ],
+    "images": {
+     "n": 0,
+     "lazy": 0,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/login",
+      "ms": 48,
+      "kb": 6.6
+     },
+     {
+      "path": "/api/public/data",
+      "ms": 46,
+      "kb": 4.1
+     },
+     {
+      "path": "/api/auth/me",
+      "ms": 43,
+      "kb": 0.2
+     },
+     {
+      "path": "/assets/index-BtIbQ4e6.js",
+      "ms": 0,
+      "kb": 0
+     },
+     {
+      "path": "/assets/shared-C924d0Cv.js",
+      "ms": 0,
+      "kb": 0
+     }
+    ],
+    "topScripts": [],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "coldLcpRuns": [
+    688,
+    612,
+    636
+   ],
+   "cache": [
+    {
+     "path": "/login",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    },
+    {
+     "path": "/login",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    }
+   ],
+   "regressions": [],
+   "warmReqs": [
+    {
+     "path": "/login",
+     "cached": "network",
+     "kb": 6.6
+    },
+    {
+     "path": "/assets/index-BtIbQ4e6.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/shared-C924d0Cv.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/react-D-Yq6of9.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/motion-Fzi9P7ua.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/icons-qzHPMCPK.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/index-DfuJuYsr.css",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/Login-BBH3PI1z.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/zod-Bk3DZ4Jr.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/AuthLayout-BAxnxOTH.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/brand-C7hQvi-J.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/Field-DQW85v0-.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/MotionPrimitives-CG91db47.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/types-BO3_oOKm.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/AppShell-CRuZTRZ-.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/alerts-DymSJLXO.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/Menu-_hxrZaLi.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/notifyMeta-Dxab9Y4A.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/category-CwAXk0LP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/studio-HffTv76x.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/addDays-ZFSc50EA.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/fraunces-latin-full-italic-D2JnYqd-.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/jetbrains-mono-latin-400-normal-V6pRDFza.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/api/public/data",
+     "cached": "network",
+     "kb": 4.1
+    },
+    {
+     "path": "/api/auth/me",
+     "cached": "network",
+     "kb": 0.2
+    },
+    {
+     "path": "/assets/Landing-C3Cgixn2.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/QR-BxlbG8Tr.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/browser-D7iBpwos.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/eventImages-CIEtNDtP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/CountUp-9gvV9RIq.js",
+     "cached": "memory",
+     "kb": 0
+    }
+   ]
+  },
+  {
+   "kind": "load",
+   "key": "desktop/organizer",
+   "page": "organizer",
+   "path": "/organizer",
+   "profile": "desktop",
+   "runs": 3,
+   "cold": {
+    "url": "http://localhost:4175/organizer",
+    "ttfb": 42,
+    "fcp": 396,
+    "lcp": 932,
+    "lcpEl": "img.absolute.inset-0",
+    "cls": 0,
+    "tbt": 49,
+    "longTasks": 1,
+    "domContentLoaded": 314,
+    "load": 400,
+    "scriptMs": 188,
+    "layoutMs": 62,
+    "styleMs": 90,
+    "taskMs": 554,
+    "heapMB": 5.9,
+    "domNodes": 716,
+    "requests": 26,
+    "transferKB": 538.1,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 6.6
+     },
+     "script": {
+      "n": 16,
+      "kb": 177
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 28.4
+     },
+     "font": {
+      "n": 4,
+      "kb": 313.8
+     },
+     "fetch": {
+      "n": 3,
+      "kb": 11.6
+     },
+     "image": {
+      "n": 1,
+      "kb": 0.8
+     }
+    },
+    "cachedRequests": 0,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "italic",
+      "weight": "100 900"
+     },
+     {
+      "family": "JetBrains Mono",
+      "style": "normal",
+      "weight": "600"
+     },
+     {
+      "family": "Fraunces Fallback",
+      "style": "normal",
+      "weight": "normal"
+     }
+    ],
+    "images": {
+     "n": 5,
+     "lazy": 4,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+      "ms": 338,
+      "kb": 118.5
+     },
+     {
+      "path": "/assets/fraunces-latin-full-italic-D2JnYqd-.woff2",
+      "ms": 247,
+      "kb": 146.6
+     },
+     {
+      "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+      "ms": 245,
+      "kb": 27
+     },
+     {
+      "path": "/assets/react-D-Yq6of9.js",
+      "ms": 232,
+      "kb": 46.4
+     },
+     {
+      "path": "/assets/index-BtIbQ4e6.js",
+      "ms": 215,
+      "kb": 42.5
+     }
+    ],
+    "topScripts": [
+     {
+      "src": "react-D-Yq6of9.js pt",
+      "ms": 99
+     },
+     {
+      "src": "index-BtIbQ4e6.js",
+      "ms": 21
+     },
+     {
+      "src": "motion-Fzi9P7ua.js d",
+      "ms": 6
+     }
+    ],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "warm": {
+    "url": "http://localhost:4175/organizer",
+    "ttfb": 42,
+    "fcp": 152,
+    "lcp": 1164,
+    "lcpEl": "img.absolute.inset-0",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "domContentLoaded": 86,
+    "load": 88,
+    "scriptMs": 105,
+    "layoutMs": 17,
+    "styleMs": 80,
+    "taskMs": 335,
+    "heapMB": 8.6,
+    "domNodes": 716,
+    "requests": 26,
+    "transferKB": 18.2,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 6.6
+     },
+     "script": {
+      "n": 16,
+      "kb": 0
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 0
+     },
+     "font": {
+      "n": 4,
+      "kb": 0
+     },
+     "fetch": {
+      "n": 3,
+      "kb": 11.6
+     },
+     "image": {
+      "n": 1,
+      "kb": 0
+     }
+    },
+    "cachedRequests": 22,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "italic",
+      "weight": "100 900"
+     },
+     {
+      "family": "JetBrains Mono",
+      "style": "normal",
+      "weight": "600"
+     }
+    ],
+    "images": {
+     "n": 5,
+     "lazy": 4,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/organizer",
+      "ms": 48,
+      "kb": 6.6
+     },
+     {
+      "path": "/api/workspace",
+      "ms": 47,
+      "kb": 7
+     },
+     {
+      "path": "/api/public/data",
+      "ms": 45,
+      "kb": 4.1
+     },
+     {
+      "path": "/api/auth/me",
+      "ms": 43,
+      "kb": 0.5
+     },
+     {
+      "path": "/images/placeholder.svg",
+      "ms": 1,
+      "kb": 0
+     }
+    ],
+    "topScripts": [
+     {
+      "src": "react-D-Yq6of9.js pt",
+      "ms": 65
+     }
+    ],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "coldLcpRuns": [
+    932,
+    884,
+    984
+   ],
+   "cache": [
+    {
+     "path": "/organizer",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    },
+    {
+     "path": "/api/workspace",
+     "problem": "7 KB of text sent uncompressed"
+    },
+    {
+     "path": "/organizer",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    },
+    {
+     "path": "/api/workspace",
+     "problem": "7 KB of text sent uncompressed"
+    }
+   ],
+   "regressions": [],
+   "warmReqs": [
+    {
+     "path": "/organizer",
+     "cached": "network",
+     "kb": 6.6
+    },
+    {
+     "path": "/assets/index-BtIbQ4e6.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/shared-C924d0Cv.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/react-D-Yq6of9.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/motion-Fzi9P7ua.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/icons-qzHPMCPK.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/index-DfuJuYsr.css",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/AppShell-CRuZTRZ-.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/alerts-DymSJLXO.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/Menu-_hxrZaLi.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/notifyMeta-Dxab9Y4A.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/category-CwAXk0LP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/studio-HffTv76x.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/addDays-ZFSc50EA.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/Dashboard-BLZZcF-f.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/FloorItem-DSX898sP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/organizer-CXNnIVS4.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/eventImages-CIEtNDtP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/fraunces-latin-full-italic-D2JnYqd-.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/jetbrains-mono-latin-600-normal-C8RAYTDA.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/api/public/data",
+     "cached": "network",
+     "kb": 4.1
+    },
+    {
+     "path": "/api/auth/me",
+     "cached": "network",
+     "kb": 0.5
+    },
+    {
+     "path": "/api/workspace",
+     "cached": "network",
+     "kb": 7
+    },
+    {
+     "path": "/images/placeholder.svg",
+     "cached": "memory",
+     "kb": 0
+    }
+   ]
+  },
+  {
+   "kind": "load",
+   "key": "desktop/privacy",
+   "page": "privacy",
+   "path": "/privacy",
+   "profile": "desktop",
+   "runs": 3,
+   "cold": {
+    "url": "http://localhost:4175/privacy",
+    "ttfb": 42,
+    "fcp": 0,
+    "lcp": 0,
+    "lcpEl": "",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "domContentLoaded": 302,
+    "load": 374,
+    "scriptMs": 56,
+    "layoutMs": 15,
+    "styleMs": 19,
+    "taskMs": 157,
+    "heapMB": 3.3,
+    "domNodes": 147,
+    "requests": 13,
+    "transferKB": 332.9,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 9
+     },
+     "script": {
+      "n": 7,
+      "kb": 145.6
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 28.4
+     },
+     "font": {
+      "n": 2,
+      "kb": 145.6
+     },
+     "fetch": {
+      "n": 2,
+      "kb": 4.3
+     }
+    },
+    "cachedRequests": 0,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     },
+     {
+      "family": "Fraunces Fallback",
+      "style": "normal",
+      "weight": "normal"
+     },
+     {
+      "family": "Jakarta Fallback",
+      "style": "normal",
+      "weight": "normal"
+     }
+    ],
+    "images": {
+     "n": 0,
+     "lazy": 0,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+      "ms": 308,
+      "kb": 118.5
+     },
+     {
+      "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+      "ms": 235,
+      "kb": 27
+     },
+     {
+      "path": "/assets/react-D-Yq6of9.js",
+      "ms": 226,
+      "kb": 46.4
+     },
+     {
+      "path": "/assets/index-BtIbQ4e6.js",
+      "ms": 217,
+      "kb": 42.5
+     },
+     {
+      "path": "/assets/motion-Fzi9P7ua.js",
+      "ms": 199,
+      "kb": 38.1
+     }
+    ],
+    "topScripts": [
+     {
+      "src": "index-BtIbQ4e6.js",
+      "ms": 17
+     },
+     {
+      "src": "react-D-Yq6of9.js pt",
+      "ms": 16
+     }
+    ],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "warm": {
+    "url": "http://localhost:4175/privacy",
+    "ttfb": 41,
+    "fcp": 116,
+    "lcp": 0,
+    "lcpEl": "",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "domContentLoaded": 68,
+    "load": 73,
+    "scriptMs": 19,
+    "layoutMs": 5,
+    "styleMs": 13,
+    "taskMs": 77,
+    "heapMB": 4.6,
+    "domNodes": 147,
+    "requests": 13,
+    "transferKB": 13.4,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 9
+     },
+     "script": {
+      "n": 7,
+      "kb": 0
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 0
+     },
+     "font": {
+      "n": 2,
+      "kb": 0
+     },
+     "fetch": {
+      "n": 2,
+      "kb": 4.3
+     }
+    },
+    "cachedRequests": 10,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     }
+    ],
+    "images": {
+     "n": 0,
+     "lazy": 0,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/privacy",
+      "ms": 51,
+      "kb": 9
+     },
+     {
+      "path": "/api/public/data",
+      "ms": 47,
+      "kb": 4.1
+     },
+     {
+      "path": "/api/auth/me",
+      "ms": 45,
+      "kb": 0.2
+     },
+     {
+      "path": "/assets/index-BtIbQ4e6.js",
+      "ms": 0,
+      "kb": 0
+     },
+     {
+      "path": "/assets/shared-C924d0Cv.js",
+      "ms": 0,
+      "kb": 0
+     }
+    ],
+    "topScripts": [],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "coldLcpRuns": [
+    0,
+    0,
+    0
+   ],
+   "cache": [
+    {
+     "path": "/privacy",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    },
+    {
+     "path": "/privacy",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    }
+   ],
+   "regressions": [],
+   "warmReqs": [
+    {
+     "path": "/privacy",
+     "cached": "network",
+     "kb": 9
+    },
+    {
+     "path": "/assets/index-BtIbQ4e6.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/shared-C924d0Cv.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/react-D-Yq6of9.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/motion-Fzi9P7ua.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/icons-qzHPMCPK.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/index-DfuJuYsr.css",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/Privacy-uTSp7mgr.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/PublicLayout-ByeCSe3V.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/api/public/data",
+     "cached": "network",
+     "kb": 4.1
+    },
+    {
+     "path": "/api/auth/me",
+     "cached": "network",
+     "kb": 0.2
+    }
+   ]
+  },
+  {
+   "kind": "load",
+   "key": "mobile/event-detail",
+   "page": "event-detail",
+   "path": "/events/visayas-business-summit",
+   "profile": "mobile",
+   "runs": 3,
+   "cold": {
+    "url": "http://localhost:4175/events/visayas-business-summit",
+    "ttfb": 564,
+    "fcp": 2552,
+    "lcp": 5040,
+    "lcpEl": "img.absolute.inset-0",
+    "cls": 0,
+    "tbt": 168,
+    "longTasks": 2,
+    "domContentLoaded": 2362,
+    "load": 2991,
+    "scriptMs": 422,
+    "layoutMs": 90,
+    "styleMs": 123,
+    "taskMs": 995,
+    "heapMB": 3.5,
+    "domNodes": 369,
+    "requests": 21,
+    "transferKB": 343.8,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 6.6
+     },
+     "script": {
+      "n": 14,
+      "kb": 158.1
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 28.4
+     },
+     "font": {
+      "n": 2,
+      "kb": 145.6
+     },
+     "fetch": {
+      "n": 2,
+      "kb": 4.3
+     },
+     "image": {
+      "n": 1,
+      "kb": 0.8
+     }
+    },
+    "cachedRequests": 0,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     },
+     {
+      "family": "Jakarta Fallback",
+      "style": "normal",
+      "weight": "normal"
+     }
+    ],
+    "images": {
+     "n": 4,
+     "lazy": 3,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+      "ms": 2371,
+      "kb": 118.5
+     },
+     {
+      "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+      "ms": 1879,
+      "kb": 27
+     },
+     {
+      "path": "/assets/react-D-Yq6of9.js",
+      "ms": 1665,
+      "kb": 46.4
+     },
+     {
+      "path": "/assets/index-BtIbQ4e6.js",
+      "ms": 1586,
+      "kb": 42.5
+     },
+     {
+      "path": "/assets/motion-Fzi9P7ua.js",
+      "ms": 1513,
+      "kb": 38.1
+     }
+    ],
+    "topScripts": [
+     {
+      "src": "react-D-Yq6of9.js pt",
+      "ms": 218
+     },
+     {
+      "src": "index-BtIbQ4e6.js",
+      "ms": 79
+     },
+     {
+      "src": "visayas-business-summit",
+      "ms": 7
+     }
+    ],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "warm": {
+    "url": "http://localhost:4175/events/visayas-business-summit",
+    "ttfb": 563,
+    "fcp": 1504,
+    "lcp": 1504,
+    "lcpEl": "img.absolute.inset-0",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 2,
+    "domContentLoaded": 631,
+    "load": 645,
+    "scriptMs": 176,
+    "layoutMs": 45,
+    "styleMs": 126,
+    "taskMs": 603,
+    "heapMB": 5.4,
+    "domNodes": 369,
+    "requests": 21,
+    "transferKB": 10.9,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 6.6
+     },
+     "script": {
+      "n": 14,
+      "kb": 0
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 0
+     },
+     "font": {
+      "n": 2,
+      "kb": 0
+     },
+     "fetch": {
+      "n": 2,
+      "kb": 4.3
+     },
+     "image": {
+      "n": 1,
+      "kb": 0
+     }
+    },
+    "cachedRequests": 18,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     }
+    ],
+    "images": {
+     "n": 4,
+     "lazy": 3,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/events/visayas-business-summit",
+      "ms": 598,
+      "kb": 6.6
+     },
+     {
+      "path": "/api/public/data",
+      "ms": 595,
+      "kb": 4.1
+     },
+     {
+      "path": "/api/auth/me",
+      "ms": 576,
+      "kb": 0.2
+     },
+     {
+      "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+      "ms": 3,
+      "kb": 0
+     },
+     {
+      "path": "/images/placeholder.svg",
+      "ms": 2,
+      "kb": 0
+     }
+    ],
+    "topScripts": [
+     {
+      "src": "index-BtIbQ4e6.js",
+      "ms": 128
+     }
+    ],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "coldLcpRuns": [
+    4956,
+    5084,
+    5040
+   ],
+   "cache": [
+    {
+     "path": "/events/visayas-business-summit",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    },
+    {
+     "path": "/events/visayas-business-summit",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    }
+   ],
+   "regressions": [],
+   "warmReqs": [
+    {
+     "path": "/events/visayas-business-summit",
+     "cached": "network",
+     "kb": 6.6
+    },
+    {
+     "path": "/assets/index-BtIbQ4e6.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/shared-C924d0Cv.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/react-D-Yq6of9.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/motion-Fzi9P7ua.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/icons-qzHPMCPK.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/index-DfuJuYsr.css",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/EventDetail-BmdEUBLB.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/PublicLayout-ByeCSe3V.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/EventPoster-CCFOu1UP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/category-CwAXk0LP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/eventImages-CIEtNDtP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/EventCard-Cx-83sKK.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/Badge-BfiDP-O6.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/ProgressTrail-ZtFwdNeK.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/publicEvents-BBllSfZD.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/api/public/data",
+     "cached": "network",
+     "kb": 4.1
+    },
+    {
+     "path": "/api/auth/me",
+     "cached": "network",
+     "kb": 0.2
+    },
+    {
+     "path": "/images/placeholder.svg",
+     "cached": "memory",
+     "kb": 0
+    }
+   ]
+  },
+  {
+   "kind": "load",
+   "key": "mobile/events",
+   "page": "events",
+   "path": "/events",
+   "profile": "mobile",
+   "runs": 3,
+   "cold": {
+    "url": "http://localhost:4175/events",
+    "ttfb": 564,
+    "fcp": 2032,
+    "lcp": 5000,
+    "lcpEl": "img.absolute.inset-0",
+    "cls": 0,
+    "tbt": 131,
+    "longTasks": 3,
+    "domContentLoaded": 2362,
+    "load": 2977,
+    "scriptMs": 439,
+    "layoutMs": 92,
+    "styleMs": 144,
+    "taskMs": 1054,
+    "heapMB": 4.2,
+    "domNodes": 344,
+    "requests": 27,
+    "transferKB": 432.2,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 9.3
+     },
+     "script": {
+      "n": 20,
+      "kb": 243.8
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 28.4
+     },
+     "font": {
+      "n": 2,
+      "kb": 145.6
+     },
+     "fetch": {
+      "n": 2,
+      "kb": 4.3
+     },
+     "image": {
+      "n": 1,
+      "kb": 0.8
+     }
+    },
+    "cachedRequests": 0,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     },
+     {
+      "family": "Fraunces Fallback",
+      "style": "normal",
+      "weight": "normal"
+     },
+     {
+      "family": "Jakarta Fallback",
+      "style": "normal",
+      "weight": "normal"
+     }
+    ],
+    "images": {
+     "n": 4,
+     "lazy": 3,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+      "ms": 2362,
+      "kb": 118.5
+     },
+     {
+      "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+      "ms": 1881,
+      "kb": 27
+     },
+     {
+      "path": "/assets/react-D-Yq6of9.js",
+      "ms": 1671,
+      "kb": 46.4
+     },
+     {
+      "path": "/assets/index-BtIbQ4e6.js",
+      "ms": 1609,
+      "kb": 42.5
+     },
+     {
+      "path": "/assets/publicEvents-BBllSfZD.js",
+      "ms": 1520,
+      "kb": 2.4
+     }
+    ],
+    "topScripts": [
+     {
+      "src": "react-D-Yq6of9.js pt",
+      "ms": 163
+     },
+     {
+      "src": "index-BtIbQ4e6.js",
+      "ms": 88
+     },
+     {
+      "src": "events",
+      "ms": 7
+     }
+    ],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "warm": {
+    "url": "http://localhost:4175/events",
+    "ttfb": 564,
+    "fcp": 652,
+    "lcp": 1492,
+    "lcpEl": "img.absolute.inset-0",
+    "cls": 0,
+    "tbt": 20,
+    "longTasks": 1,
+    "domContentLoaded": 666,
+    "load": 667,
+    "scriptMs": 173,
+    "layoutMs": 30,
+    "styleMs": 109,
+    "taskMs": 596,
+    "heapMB": 6.4,
+    "domNodes": 344,
+    "requests": 27,
+    "transferKB": 13.6,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 9.3
+     },
+     "script": {
+      "n": 20,
+      "kb": 0
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 0
+     },
+     "font": {
+      "n": 2,
+      "kb": 0
+     },
+     "fetch": {
+      "n": 2,
+      "kb": 4.3
+     },
+     "image": {
+      "n": 1,
+      "kb": 0
+     }
+    },
+    "cachedRequests": 24,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     }
+    ],
+    "images": {
+     "n": 4,
+     "lazy": 3,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/events",
+      "ms": 613,
+      "kb": 9.3
+     },
+     {
+      "path": "/api/public/data",
+      "ms": 593,
+      "kb": 4.1
+     },
+     {
+      "path": "/api/auth/me",
+      "ms": 577,
+      "kb": 0.2
+     },
+     {
+      "path": "/images/placeholder.svg",
+      "ms": 4,
+      "kb": 0
+     },
+     {
+      "path": "/assets/react-D-Yq6of9.js",
+      "ms": 2,
+      "kb": 0
+     }
+    ],
+    "topScripts": [
+     {
+      "src": "index-BtIbQ4e6.js",
+      "ms": 49
+     }
+    ],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "coldLcpRuns": [
+    5032,
+    5000,
+    4976
+   ],
+   "cache": [
+    {
+     "path": "/events",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    },
+    {
+     "path": "/events",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    }
+   ],
+   "regressions": [],
+   "warmReqs": [
+    {
+     "path": "/events",
+     "cached": "network",
+     "kb": 9.3
+    },
+    {
+     "path": "/assets/index-BtIbQ4e6.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/shared-C924d0Cv.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/react-D-Yq6of9.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/motion-Fzi9P7ua.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/icons-qzHPMCPK.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/index-DfuJuYsr.css",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/Events-BQP-Pyd4.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/category-CwAXk0LP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/PublicLayout-ByeCSe3V.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/EventCard-Cx-83sKK.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/EventPoster-CCFOu1UP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/eventImages-CIEtNDtP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/Badge-BfiDP-O6.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/ProgressTrail-ZtFwdNeK.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/publicEvents-BBllSfZD.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/api/public/data",
+     "cached": "network",
+     "kb": 4.1
+    },
+    {
+     "path": "/api/auth/me",
+     "cached": "network",
+     "kb": 0.2
+    },
+    {
+     "path": "/images/placeholder.svg",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/Landing-C3Cgixn2.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/QR-BxlbG8Tr.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/browser-D7iBpwos.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/CountUp-9gvV9RIq.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/studio-HffTv76x.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/addDays-ZFSc50EA.js",
+     "cached": "memory",
+     "kb": 0
+    }
+   ]
+  },
+  {
+   "kind": "load",
+   "key": "mobile/guest-access",
+   "page": "guest-access",
+   "path": "/guest/access",
+   "profile": "mobile",
+   "runs": 3,
+   "cold": {
+    "url": "http://localhost:4175/guest/access",
+    "ttfb": 564,
+    "fcp": 2528,
+    "lcp": 3972,
+    "lcpEl": "p.mt-2.text-center",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 1,
+    "domContentLoaded": 2360,
+    "load": 2973,
+    "scriptMs": 249,
+    "layoutMs": 55,
+    "styleMs": 93,
+    "taskMs": 768,
+    "heapMB": 3.7,
+    "domNodes": 74,
+    "requests": 18,
+    "transferKB": 356.7,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 6.6
+     },
+     "script": {
+      "n": 11,
+      "kb": 150.8
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 28.4
+     },
+     "font": {
+      "n": 3,
+      "kb": 166.6
+     },
+     "fetch": {
+      "n": 2,
+      "kb": 4.3
+     }
+    },
+    "cachedRequests": 0,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     },
+     {
+      "family": "JetBrains Mono",
+      "style": "normal",
+      "weight": "400"
+     },
+     {
+      "family": "Jakarta Fallback",
+      "style": "normal",
+      "weight": "normal"
+     }
+    ],
+    "images": {
+     "n": 0,
+     "lazy": 0,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+      "ms": 2355,
+      "kb": 118.5
+     },
+     {
+      "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+      "ms": 1878,
+      "kb": 27
+     },
+     {
+      "path": "/assets/react-D-Yq6of9.js",
+      "ms": 1667,
+      "kb": 46.4
+     },
+     {
+      "path": "/assets/index-BtIbQ4e6.js",
+      "ms": 1612,
+      "kb": 42.5
+     },
+     {
+      "path": "/assets/motion-Fzi9P7ua.js",
+      "ms": 1508,
+      "kb": 38.1
+     }
+    ],
+    "topScripts": [
+     {
+      "src": "index-BtIbQ4e6.js",
+      "ms": 73
+     },
+     {
+      "src": "react-D-Yq6of9.js pt",
+      "ms": 15
+     },
+     {
+      "src": "access",
+      "ms": 6
+     }
+    ],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "warm": {
+    "url": "http://localhost:4175/guest/access",
+    "ttfb": 564,
+    "fcp": 0,
+    "lcp": 0,
+    "lcpEl": "",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "domContentLoaded": 629,
+    "load": 642,
+    "scriptMs": 107,
+    "layoutMs": 9,
+    "styleMs": 83,
+    "taskMs": 406,
+    "heapMB": 4.9,
+    "domNodes": 74,
+    "requests": 18,
+    "transferKB": 10.9,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 6.6
+     },
+     "script": {
+      "n": 11,
+      "kb": 0
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 0
+     },
+     "font": {
+      "n": 3,
+      "kb": 0
+     },
+     "fetch": {
+      "n": 2,
+      "kb": 4.3
+     }
+    },
+    "cachedRequests": 15,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     },
+     {
+      "family": "JetBrains Mono",
+      "style": "normal",
+      "weight": "400"
+     }
+    ],
+    "images": {
+     "n": 0,
+     "lazy": 0,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/guest/access",
+      "ms": 597,
+      "kb": 6.6
+     },
+     {
+      "path": "/api/public/data",
+      "ms": 596,
+      "kb": 4.1
+     },
+     {
+      "path": "/api/auth/me",
+      "ms": 579,
+      "kb": 0.2
+     },
+     {
+      "path": "/assets/icons-qzHPMCPK.js",
+      "ms": 2,
+      "kb": 0
+     },
+     {
+      "path": "/assets/eventImages-CIEtNDtP.js",
+      "ms": 1,
+      "kb": 0
+     }
+    ],
+    "topScripts": [
+     {
+      "src": "index-BtIbQ4e6.js",
+      "ms": 17
+     },
+     {
+      "src": "access",
+      "ms": 8
+     }
+    ],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "coldLcpRuns": [
+    3980,
+    3972,
+    3960
+   ],
+   "cache": [
+    {
+     "path": "/guest/access",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    },
+    {
+     "path": "/guest/access",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    }
+   ],
+   "regressions": [],
+   "warmReqs": [
+    {
+     "path": "/guest/access",
+     "cached": "network",
+     "kb": 6.6
+    },
+    {
+     "path": "/assets/index-BtIbQ4e6.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/shared-C924d0Cv.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/react-D-Yq6of9.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/motion-Fzi9P7ua.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/icons-qzHPMCPK.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/index-DfuJuYsr.css",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/GuestAccess-DTA0a61r.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/Field-DQW85v0-.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/publicEvents-BBllSfZD.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/GuestShell-Bmcljmbx.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/eventImages-CIEtNDtP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/CompanyLogo-Bwd2tlVr.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/jetbrains-mono-latin-400-normal-V6pRDFza.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/api/public/data",
+     "cached": "network",
+     "kb": 4.1
+    },
+    {
+     "path": "/api/auth/me",
+     "cached": "network",
+     "kb": 0.2
+    }
+   ]
+  },
+  {
+   "kind": "load",
+   "key": "mobile/landing",
+   "page": "landing",
+   "path": "/",
+   "profile": "mobile",
+   "runs": 3,
+   "cold": {
+    "url": "http://localhost:4175/",
+    "ttfb": 564,
+    "fcp": 2156,
+    "lcp": 6756,
+    "lcpEl": "p.l-lead.mt-7",
+    "cls": 0.0011,
+    "tbt": 595,
+    "longTasks": 15,
+    "domContentLoaded": 2431,
+    "load": 4350,
+    "scriptMs": 2601,
+    "layoutMs": 573,
+    "styleMs": 3560,
+    "taskMs": 23133,
+    "heapMB": 6.6,
+    "domNodes": 1187,
+    "requests": 23,
+    "transferKB": 598.3,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 21.7
+     },
+     "script": {
+      "n": 14,
+      "kb": 229.4
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 28.4
+     },
+     "font": {
+      "n": 4,
+      "kb": 313.7
+     },
+     "image": {
+      "n": 1,
+      "kb": 0.8
+     },
+     "fetch": {
+      "n": 2,
+      "kb": 4.3
+     }
+    },
+    "cachedRequests": 0,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "italic",
+      "weight": "100 900"
+     },
+     {
+      "family": "Fraunces Fallback",
+      "style": "normal",
+      "weight": "normal"
+     },
+     {
+      "family": "Jakarta Fallback",
+      "style": "normal",
+      "weight": "normal"
+     }
+    ],
+    "images": {
+     "n": 15,
+     "lazy": 12,
+     "offscreenEager": []
+    },
+    "shifts": [
+     {
+      "t": 3923,
+      "v": 0.0011,
+      "src": [
+       "span.inline-block.will-change-transform"
+      ]
+     }
+    ],
+    "slowest": [
+     {
+      "path": "/assets/fraunces-latin-full-italic-D2JnYqd-.woff2",
+      "ms": 3720,
+      "kb": 146.6
+     },
+     {
+      "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+      "ms": 3203,
+      "kb": 118.5
+     },
+     {
+      "path": "/assets/addDays-ZFSc50EA.js",
+      "ms": 2449,
+      "kb": 0.5
+     },
+     {
+      "path": "/assets/studio-HffTv76x.js",
+      "ms": 2378,
+      "kb": 3.3
+     },
+     {
+      "path": "/assets/CountUp-9gvV9RIq.js",
+      "ms": 2118,
+      "kb": 0.9
+     }
+    ],
+    "topScripts": [
+     {
+      "src": "react-D-Yq6of9.js pt",
+      "ms": 305
+     },
+     {
+      "src": "index-BtIbQ4e6.js",
+      "ms": 219
+     },
+     {
+      "src": "Landing-C3Cgixn2.js",
+      "ms": 84
+     },
+     {
+      "src": "(inline)",
+      "ms": 52
+     },
+     {
+      "src": "motion-Fzi9P7ua.js d",
+      "ms": 29
+     },
+     {
+      "src": "Landing-C3Cgixn2.js m",
+      "ms": 23
+     }
+    ],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "warm": {
+    "url": "http://localhost:4175/",
+    "ttfb": 564,
+    "fcp": 664,
+    "lcp": 2788,
+    "lcpEl": "p.l-lead.mt-7",
+    "cls": 0,
+    "tbt": 629,
+    "longTasks": 17,
+    "domContentLoaded": 704,
+    "load": 867,
+    "scriptMs": 2382,
+    "layoutMs": 238,
+    "styleMs": 3275,
+    "taskMs": 21710,
+    "heapMB": 6.7,
+    "domNodes": 1187,
+    "requests": 23,
+    "transferKB": 26.1,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 21.7
+     },
+     "script": {
+      "n": 14,
+      "kb": 0
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 0
+     },
+     "font": {
+      "n": 4,
+      "kb": 0
+     },
+     "image": {
+      "n": 1,
+      "kb": 0
+     },
+     "fetch": {
+      "n": 2,
+      "kb": 4.3
+     }
+    },
+    "cachedRequests": 19,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "italic",
+      "weight": "100 900"
+     },
+     {
+      "family": "Jakarta Fallback",
+      "style": "normal",
+      "weight": "normal"
+     }
+    ],
+    "images": {
+     "n": 15,
+     "lazy": 12,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/",
+      "ms": 679,
+      "kb": 21.7
+     },
+     {
+      "path": "/api/public/data",
+      "ms": 594,
+      "kb": 4.1
+     },
+     {
+      "path": "/api/auth/me",
+      "ms": 577,
+      "kb": 0.2
+     },
+     {
+      "path": "/assets/react-D-Yq6of9.js",
+      "ms": 3,
+      "kb": 0
+     },
+     {
+      "path": "/assets/index-DfuJuYsr.css",
+      "ms": 1,
+      "kb": 0
+     }
+    ],
+    "topScripts": [
+     {
+      "src": "react-D-Yq6of9.js pt",
+      "ms": 266
+     },
+     {
+      "src": "index-BtIbQ4e6.js",
+      "ms": 174
+     },
+     {
+      "src": "Landing-C3Cgixn2.js m",
+      "ms": 59
+     },
+     {
+      "src": "motion-Fzi9P7ua.js d",
+      "ms": 18
+     }
+    ],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "coldLcpRuns": [
+    6756,
+    6760,
+    6616
+   ],
+   "cache": [
+    {
+     "path": "/",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/assets/atmos.worker-CkiLQ1Sv.js",
+     "problem": "hashed asset without a 1-year immutable cache (no Cache-Control)"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    },
+    {
+     "path": "/",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/assets/atmos.worker-CkiLQ1Sv.js",
+     "problem": "hashed asset without a 1-year immutable cache (no Cache-Control)"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    }
+   ],
+   "regressions": [],
+   "warmReqs": [
+    {
+     "path": "/",
+     "cached": "network",
+     "kb": 21.7
+    },
+    {
+     "path": "/assets/index-BtIbQ4e6.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/shared-C924d0Cv.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/react-D-Yq6of9.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/motion-Fzi9P7ua.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/icons-qzHPMCPK.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/index-DfuJuYsr.css",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/Landing-C3Cgixn2.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/QR-BxlbG8Tr.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/browser-D7iBpwos.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/eventImages-CIEtNDtP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/category-CwAXk0LP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/CountUp-9gvV9RIq.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/studio-HffTv76x.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/addDays-ZFSc50EA.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/fraunces-latin-full-italic-D2JnYqd-.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/plus-jakarta-sans-latin-ext-wght-normal-DmpS2jIq.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/images/placeholder.svg",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/atmos.worker-CkiLQ1Sv.js",
+     "cached": "network",
+     "kb": 0
+    },
+    {
+     "path": "/api/public/data",
+     "cached": "network",
+     "kb": 4.1
+    },
+    {
+     "path": "/api/auth/me",
+     "cached": "network",
+     "kb": 0.2
+    }
+   ]
+  },
+  {
+   "kind": "load",
+   "key": "mobile/login",
+   "page": "login",
+   "path": "/login",
+   "profile": "mobile",
+   "runs": 3,
+   "cold": {
+    "url": "http://localhost:4175/login",
+    "ttfb": 564,
+    "fcp": 4880,
+    "lcp": 4880,
+    "lcpEl": "p.mt-1.text-muted",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 5,
+    "domContentLoaded": 2338,
+    "load": 3044,
+    "scriptMs": 772,
+    "layoutMs": 105,
+    "styleMs": 178,
+    "taskMs": 1799,
+    "heapMB": 4.3,
+    "domNodes": 270,
+    "requests": 30,
+    "transferKB": 385.9,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 6.6
+     },
+     "script": {
+      "n": 24,
+      "kb": 201
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 28.4
+     },
+     "font": {
+      "n": 2,
+      "kb": 145.6
+     },
+     "fetch": {
+      "n": 2,
+      "kb": 4.3
+     }
+    },
+    "cachedRequests": 0,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     },
+     {
+      "family": "Jakarta Fallback",
+      "style": "normal",
+      "weight": "normal"
+     }
+    ],
+    "images": {
+     "n": 0,
+     "lazy": 0,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+      "ms": 2400,
+      "kb": 118.5
+     },
+     {
+      "path": "/assets/addDays-ZFSc50EA.js",
+      "ms": 2100,
+      "kb": 0.5
+     },
+     {
+      "path": "/assets/studio-HffTv76x.js",
+      "ms": 2046,
+      "kb": 3.3
+     },
+     {
+      "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+      "ms": 1856,
+      "kb": 27
+     },
+     {
+      "path": "/assets/category-CwAXk0LP.js",
+      "ms": 1745,
+      "kb": 0.8
+     }
+    ],
+    "topScripts": [
+     {
+      "src": "react-D-Yq6of9.js pt",
+      "ms": 348
+     },
+     {
+      "src": "index-BtIbQ4e6.js",
+      "ms": 62
+     },
+     {
+      "src": "login",
+      "ms": 36
+     },
+     {
+      "src": "motion-Fzi9P7ua.js d",
+      "ms": 11
+     }
+    ],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "warm": {
+    "url": "http://localhost:4175/login",
+    "ttfb": 564,
+    "fcp": 1572,
+    "lcp": 1572,
+    "lcpEl": "p.mt-1.text-muted",
+    "cls": 0,
+    "tbt": 220,
+    "longTasks": 5,
+    "domContentLoaded": 759,
+    "load": 761,
+    "scriptMs": 771,
+    "layoutMs": 38,
+    "styleMs": 186,
+    "taskMs": 1600,
+    "heapMB": 6.5,
+    "domNodes": 270,
+    "requests": 30,
+    "transferKB": 95,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 6.6
+     },
+     "script": {
+      "n": 24,
+      "kb": 84
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 0
+     },
+     "font": {
+      "n": 2,
+      "kb": 0
+     },
+     "fetch": {
+      "n": 2,
+      "kb": 4.3
+     }
+    },
+    "cachedRequests": 22,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     }
+    ],
+    "images": {
+     "n": 0,
+     "lazy": 0,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/assets/Landing-C3Cgixn2.js",
+      "ms": 1029,
+      "kb": 72.8
+     },
+     {
+      "path": "/assets/browser-D7iBpwos.js",
+      "ms": 673,
+      "kb": 8.8
+     },
+     {
+      "path": "/login",
+      "ms": 602,
+      "kb": 6.6
+     },
+     {
+      "path": "/assets/CountUp-9gvV9RIq.js",
+      "ms": 594,
+      "kb": 0.9
+     },
+     {
+      "path": "/assets/eventImages-CIEtNDtP.js",
+      "ms": 592,
+      "kb": 0.5
+     }
+    ],
+    "topScripts": [
+     {
+      "src": "Landing-C3Cgixn2.js",
+      "ms": 254
+     },
+     {
+      "src": "react-D-Yq6of9.js pt",
+      "ms": 226
+     },
+     {
+      "src": "index-BtIbQ4e6.js r",
+      "ms": 56
+     },
+     {
+      "src": "react-D-Yq6of9.js Hc",
+      "ms": 37
+     },
+     {
+      "src": "login",
+      "ms": 18
+     }
+    ],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "coldLcpRuns": [
+    4960,
+    4880,
+    4824
+   ],
+   "cache": [
+    {
+     "path": "/login",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    },
+    {
+     "path": "/assets/Landing-C3Cgixn2.js",
+     "problem": "hashed asset without a 1-year immutable cache (no Cache-Control)"
+    },
+    {
+     "path": "/assets/QR-BxlbG8Tr.js",
+     "problem": "hashed asset without a 1-year immutable cache (no Cache-Control)"
+    },
+    {
+     "path": "/assets/browser-D7iBpwos.js",
+     "problem": "hashed asset without a 1-year immutable cache (no Cache-Control)"
+    },
+    {
+     "path": "/assets/eventImages-CIEtNDtP.js",
+     "problem": "hashed asset without a 1-year immutable cache (no Cache-Control)"
+    },
+    {
+     "path": "/assets/CountUp-9gvV9RIq.js",
+     "problem": "hashed asset without a 1-year immutable cache (no Cache-Control)"
+    },
+    {
+     "path": "/login",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    }
+   ],
+   "regressions": [],
+   "warmReqs": [
+    {
+     "path": "/login",
+     "cached": "network",
+     "kb": 6.6
+    },
+    {
+     "path": "/assets/index-BtIbQ4e6.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/shared-C924d0Cv.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/react-D-Yq6of9.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/motion-Fzi9P7ua.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/icons-qzHPMCPK.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/index-DfuJuYsr.css",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/Login-BBH3PI1z.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/zod-Bk3DZ4Jr.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/AuthLayout-BAxnxOTH.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/brand-C7hQvi-J.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/Field-DQW85v0-.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/MotionPrimitives-CG91db47.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/types-BO3_oOKm.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/AppShell-CRuZTRZ-.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/alerts-DymSJLXO.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/Menu-_hxrZaLi.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/notifyMeta-Dxab9Y4A.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/category-CwAXk0LP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/studio-HffTv76x.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/addDays-ZFSc50EA.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/api/public/data",
+     "cached": "network",
+     "kb": 4.1
+    },
+    {
+     "path": "/api/auth/me",
+     "cached": "network",
+     "kb": 0.2
+    },
+    {
+     "path": "/assets/Landing-C3Cgixn2.js",
+     "cached": "network",
+     "kb": 72.8
+    },
+    {
+     "path": "/assets/QR-BxlbG8Tr.js",
+     "cached": "network",
+     "kb": 1
+    },
+    {
+     "path": "/assets/browser-D7iBpwos.js",
+     "cached": "network",
+     "kb": 8.8
+    },
+    {
+     "path": "/assets/eventImages-CIEtNDtP.js",
+     "cached": "network",
+     "kb": 0.5
+    },
+    {
+     "path": "/assets/CountUp-9gvV9RIq.js",
+     "cached": "network",
+     "kb": 0.9
+    }
+   ]
+  },
+  {
+   "kind": "load",
+   "key": "mobile/organizer",
+   "page": "organizer",
+   "path": "/organizer",
+   "profile": "mobile",
+   "runs": 3,
+   "cold": {
+    "url": "http://localhost:4175/organizer",
+    "ttfb": 564,
+    "fcp": 3372,
+    "lcp": 5716,
+    "lcpEl": "img.absolute.inset-0",
+    "cls": 0,
+    "tbt": 20,
+    "longTasks": 3,
+    "domContentLoaded": 2356,
+    "load": 3050,
+    "scriptMs": 608,
+    "layoutMs": 132,
+    "styleMs": 494,
+    "taskMs": 2050,
+    "heapMB": 5.2,
+    "domNodes": 716,
+    "requests": 25,
+    "transferKB": 516.4,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 6.6
+     },
+     "script": {
+      "n": 16,
+      "kb": 177
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 28.4
+     },
+     "font": {
+      "n": 3,
+      "kb": 292.1
+     },
+     "fetch": {
+      "n": 3,
+      "kb": 11.6
+     },
+     "image": {
+      "n": 1,
+      "kb": 0.8
+     }
+    },
+    "cachedRequests": 0,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "italic",
+      "weight": "100 900"
+     },
+     {
+      "family": "Fraunces Fallback",
+      "style": "normal",
+      "weight": "normal"
+     }
+    ],
+    "images": {
+     "n": 5,
+     "lazy": 4,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+      "ms": 2436,
+      "kb": 118.5
+     },
+     {
+      "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+      "ms": 1892,
+      "kb": 27
+     },
+     {
+      "path": "/assets/eventImages-CIEtNDtP.js",
+      "ms": 1700,
+      "kb": 0.5
+     },
+     {
+      "path": "/assets/organizer-CXNnIVS4.js",
+      "ms": 1679,
+      "kb": 1.7
+     },
+     {
+      "path": "/assets/react-D-Yq6of9.js",
+      "ms": 1674,
+      "kb": 46.4
+     }
+    ],
+    "topScripts": [
+     {
+      "src": "react-D-Yq6of9.js pt",
+      "ms": 136
+     },
+     {
+      "src": "index-BtIbQ4e6.js",
+      "ms": 75
+     },
+     {
+      "src": "organizer",
+      "ms": 20
+     }
+    ],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "warm": {
+    "url": "http://localhost:4175/organizer",
+    "ttfb": 563,
+    "fcp": 732,
+    "lcp": 2372,
+    "lcpEl": "img.absolute.inset-0",
+    "cls": 0,
+    "tbt": 26,
+    "longTasks": 1,
+    "domContentLoaded": 622,
+    "load": 625,
+    "scriptMs": 347,
+    "layoutMs": 51,
+    "styleMs": 379,
+    "taskMs": 1322,
+    "heapMB": 8.4,
+    "domNodes": 716,
+    "requests": 25,
+    "transferKB": 18.2,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 6.6
+     },
+     "script": {
+      "n": 16,
+      "kb": 0
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 0
+     },
+     "font": {
+      "n": 3,
+      "kb": 0
+     },
+     "fetch": {
+      "n": 3,
+      "kb": 11.6
+     },
+     "image": {
+      "n": 1,
+      "kb": 0
+     }
+    },
+    "cachedRequests": 21,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "italic",
+      "weight": "100 900"
+     }
+    ],
+    "images": {
+     "n": 5,
+     "lazy": 4,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/organizer",
+      "ms": 602,
+      "kb": 6.6
+     },
+     {
+      "path": "/api/workspace",
+      "ms": 602,
+      "kb": 7
+     },
+     {
+      "path": "/api/public/data",
+      "ms": 589,
+      "kb": 4.1
+     },
+     {
+      "path": "/api/auth/me",
+      "ms": 581,
+      "kb": 0.5
+     },
+     {
+      "path": "/images/placeholder.svg",
+      "ms": 5,
+      "kb": 0
+     }
+    ],
+    "topScripts": [
+     {
+      "src": "react-D-Yq6of9.js pt",
+      "ms": 76
+     }
+    ],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "coldLcpRuns": [
+    5716,
+    5724,
+    5692
+   ],
+   "cache": [
+    {
+     "path": "/organizer",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    },
+    {
+     "path": "/api/workspace",
+     "problem": "7 KB of text sent uncompressed"
+    },
+    {
+     "path": "/organizer",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    },
+    {
+     "path": "/api/workspace",
+     "problem": "7 KB of text sent uncompressed"
+    }
+   ],
+   "regressions": [],
+   "warmReqs": [
+    {
+     "path": "/organizer",
+     "cached": "network",
+     "kb": 6.6
+    },
+    {
+     "path": "/assets/index-BtIbQ4e6.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/shared-C924d0Cv.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/react-D-Yq6of9.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/motion-Fzi9P7ua.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/icons-qzHPMCPK.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/index-DfuJuYsr.css",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/AppShell-CRuZTRZ-.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/alerts-DymSJLXO.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/Menu-_hxrZaLi.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/notifyMeta-Dxab9Y4A.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/category-CwAXk0LP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/studio-HffTv76x.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/addDays-ZFSc50EA.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/Dashboard-BLZZcF-f.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/FloorItem-DSX898sP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/organizer-CXNnIVS4.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/eventImages-CIEtNDtP.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/fraunces-latin-full-italic-D2JnYqd-.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/api/public/data",
+     "cached": "network",
+     "kb": 4.1
+    },
+    {
+     "path": "/api/auth/me",
+     "cached": "network",
+     "kb": 0.5
+    },
+    {
+     "path": "/api/workspace",
+     "cached": "network",
+     "kb": 7
+    },
+    {
+     "path": "/images/placeholder.svg",
+     "cached": "memory",
+     "kb": 0
+    }
+   ]
+  },
+  {
+   "kind": "load",
+   "key": "mobile/privacy",
+   "page": "privacy",
+   "path": "/privacy",
+   "profile": "mobile",
+   "runs": 3,
+   "cold": {
+    "url": "http://localhost:4175/privacy",
+    "ttfb": 564,
+    "fcp": 2048,
+    "lcp": 3008,
+    "lcpEl": "p",
+    "cls": 0,
+    "tbt": 17,
+    "longTasks": 2,
+    "domContentLoaded": 2378,
+    "load": 2955,
+    "scriptMs": 183,
+    "layoutMs": 63,
+    "styleMs": 75,
+    "taskMs": 530,
+    "heapMB": 3.3,
+    "domNodes": 147,
+    "requests": 13,
+    "transferKB": 332.9,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 9
+     },
+     "script": {
+      "n": 7,
+      "kb": 145.6
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 28.4
+     },
+     "font": {
+      "n": 2,
+      "kb": 145.6
+     },
+     "fetch": {
+      "n": 2,
+      "kb": 4.3
+     }
+    },
+    "cachedRequests": 0,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     },
+     {
+      "family": "Fraunces Fallback",
+      "style": "normal",
+      "weight": "normal"
+     },
+     {
+      "family": "Jakarta Fallback",
+      "style": "normal",
+      "weight": "normal"
+     }
+    ],
+    "images": {
+     "n": 0,
+     "lazy": 0,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+      "ms": 2326,
+      "kb": 118.5
+     },
+     {
+      "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+      "ms": 1881,
+      "kb": 27
+     },
+     {
+      "path": "/assets/react-D-Yq6of9.js",
+      "ms": 1658,
+      "kb": 46.4
+     },
+     {
+      "path": "/assets/index-BtIbQ4e6.js",
+      "ms": 1582,
+      "kb": 42.5
+     },
+     {
+      "path": "/assets/motion-Fzi9P7ua.js",
+      "ms": 1508,
+      "kb": 38.1
+     }
+    ],
+    "topScripts": [
+     {
+      "src": "index-BtIbQ4e6.js",
+      "ms": 83
+     },
+     {
+      "src": "privacy",
+      "ms": 6
+     }
+    ],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "warm": {
+    "url": "http://localhost:4175/privacy",
+    "ttfb": 563,
+    "fcp": 712,
+    "lcp": 712,
+    "lcpEl": "",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 1,
+    "domContentLoaded": 633,
+    "load": 667,
+    "scriptMs": 61,
+    "layoutMs": 20,
+    "styleMs": 39,
+    "taskMs": 239,
+    "heapMB": 4.7,
+    "domNodes": 147,
+    "requests": 13,
+    "transferKB": 13.4,
+    "byType": {
+     "document": {
+      "n": 1,
+      "kb": 9
+     },
+     "script": {
+      "n": 7,
+      "kb": 0
+     },
+     "stylesheet": {
+      "n": 1,
+      "kb": 0
+     },
+     "font": {
+      "n": 2,
+      "kb": 0
+     },
+     "fetch": {
+      "n": 2,
+      "kb": 4.3
+     }
+    },
+    "cachedRequests": 10,
+    "revalidated": 0,
+    "renderBlocking": [
+     "/assets/index-DfuJuYsr.css"
+    ],
+    "fonts": [
+     {
+      "family": "Plus Jakarta Sans Variable",
+      "style": "normal",
+      "weight": "200 800"
+     },
+     {
+      "family": "Fraunces Variable",
+      "style": "normal",
+      "weight": "100 900"
+     }
+    ],
+    "images": {
+     "n": 0,
+     "lazy": 0,
+     "offscreenEager": []
+    },
+    "shifts": [],
+    "slowest": [
+     {
+      "path": "/privacy",
+      "ms": 618,
+      "kb": 9
+     },
+     {
+      "path": "/api/public/data",
+      "ms": 593,
+      "kb": 4.1
+     },
+     {
+      "path": "/api/auth/me",
+      "ms": 576,
+      "kb": 0.2
+     },
+     {
+      "path": "/assets/index-BtIbQ4e6.js",
+      "ms": 1,
+      "kb": 0
+     },
+     {
+      "path": "/assets/shared-C924d0Cv.js",
+      "ms": 0,
+      "kb": 0
+     }
+    ],
+    "topScripts": [
+     {
+      "src": "react-D-Yq6of9.js pt",
+      "ms": 13
+     },
+     {
+      "src": "index-BtIbQ4e6.js",
+      "ms": 12
+     }
+    ],
+    "consoleErrors": [],
+    "failed": []
+   },
+   "coldLcpRuns": [
+    3004,
+    3008,
+    3016
+   ],
+   "cache": [
+    {
+     "path": "/privacy",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    },
+    {
+     "path": "/privacy",
+     "problem": "HTML has no ETag / Last-Modified, so returning visitors re-download it in full"
+    },
+    {
+     "path": "/api/public/data",
+     "problem": "4 KB of text sent uncompressed"
+    }
+   ],
+   "regressions": [],
+   "warmReqs": [
+    {
+     "path": "/privacy",
+     "cached": "network",
+     "kb": 9
+    },
+    {
+     "path": "/assets/index-BtIbQ4e6.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/shared-C924d0Cv.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/react-D-Yq6of9.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/motion-Fzi9P7ua.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/icons-qzHPMCPK.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/index-DfuJuYsr.css",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/fraunces-latin-full-normal-CFFu7zhK.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/Privacy-uTSp7mgr.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/assets/PublicLayout-ByeCSe3V.js",
+     "cached": "memory",
+     "kb": 0
+    },
+    {
+     "path": "/api/public/data",
+     "cached": "network",
+     "kb": 4.1
+    },
+    {
+     "path": "/api/auth/me",
+     "cached": "network",
+     "kb": 0.2
+    }
+   ]
+  },
+  {
+   "kind": "memory",
+   "heaps": [
+    6.25,
+    7.38,
+    7.67,
+    7.95,
+    8.14
+   ],
+   "growthPerCycleMB": 0.25
+  },
+  {
+   "kind": "scroll",
+   "profile": "desktop",
+   "scroll": {
+    "fps": 0,
+    "p95Frame": 0,
+    "worstFrame": 0,
+    "jankPct": 0,
+    "tbt": 0,
+    "longFrames": 27,
+    "topScripts": [
+     {
+      "src": "Landing-C3Cgixn2.js Cr",
+      "ms": 23
+     },
+     {
+      "src": "react-D-Yq6of9.js pt",
+      "ms": 19
+     },
+     {
+      "src": "motion-Fzi9P7ua.js d",
+      "ms": 19
+     },
+     {
+      "src": "Landing-C3Cgixn2.js s",
+      "ms": 9
+     }
+    ],
+    "scrolled": 9491
+   },
+   "idleTop": {
+    "cpuPct": 4.5,
+    "scriptMs": 33,
+    "heapMB": 8.3
+   },
+   "idleBottom": {
+    "cpuPct": 8.4,
+    "scriptMs": 5,
+    "heapMB": 7.5
+   }
+  },
+  {
+   "kind": "scroll",
+   "profile": "mobile",
+   "scroll": {
+    "fps": 0,
+    "p95Frame": 0,
+    "worstFrame": 0,
+    "jankPct": 0,
+    "tbt": 638,
+    "longFrames": 52,
+    "topScripts": [
+     {
+      "src": "react-D-Yq6of9.js Hc",
+      "ms": 161
+     },
+     {
+      "src": "Landing-C3Cgixn2.js m",
+      "ms": 130
+     }
+    ],
+    "scrolled": 0
+   },
+   "idleTop": {
+    "cpuPct": 70.4,
+    "scriptMs": 776,
+    "heapMB": 8.1
+   },
+   "idleBottom": {
+    "cpuPct": 57,
+    "scriptMs": 155,
+    "heapMB": 6.9
+   }
+  }
+ ]
+}

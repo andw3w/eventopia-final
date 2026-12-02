@@ -1,0 +1,140 @@
+49 keyframes, 88 animated rules
+
+ambient-drift
+bell-nudge
+bootFade
+bootFadeM
+bootFailsafe
+bootHair
+bootIgnite
+bootIgniteD
+bootIn
+bootLetter
+bootMini
+bootOut
+bootSweep
+bootTrace
+fadeIn
+grain-flicker
+hairline
+hero-accent-in
+hero-accent-sweep
+hero-beacon
+hero-beam-sway
+hero-beam-sway-2
+hero-sway-a
+hero-sway-b
+hero-trace
+l-sheen
+l-wordmark-sheen
+laser
+mini-pass-bob
+mini-pass-drift
+mini-pass-in
+programme-glide
+pulse
+pulseDot
+qr-scan
+route-sk-in
+row-flash
+scene-drift
+scrollcue
+skeleton-shimmer
+spin
+thumb-stretch-a
+thumb-stretch-b
+tick
+tick-in
+toast-life
+verify-pulse
+vt-in
+vt-out
+
+#boot .boot-bg → transition: opacity 0.8s
+#boot .boot-hair → transition: opacity 0.3s
+#boot → animation: bootFailsafe 0s 1
+#boot, #boot *, #boot ::before, #boot ::after → transition: opacity, transform 
+#boot.boot-go .boot-hair i → animation: bootSweep 1.05s 1
+#boot.boot-go .boot-light.l1 → animation: bootIn 1.3s 1
+#boot.boot-go .boot-light.l2 → animation: bootIn 1.6s 1
+#boot.boot-go .boot-star .f → animation: bootIgnite 0.5s 1
+#boot.boot-go .boot-star .m → animation: bootMini 0.45s 1
+#boot.boot-go .boot-star .o → animation: bootTrace, bootOut 0.8s, 0.35s 1, 1
+#boot.boot-go .boot-word span → animation: bootLetter 0.62s 1
+#boot.boot-out .boot-center → transition: transform 0.6s
+#boot.boot-out → transition: opacity 0.6s
+.ambient-drift → animation: ambient-drift 18s infinite
+.animate-\[spin_12s_linear_infinite\] → animation: spin 12s infinite
+.animate-fade-in → animation: fadeIn 0.18s 1
+.animate-pulse → animation: pulse 2s infinite
+.animate-pulseDot → animation: pulseDot 1.8s infinite
+.animate-spin → animation: spin 1s infinite
+.auth-form .field-label → transition: transform, color 0.3s, 0.3s
+.auth-form .input → transition: background-size, border-color, box-shadow 0.45s, 0.2s, 0.2s
+.auth-scroll → transition: scrollbar-color 0.3s
+.chip-switch .chip[aria-pressed="true"] → transition: color 0.25s
+.dark .hero-beam → animation: hero-beam-sway 11s infinite
+.dark .hero-beam-2 → animation: hero-beam-sway-2 14s infinite
+.dark .hero-beam.hero-beam-2 → animation: hero-beam-sway-2 14s infinite
+.hairline-link .arrow → transition: transform 0.3s
+.hairline-link::after → transition: transform, opacity 0.42s, 0.2s
+.hairline-link:hover::after → animation: hairline 0.7s 1
+.hero-beacon::after → animation: hero-beacon 2.8s infinite
+.hero-host:hover::before → animation: hero-trace 2.4s infinite
+.hero-leaves-far → animation: hero-sway-b 10s infinite
+.hero-leaves-near → animation: hero-sway-a 7s infinite
+.l-grain → animation: grain-flicker 0.75s infinite
+.l-link → transition: color 0.3s
+.l-scene .l-scene-layer → animation: scene-drift 22s infinite
+.l-scene-layer → animation: scene-drift 22s infinite
+.l-wordmark-fill → animation: l-wordmark-sheen 14s infinite
+.lenis.lenis-autoToggle → transition: overflow 1ms
+.pill-champagne, .pill-outline, .pill-ghost → transition: transform, box-shadow, background-color, border-color, color 0.45s, 0.45s, 0.3s, 0.3s, 0.3s
+.pill-champagne::after, .pill-outline::after → transition: transform 0.9s
+.programme-track → animation: programme-glide 80s infinite
+.qr-scan → animation: qr-scan 3.2s infinite
+.route-sk → animation: route-sk-in 0.18s 1
+.sb-pill, .sb-glide → transition: clip-path, transform, opacity var(--sb-dur),.18s,.14s
+.sk-swap-in → animation: route-sk-in 0.22s 1
+.toast-life → animation: toast-life  
+.transition → transition: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter 0.15s
+.transition-\[background-color\,border-color\,box-shadow\] → transition: background-color, border-color, box-shadow 0.15s
+.transition-\[background-color\,border-color\,color\,transform\] → transition: background-color, border-color, color, transform 0.15s
+.transition-\[background-color\,border-color\,color\] → transition: background-color, border-color, color 0.15s
+.transition-\[background-color\,border-color\] → transition: background-color, border-color 0.15s
+.transition-\[background-color\,box-shadow\,color\,border-color\] → transition: background-color, box-shadow, color, border-color 0.15s
+.transition-\[border-color\,box-shadow\] → transition: border-color, box-shadow 0.15s
+.transition-\[border-color\,transform\] → transition: border-color, transform 0.15s
+.transition-\[box-shadow\] → transition: box-shadow 0.15s
+.transition-\[color\,border-color\,background-color\,box-shadow\] → transition: color, border-color, background-color, box-shadow 0.15s
+.transition-\[height\] → transition: height 0.15s
+.transition-\[max-width\,opacity\,margin\] → transition: max-width, opacity, margin 0.15s
+.transition-\[opacity\,border-color\] → transition: opacity, border-color 0.15s
+.transition-\[opacity\,transform\] → transition: opacity, transform 0.15s
+.transition-\[padding\,border-color\,background-color\,box-shadow\] → transition: padding, border-color, background-color, box-shadow 0.15s
+.transition-\[transform\,background-color\,width\] → transition: transform, background-color, width 0.15s
+.transition-\[transform\,background-color\] → transition: transform, background-color 0.15s
+.transition-\[transform\,color\] → transition: transform, color 0.15s
+.transition-\[transform\,opacity\] → transition: transform, opacity 0.15s
+.transition-colors → transition: color, background-color, border-color, text-decoration-color, fill, stroke 0.15s
+.transition-opacity → transition: opacity 0.15s
+.transition-shadow → transition: box-shadow 0.15s
+.transition-transform → transition: transform 0.15s
+::view-transition-new(root) → animation: vt-in 0.34s 1
+::view-transition-old(root) → animation: vt-out 0.2s 1
+:where(a, button, summary, label, select, input, textarea, [role="button"], [role="tab"], [role="menuitem"], [role="option"], [role="switch" → transition: color, background-color, border-color, outline-color, outline-width, outline-offset, box-shadow, text-decoration-color, fill, stroke var(--motion-fast)
+[data-touched] > .switch-thumb.switch-off → animation: thumb-stretch-b 0.44s 1
+[data-touched] > .switch-thumb.switch-on → animation: thumb-stretch-a 0.44s 1
+html.boot-reduced #boot.boot-go .boot-hair → animation: bootHair 1s 1
+html.boot-reduced #boot.boot-go .boot-light → animation: bootIn 0.9s 1
+html.boot-reduced #boot.boot-go .boot-star .f → animation: bootFade 0.7s 1
+html.boot-reduced #boot.boot-go .boot-star .m → animation: bootFadeM 0.6s 1
+html.boot-reduced #boot.boot-go .boot-word span → animation: bootFade 0.7s 1
+html.boot-reduced #boot.boot-out → transition: opacity 0.5s
+html.dark #boot.boot-go .boot-star .f → animation: bootIgniteD  
+html.reduce-motion .hero-leaves-far → animation: hero-sway-b 10s infinite
+html.reduce-motion .hero-leaves-near → animation: hero-sway-a 7s infinite
+html.reduce-motion .l-scene .l-scene-layer → animation: scene-drift 22s infinite
+html.reduce-motion.dark .hero-beam → animation: hero-beam-sway 11s infinite
+html.reduce-motion.dark .hero-beam.hero-beam-2 → animation: hero-beam-sway-2 14s infinite
+html:not(.boot-reduced) #boot.boot-out → transition: opacity 0.6s

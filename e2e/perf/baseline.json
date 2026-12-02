@@ -1,0 +1,332 @@
+{
+ "recordedAt": "2026-12-01T14:27:18.950Z",
+ "machine": "Intel(R) Xeon(R) Processor @ 2.60GHz ×2, 2 GB, linux",
+ "results": {
+  "desktop/event-detail/cold": {
+   "ttfb": 42,
+   "fcp": 456,
+   "lcp": 524,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 127,
+   "transferKB": 373.2,
+   "requests": 23
+  },
+  "desktop/event-detail/warm": {
+   "ttfb": 41,
+   "fcp": 224,
+   "lcp": 224,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 53,
+   "transferKB": 10.9,
+   "requests": 23
+  },
+  "desktop/events/cold": {
+   "ttfb": 42,
+   "fcp": 408,
+   "lcp": 616,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 156,
+   "transferKB": 432.2,
+   "requests": 27
+  },
+  "desktop/events/warm": {
+   "ttfb": 41,
+   "fcp": 116,
+   "lcp": 224,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 68,
+   "transferKB": 13.6,
+   "requests": 27
+  },
+  "desktop/guest-access/cold": {
+   "ttfb": 41,
+   "fcp": 556,
+   "lcp": 568,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 87,
+   "transferKB": 356.7,
+   "requests": 18
+  },
+  "desktop/guest-access/warm": {
+   "ttfb": 41,
+   "fcp": 0,
+   "lcp": 0,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 29,
+   "transferKB": 10.9,
+   "requests": 18
+  },
+  "desktop/landing/cold": {
+   "ttfb": 41,
+   "fcp": 528,
+   "lcp": 2384,
+   "cls": 0.1005,
+   "tbt": 41,
+   "scriptMs": 447,
+   "transferKB": 598.3,
+   "requests": 23
+  },
+  "desktop/landing/warm": {
+   "ttfb": 41,
+   "fcp": 300,
+   "lcp": 1956,
+   "cls": 0,
+   "tbt": 2,
+   "scriptMs": 316,
+   "transferKB": 26.1,
+   "requests": 23
+  },
+  "desktop/login/cold": {
+   "ttfb": 42,
+   "fcp": 636,
+   "lcp": 636,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 138,
+   "transferKB": 637.5,
+   "requests": 32
+  },
+  "desktop/login/warm": {
+   "ttfb": 41,
+   "fcp": 244,
+   "lcp": 244,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 48,
+   "transferKB": 10.9,
+   "requests": 32
+  },
+  "desktop/organizer/cold": {
+   "ttfb": 42,
+   "fcp": 396,
+   "lcp": 932,
+   "cls": 0,
+   "tbt": 49,
+   "scriptMs": 188,
+   "transferKB": 538.1,
+   "requests": 26
+  },
+  "desktop/organizer/warm": {
+   "ttfb": 42,
+   "fcp": 152,
+   "lcp": 1164,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 105,
+   "transferKB": 18.2,
+   "requests": 26
+  },
+  "desktop/privacy/cold": {
+   "ttfb": 42,
+   "fcp": 0,
+   "lcp": 0,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 56,
+   "transferKB": 332.9,
+   "requests": 13
+  },
+  "desktop/privacy/warm": {
+   "ttfb": 41,
+   "fcp": 116,
+   "lcp": 0,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 19,
+   "transferKB": 13.4,
+   "requests": 13
+  },
+  "mobile/event-detail/cold": {
+   "ttfb": 564,
+   "fcp": 2552,
+   "lcp": 5040,
+   "cls": 0,
+   "tbt": 168,
+   "scriptMs": 422,
+   "transferKB": 343.8,
+   "requests": 21
+  },
+  "mobile/event-detail/warm": {
+   "ttfb": 563,
+   "fcp": 1504,
+   "lcp": 1504,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 176,
+   "transferKB": 10.9,
+   "requests": 21
+  },
+  "mobile/events/cold": {
+   "ttfb": 564,
+   "fcp": 2032,
+   "lcp": 5000,
+   "cls": 0,
+   "tbt": 131,
+   "scriptMs": 439,
+   "transferKB": 432.2,
+   "requests": 27
+  },
+  "mobile/events/warm": {
+   "ttfb": 564,
+   "fcp": 652,
+   "lcp": 1492,
+   "cls": 0,
+   "tbt": 20,
+   "scriptMs": 173,
+   "transferKB": 13.6,
+   "requests": 27
+  },
+  "mobile/guest-access/cold": {
+   "ttfb": 564,
+   "fcp": 2528,
+   "lcp": 3972,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 249,
+   "transferKB": 356.7,
+   "requests": 18
+  },
+  "mobile/guest-access/warm": {
+   "ttfb": 564,
+   "fcp": 0,
+   "lcp": 0,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 107,
+   "transferKB": 10.9,
+   "requests": 18
+  },
+  "mobile/landing/cold": {
+   "ttfb": 564,
+   "fcp": 2156,
+   "lcp": 6756,
+   "cls": 0.0011,
+   "tbt": 595,
+   "scriptMs": 2601,
+   "transferKB": 598.3,
+   "requests": 23
+  },
+  "mobile/landing/warm": {
+   "ttfb": 564,
+   "fcp": 664,
+   "lcp": 2788,
+   "cls": 0,
+   "tbt": 629,
+   "scriptMs": 2382,
+   "transferKB": 26.1,
+   "requests": 23
+  },
+  "mobile/login/cold": {
+   "ttfb": 564,
+   "fcp": 4880,
+   "lcp": 4880,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 772,
+   "transferKB": 385.9,
+   "requests": 30
+  },
+  "mobile/login/warm": {
+   "ttfb": 564,
+   "fcp": 1572,
+   "lcp": 1572,
+   "cls": 0,
+   "tbt": 220,
+   "scriptMs": 771,
+   "transferKB": 95,
+   "requests": 30
+  },
+  "mobile/organizer/cold": {
+   "ttfb": 564,
+   "fcp": 3372,
+   "lcp": 5716,
+   "cls": 0,
+   "tbt": 20,
+   "scriptMs": 608,
+   "transferKB": 516.4,
+   "requests": 25
+  },
+  "mobile/organizer/warm": {
+   "ttfb": 563,
+   "fcp": 732,
+   "lcp": 2372,
+   "cls": 0,
+   "tbt": 26,
+   "scriptMs": 347,
+   "transferKB": 18.2,
+   "requests": 25
+  },
+  "mobile/privacy/cold": {
+   "ttfb": 564,
+   "fcp": 2048,
+   "lcp": 3008,
+   "cls": 0,
+   "tbt": 17,
+   "scriptMs": 183,
+   "transferKB": 332.9,
+   "requests": 13
+  },
+  "mobile/privacy/warm": {
+   "ttfb": 563,
+   "fcp": 712,
+   "lcp": 712,
+   "cls": 0,
+   "tbt": 0,
+   "scriptMs": 61,
+   "transferKB": 13.4,
+   "requests": 13
+  },
+  "desktop/inp-landing": {
+   "inp": 1184
+  },
+  "desktop/inp-events": {
+   "inp": 80
+  },
+  "desktop/inp-login": {
+   "inp": 72
+  },
+  "desktop/inp-organizer": {
+   "inp": 360
+  },
+  "mobile/inp-landing": {
+   "inp": 936
+  },
+  "mobile/inp-events": {
+   "inp": 96
+  },
+  "mobile/inp-login": {
+   "inp": 112
+  },
+  "mobile/inp-organizer": {
+   "inp": 680
+  },
+  "desktop/scroll": {
+   "p95Frame": 0,
+   "tbt": 0,
+   "fps": 0
+  },
+  "desktop/idle-bottom": {
+   "cpuPct": 8.4
+  },
+  "desktop/idle-top": {
+   "cpuPct": 4.5
+  },
+  "mobile/scroll": {
+   "p95Frame": 0,
+   "tbt": 638,
+   "fps": 0
+  },
+  "mobile/idle-bottom": {
+   "cpuPct": 57
+  },
+  "mobile/idle-top": {
+   "cpuPct": 70.4
+  }
+ }
+}

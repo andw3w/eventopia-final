@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" fill="none">
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#161C1D"/><stop offset=".56" stop-color="#242C2B"/><stop offset="1" stop-color="#101514"/></linearGradient>
+    <radialGradient id="spot"><stop stop-color="#E4C99C" stop-opacity=".55"/><stop offset=".38" stop-color="#D7BD91" stop-opacity=".19"/><stop offset="1" stop-color="#D7BD91" stop-opacity="0"/></radialGradient>
+    <linearGradient id="pedestal" x2="0" y2="1"><stop stop-color="#D9C7A7"/><stop offset="1" stop-color="#665A49"/></linearGradient>
+    <linearGradient id="device" x2="1" y2="1"><stop stop-color="#ECE8DC"/><stop offset=".46" stop-color="#9CA8A0"/><stop offset="1" stop-color="#46534F"/></linearGradient>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h1280v800H0z"/>
+  <ellipse cx="640" cy="356" rx="520" ry="440" fill="url(#spot)"/>
+  <path fill="#E2C9A5" fill-opacity=".13" d="M542 0h196l233 490H309z"/>
+  <path fill="#E7D7B8" fill-opacity=".35" d="M640 54c4 41 19 63 68 68-49 5-64 27-68 68-4-41-19-63-68-68 49-5 64-27 68-68Z"/>
+  <ellipse cx="640" cy="670" rx="398" ry="60" fill="#050807" fill-opacity=".55"/>
+  <path fill="#3C4641" d="M382 541h516l-64 176H446z"/>
+  <path fill="url(#pedestal)" d="M427 519h426l-45 33H472z"/>
+  <path stroke="#F0D8AD" stroke-opacity=".7" stroke-width="2" d="M472 554h336M449 696h382"/>
+  <ellipse cx="640" cy="518" rx="130" ry="32" fill="#EAD7B3" fill-opacity=".55"/>
+  <path fill="url(#device)" d="M562 292c0-39 32-71 71-71h18c39 0 71 32 71 71v209c0 18-15 33-33 33h-94c-18 0-33-15-33-33V292Z"/>
+  <path fill="#18211E" d="M578 296c0-30 24-54 54-54h18c30 0 54 24 54 54v150H578z"/>
+  <path fill="#AEBEB3" fill-opacity=".65" d="M592 282c0-21 17-38 38-38h11c-24 13-32 31-32 63v111h-17V282Z"/>
+  <circle cx="641" cy="421" r="12" fill="#D8C5A3" fill-opacity=".8"/>
+  <path stroke="#E6D6B8" stroke-opacity=".2" d="M210 563c90-48 172-58 242-31m376 0c70-27 152-17 242 31"/>
+  <path fill="#E2C9A5" fill-opacity=".7" d="M313 221c2 17 8 26 29 29-21 3-27 12-29 29-2-17-8-26-29-29 21-3 27-12 29-29ZM970 286c2 13 6 20 22 22-16 2-20 9-22 22-2-13-6-20-22-22 16-2 20-9 22-22Z"/>
+</svg>

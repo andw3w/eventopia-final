@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /organizer/
+Disallow: /participant/
+Disallow: /guest/
+Disallow: /rsvp/
+Disallow: /status
+
+Sitemap: https://eventopia.app/sitemap.xml
