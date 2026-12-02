@@ -365,6 +365,7 @@ async function handle(req, res) {
   const GET = req.method === 'GET', POST = req.method === 'POST';
 
   if (GET && path === '/auth/me') return send(res, 200, { user: publicUser(user) });
+  if (GET && path === '/auth/google/config') return send(res, 200, { clientId: null });
   if (GET && path === '/bootstrap') return send(res, 200, { user: publicUser(user), workspace: user ? workspaceFor(user) : {} });
   if (GET && path === '/public/data') {
     // Same for everyone, no personal data: cacheable, but always revalidated (no-cache) so a publish shows at once.

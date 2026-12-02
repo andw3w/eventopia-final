@@ -15,6 +15,7 @@ import type {
   ActivityPage,
   ActivityQuery,
   Credential,
+  GoogleSignupCodeRow,
   IdempotencyLookup,
   Persistence,
   ResetCodeRow,
@@ -56,8 +57,9 @@ export function createSupabaseStore(): Persistence {
     driver: 'supabase',
 
     async init() {
-      for (const table of ['records', ...DEDICATED_COLLECTIONS]) {
-        const { error } = await supabase.from(table).select('id', { head: true, count: 'exact' }).limit(1);
+      for (const table of ['records', ...DEDICATED_COLLECTIONS, 'google_signup_codes']) {
+        const key = table === 'google_signup_codes' ? 'email' : 'id';
+        const { error } = await supabase.from(table).select(key, { head: true, count: 'exact' }).limit(1);
         fail(`Supabase table ${table} is unavailable (run supabase/schema.sql)`, error);
       }
     },
@@ -171,6 +173,25 @@ export function createSupabaseStore(): Persistence {
     async deleteResetCode(email) {
       const { error } = await supabase.from('password_reset_codes').delete().eq('email', email);
       fail('Deleting reset code', error);
+    },
+
+    async putGoogleSignupCode(code) {
+      const { error } = await supabase.from('google_signup_codes').upsert(
+        { ...code, created_at: new Date().toISOString() },
+        { onConflict: 'email' },
+      );
+      fail('Saving Google signup code', error);
+    },
+
+    async getGoogleSignupCode(email) {
+      const { data, error } = await supabase.from('google_signup_codes').select('*').eq('email', email).maybeSingle();
+      fail('Reading Google signup code', error);
+      return (data as GoogleSignupCodeRow | null) ?? null;
+    },
+
+    async deleteGoogleSignupCode(email) {
+      const { error } = await supabase.from('google_signup_codes').delete().eq('email', email);
+      fail('Deleting Google signup code', error);
     },
 
     async activityPage(query: ActivityQuery): Promise<ActivityPage> {

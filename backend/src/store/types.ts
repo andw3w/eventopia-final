@@ -47,6 +47,10 @@ export interface ResetCodeRow {
   expires_at: string;
 }
 
+export interface GoogleSignupCodeRow extends ResetCodeRow {
+  attempts: number;
+}
+
 export interface IdempotencyRow {
   user_id: string;
   key: string;
@@ -97,6 +101,10 @@ export interface Persistence {
   putResetCode(code: ResetCodeRow): Promise<void>;
   getResetCode(email: string): Promise<ResetCodeRow | null>;
   deleteResetCode(email: string): Promise<void>;
+
+  putGoogleSignupCode(code: GoogleSignupCodeRow): Promise<void>;
+  getGoogleSignupCode(email: string): Promise<GoogleSignupCodeRow | null>;
+  deleteGoogleSignupCode(email: string): Promise<void>;
 
   activityPage(query: ActivityQuery): Promise<ActivityPage>;
 }

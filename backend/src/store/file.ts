@@ -17,6 +17,7 @@ import type {
   IdempotencyLookup,
   IdempotencyRow,
   Persistence,
+  GoogleSignupCodeRow,
   ResetCodeRow,
   SessionRow,
   Upsert,
@@ -28,10 +29,11 @@ interface FileDoc {
   credentials: Record<string, Credential>;
   sessions: Record<string, SessionRow>;
   resetCodes: Record<string, ResetCodeRow>;
+  googleSignupCodes: Record<string, GoogleSignupCodeRow>;
   idempotency: Record<string, IdempotencyRow>;
 }
 
-const emptyDoc = (): FileDoc => ({ version: 1, records: {}, credentials: {}, sessions: {}, resetCodes: {}, idempotency: {} });
+const emptyDoc = (): FileDoc => ({ version: 1, records: {}, credentials: {}, sessions: {}, resetCodes: {}, googleSignupCodes: {}, idempotency: {} });
 const idemKey = (userId: string, key: string) => `${userId}\u0000${key}`;
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -78,6 +80,7 @@ export function createFileStore(): Persistence {
           credentials: parsed.credentials ?? {},
           sessions: parsed.sessions ?? {},
           resetCodes: parsed.resetCodes ?? {},
+          googleSignupCodes: parsed.googleSignupCodes ?? {},
           idempotency: parsed.idempotency ?? {},
         };
         for (const [userId, credential] of Object.entries(doc.credentials)) {
@@ -198,6 +201,21 @@ export function createFileStore(): Persistence {
     async deleteResetCode(email) {
       if (!doc.resetCodes[email]) return;
       delete doc.resetCodes[email];
+      await persist();
+    },
+
+    async putGoogleSignupCode(code) {
+      doc.googleSignupCodes[code.email] = code;
+      await persist();
+    },
+
+    async getGoogleSignupCode(email) {
+      return doc.googleSignupCodes[email] ?? null;
+    },
+
+    async deleteGoogleSignupCode(email) {
+      if (!doc.googleSignupCodes[email]) return;
+      delete doc.googleSignupCodes[email];
       await persist();
     },
 

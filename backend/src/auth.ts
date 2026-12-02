@@ -5,17 +5,46 @@
  * "Remember me" issues a persistent cookie (SESSION_DAYS, default 30); otherwise it ends with the browser.
  */
 import { Router, type Request, type Response } from 'express';
+import { OAuth2Client } from 'google-auth-library';
 import { config } from './config';
 import { hashSecret, newId, newResetCode, randomToken, sha256Hex, verifySecret } from './crypto';
 import * as domain from './domain';
 import { fail, send, wrap } from './http';
-import { sendMail } from './mailer';
+import { sendMail, type MailMessage } from './mailer';
 import { serialize } from './mutex';
 import { rateLimit } from './rate-limit';
-import type { Persistence, Row, StaffCredential } from './store/types';
+import type { GoogleSignupCodeRow, Persistence, Row, StaffCredential } from './store/types';
 
 const EMAIL = /^\S+@\S+\.\S+$/;
 const MIN_PASSWORD = 8;
+const GOOGLE_CODE_TTL_MS = 15 * 60_000;
+const GOOGLE_CODE_MAX_ATTEMPTS = 5;
+
+export interface GoogleIdentity {
+  email: string;
+  name: string;
+}
+
+export interface GoogleAuthDependencies {
+  clientId?: string;
+  verifyCredential?: (credential: string) => Promise<GoogleIdentity | null>;
+  sendVerificationEmail?: (message: MailMessage) => Promise<void>;
+}
+
+const googleOAuthClient = new OAuth2Client();
+
+async function verifyGoogleCredential(credential: string, clientId: string): Promise<GoogleIdentity | null> {
+  if (!credential || credential.length > 8192 || !clientId) return null;
+  try {
+    const ticket = await googleOAuthClient.verifyIdToken({ idToken: credential, audience: clientId });
+    const payload = ticket.getPayload();
+    const email = String(payload?.email ?? '').trim().toLowerCase();
+    if (!payload?.sub || payload.email_verified !== true || !EMAIL.test(email)) return null;
+    return { email, name: String(payload.name ?? '').trim() || email.split('@')[0] };
+  } catch {
+    return null;
+  }
+}
 
 function staffCredential(user: Row, password: string): StaffCredential {
   const role = user.role;
@@ -118,12 +147,148 @@ const publicUser = (user: Row | null) => (user ? { ...user } : null);
 
 /* ------------------------------------------------------------------ routes */
 
-export function createAuthRouter(store: Persistence): Router {
+export function createAuthRouter(store: Persistence, dependencies: GoogleAuthDependencies = {}): Router {
   const router = Router();
+  const googleClientId = dependencies.clientId ?? config.googleClientId;
+  const verifyGoogle = dependencies.verifyCredential
+    ?? ((credential: string) => verifyGoogleCredential(credential, googleClientId));
+  const deliverGoogleCode = dependencies.sendVerificationEmail ?? sendMail;
 
   router.get('/auth/me', (_req, res) => {
     send(res, 200, { user: publicUser((res.locals.user as Row | null) ?? null) });
   });
+
+  router.get('/auth/google/config', (_req, res) => {
+    send(res, 200, { clientId: googleClientId || null });
+  });
+
+  router.post('/auth/google/start', wrap(async (req, res) => {
+    if (!googleClientId) return fail(res, 503, 'Google sign-in is not configured on the backend yet.');
+    const limit = rateLimit(`google-start:${req.ip}`, 10, 15 * 60_000);
+    if (!limit.ok) {
+      res.setHeader('Retry-After', String(limit.retryAfter));
+      return fail(res, 429, 'Too many Google sign-in attempts. Please wait a few minutes and try again.');
+    }
+
+    const credential = typeof req.body?.credential === 'string' ? req.body.credential : '';
+    const identity = await verifyGoogle(credential);
+    if (!identity) return fail(res, 401, 'Google could not verify this account. Please try again.');
+
+    const user = domain.state().users.find(
+      (candidate: Row) => String(candidate.email ?? '').toLowerCase() === identity.email,
+    ) as Row | undefined;
+    if (user) {
+      if (user.status === 'suspended') return fail(res, 403, 'This account is suspended. Contact the platform administrator.');
+      if (user.role === 'participant') return fail(res, 403, 'Guests don’t sign in — use the link in your invitation email.');
+      return serialize(async () => {
+        const current = domain.state().users.find(
+          (candidate: Row) => String(candidate.email ?? '').toLowerCase() === identity.email,
+        ) as Row | undefined;
+        if (!current || current.status === 'suspended' || current.role === 'participant') {
+          return fail(res, 403, 'This account can’t sign in with Google.');
+        }
+        const touched = domain.touchUser(current.id) ?? current;
+        await store.commit([{ collection: 'users', id: current.id, data: touched }], []);
+        await openSession(store, res, touched, false);
+        return send(res, 200, { requiresVerification: false, user: publicUser(touched) });
+      });
+    }
+
+    const emailLimit = rateLimit(`google-signup-email:${identity.email}`, 3, 15 * 60_000);
+    if (!emailLimit.ok) {
+      res.setHeader('Retry-After', String(emailLimit.retryAfter));
+      return fail(res, 429, 'A verification code was recently sent to this account. Please wait before requesting another.');
+    }
+
+    const code = newResetCode();
+    const secret = hashSecret(code);
+    const challenge: GoogleSignupCodeRow = {
+      email: identity.email,
+      ...secret,
+      expires_at: new Date(Date.now() + GOOGLE_CODE_TTL_MS).toISOString(),
+      attempts: 0,
+    };
+    await store.putGoogleSignupCode(challenge);
+    try {
+      await deliverGoogleCode({
+        to: identity.email,
+        toName: identity.name,
+        subject: 'Your Eventopia sign-up verification code',
+        body: `Hi ${identity.name.split(' ')[0]},\n\nUse this 6-digit code to finish creating your Eventopia organizer account: ${code}\n\nIt expires in 15 minutes. If you didn’t request this, you can ignore this email.\n\n- Eventopia`,
+      });
+    } catch (error) {
+      await store.deleteGoogleSignupCode(identity.email);
+      console.error('[auth] Google signup verification email could not be delivered:', (error as Error).message);
+      return fail(res, 502, 'We could not send the verification code. Please try again later.');
+    }
+
+    return send(res, 200, {
+      requiresVerification: true,
+      email: identity.email,
+      name: identity.name,
+    });
+  }));
+
+  router.post('/auth/google/verify', wrap(async (req, res) => {
+    if (!googleClientId) return fail(res, 503, 'Google sign-in is not configured on the backend yet.');
+    const limit = rateLimit(`google-verify:${req.ip}`, 15, 15 * 60_000);
+    if (!limit.ok) {
+      res.setHeader('Retry-After', String(limit.retryAfter));
+      return fail(res, 429, 'Too many verification attempts. Please wait a few minutes and try again.');
+    }
+
+    const credential = typeof req.body?.credential === 'string' ? req.body.credential : '';
+    const identity = await verifyGoogle(credential);
+    if (!identity) return fail(res, 401, 'Google could not verify this account. Please start again.');
+
+    const code = String(req.body?.code ?? '').trim();
+    const company = String(req.body?.company ?? '').trim();
+    const jobTitle = String(req.body?.jobTitle ?? '').trim();
+    if (!/^\d{6}$/.test(code) || company.length < 2 || company.length > 120 || jobTitle.length > 100) {
+      return fail(res, 422, 'Enter the 6-digit code and a valid company name.');
+    }
+
+    return serialize(async () => {
+      const challenge = await store.getGoogleSignupCode(identity.email);
+      if (!challenge || Date.parse(challenge.expires_at) <= Date.now() || challenge.attempts >= GOOGLE_CODE_MAX_ATTEMPTS) {
+        if (challenge) await store.deleteGoogleSignupCode(identity.email);
+        return fail(res, 400, 'That verification code is invalid or has expired. Start Google sign-up again.');
+      }
+      if (!verifySecret(code, challenge)) {
+        const attempts = challenge.attempts + 1;
+        if (attempts >= GOOGLE_CODE_MAX_ATTEMPTS) await store.deleteGoogleSignupCode(identity.email);
+        else await store.putGoogleSignupCode({ ...challenge, attempts });
+        return fail(res, 400, 'That verification code is invalid or has expired.');
+      }
+
+      if (domain.state().users.some(
+        (candidate: Row) => String(candidate.email ?? '').toLowerCase() === identity.email,
+      )) {
+        await store.deleteGoogleSignupCode(identity.email);
+        return fail(res, 409, 'An account with this email already exists. Sign in with Google instead.');
+      }
+
+      const now = new Date().toISOString();
+      const user: Row = {
+        id: newId('u'),
+        name: identity.name,
+        email: identity.email,
+        role: 'organizer',
+        department: company,
+        jobTitle: jobTitle || undefined,
+        status: 'active',
+        review: 'pending',
+        joinedAt: now,
+        lastActiveAt: now,
+      };
+      await store.commit([{ collection: 'users', id: user.id, data: user }], []);
+      await store.putCredential(user.id, staffCredential(user, randomToken()));
+      await store.deleteGoogleSignupCode(identity.email);
+      domain.putRow('users', user);
+      await openSession(store, res, user, false);
+      return send(res, 200, { user: publicUser(user) });
+    });
+  }));
 
   router.post('/auth/login', wrap(async (req, res) => {
     const email = String(req.body?.email ?? '').trim().toLowerCase();

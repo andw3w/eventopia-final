@@ -136,6 +136,9 @@ Base URL: `http://localhost:8787`. All responses are JSON; errors are `{ "messag
 | `GET /auth/me` | cookie | `{ user \| null }` |
 | `POST /auth/login` | — | `{ email, password, remember }`; sets the HttpOnly cookie |
 | `POST /auth/register` | — | always creates an `organizer` (role is never taken from the client) |
+| `GET /auth/google/config` | — | public OAuth client ID for the Google button |
+| `POST /auth/google/start` | — | verifies Google identity; sign in existing staff or email a code for new accounts |
+| `POST /auth/google/verify` | — | verify code, require company name, create organizer and set session |
 | `POST /auth/logout` | cookie | clears the cookie and the session row |
 | `POST /auth/password/forgot` | — | always 2xx; emails a 6-digit code when the account exists |
 | `POST /auth/password/reset` | — | `{ email, code, password }` |
@@ -157,6 +160,8 @@ compressed with Brotli (or gzip). `/public/data` is `no-cache` + strong `ETag`; 
 - **Sessions**: 256-bit random token in an `HttpOnly`, `SameSite` cookie; only its SHA-256 is stored.
   `remember: true` → persistent (`SESSION_DAYS`, default 30); otherwise a browser-session cookie.
 - **Passwords**: scrypt with a random salt, constant-time comparison. Reset codes are hashed too (15 min).
+- **Google sign-up**: Google ID tokens are verified against the configured client ID. New accounts must verify
+  a hashed, 6-digit email code (15-minute expiry, five attempts) and provide a company name before creation.
 - **Authorisation**: every action is checked server-side. Admin-only actions are listed explicitly; event-scoped
   actions require the session user to own the event (admins bypass); organizers may only edit their own profile
   fields; notification rows are private; venue edits are admin-only (adding one is allowed for any staff member).
@@ -164,7 +169,8 @@ compressed with Brotli (or gzip). `/public/data` is `no-cache` + strong `ETag`; 
 - **Idempotency**: a write is applied at most once per `(user, Idempotency-Key)`. A repeat gets the stored answer
   with `Idempotent-Replayed: true`; the same key with different arguments is `422`. The answer is stored in the same
   transaction as the change.
-- **Rate limits** (in-process): sign-in 10 / 10 min per IP+email; sign-up 10 / h per IP; reset 5 / 15 min per IP;
+- **Rate limits** (in-process): sign-in 10 / 10 min per IP+email; sign-up 10 / h per IP; Google sign-in 10 / 15 min per IP,
+  code sends 3 / 15 min per email, code checks 15 / 15 min per IP; reset 5 / 15 min per IP;
   status lookups 20 / 10 min per IP (6 per reference+email); anonymous actions 60 / 10 min per IP.
 - **Constant-time status lookup**: found and not-found take the same 450 ms and have the same shape.
 - **Body limit** 6 MB (logos/pictures are data URLs).
@@ -186,17 +192,20 @@ compressed with Brotli (or gzip). `/public/data` is `no-cache` + strong `ETag`; 
 7. Email: configure `GMAIL_USER` and `GMAIL_APP_PASSWORD` (a Google App Password; 2-Step Verification must be on).
    Set `MAIL_FROM` to the same Gmail address. `SMTP_URL`, when set, overrides the Gmail settings. Without SMTP
    configuration, messages are recorded in the outbox and printed to the server log (development only).
-8. AI assistant: set `GEMINI_API_KEY` in the backend deployment environment (never in a frontend `VITE_*` variable).
+8. Google sign-in: create a Web OAuth Client ID in Google Cloud Console, allow the local frontend origin
+   (`http://localhost:5173`) and deployed site origin, then set `GOOGLE_CLIENT_ID` in the backend environment.
+   The frontend receives this public ID from `/auth/google/config`; no client secret is needed.
+9. AI assistant: set `GEMINI_API_KEY` in the backend deployment environment (never in a frontend `VITE_*` variable).
     `GEMINI_MODEL` defaults to `gemini-3.5-flash-lite`. Only role-scoped event summaries, aggregate counts and planning
     data are sent; guest names, emails, RSVP links, ticket codes and credentials are excluded.
-9. Test the deployed origin before the demo: `GET /healthz`, sign in (cookie survives a reload), load `/workspace`,
+10. Test the deployed origin before the demo: `GET /healthz`, sign in (cookie survives a reload), load `/workspace`,
    and open an RSVP link from a real email — links use `PUBLIC_SITE_URL`, so that value must be the live site.
-10. Free tiers that sleep add tens of seconds to the first request. Keep the instance warm for the demo (a 5-minute
+11. Free tiers that sleep add tens of seconds to the first request. Keep the instance warm for the demo (a 5-minute
    ping to `/healthz`, or an always-on plan).
-11. Rate limits are in-memory and configurable without a code change: `RATE_ACTIONS_PER_MINUTE` (signed-in, default
+12. Rate limits are in-memory and configurable without a code change: `RATE_ACTIONS_PER_MINUTE` (signed-in, default
     300), `RATE_ACTIONS_ANON_PER_10_MINUTES` (default 60 per IP), `RATE_STATUS_PER_10_MINUTES` (default 20 per IP) and
     `RATE_STATUS_EMAIL_PER_10_MINUTES` (default 6). Raise the anonymous ones when many guests share one venue network.
-12. Put the API in the same region as the Supabase project — every action is 2–3 database round-trips, so a distant
+13. Put the API in the same region as the Supabase project — every action is 2–3 database round-trips, so a distant
     region shows up directly in click-to-response time. Sessions are cached in memory for 60 seconds per instance, so
     authenticated reads avoid one of those round-trips.
 

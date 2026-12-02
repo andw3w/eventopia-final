@@ -26,6 +26,7 @@ export interface Config {
   sessionDays: number;
   smtpUrl: string;
   mailFrom: string;
+  googleClientId: string;
   geminiApiKey: string;
   geminiModel: string;
   rate: {
@@ -106,6 +107,7 @@ function loadConfig(): Config {
     sessionDays: integer(process.env.SESSION_DAYS, 30),
     smtpUrl,
     mailFrom,
+    googleClientId: text(process.env.GOOGLE_CLIENT_ID),
     geminiApiKey: text(process.env.GEMINI_API_KEY),
     geminiModel: text(process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite'),
     // Abuse limits. They are generous for a shared demo/venue network; tune without a redeploy of the code.

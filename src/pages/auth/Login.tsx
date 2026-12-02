@@ -15,6 +15,8 @@ import { useSeo } from '@/hooks/useSeo';
 import { SwitchPill } from '@/components/motion/SwitchPill';
 import { useReducedMotionPref } from '@/animations/MotionProvider';
 import { preloadShell } from '@/routes/shell';
+import { GoogleAuthFlow } from '@/components/auth/GoogleAuthFlow';
+import type { User } from '@/types';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -101,6 +103,7 @@ function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   // Set once the credentials are accepted, so the button keeps its done state while the dashboard opens.
   const [welcome, setWelcome] = useState(false);
+  const [googlePending, setGooglePending] = useState(false);
   const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm<LV>({ resolver: zodResolver(loginSchema), defaultValues: { email: '', password: '', remember: false } });
 
   const doLogin = async (email: string, password: string, remember: boolean) => {
@@ -112,10 +115,16 @@ function LoginForm() {
     navigate(from && from.startsWith(homeFor(res.user.role)) ? from : homeFor(res.user.role), { replace: true });
     toast.success(`Welcome back, ${res.user.name.split(' ')[0]}`);
   };
+  const finishGoogleLogin = (user: User) => {
+    setWelcome(true);
+    const from = loc.state?.from;
+    navigate(from && from.startsWith(homeFor(user.role)) ? from : homeFor(user.role), { replace: true });
+    toast.success(`Welcome back, ${user.name.split(' ')[0]}`);
+  };
 
   return (
     <>
-      <form onSubmit={handleSubmit((v) => doLogin(v.email, v.password, v.remember))} noValidate className="auth-form space-y-4">
+      {!googlePending && <form onSubmit={handleSubmit((v) => doLogin(v.email, v.password, v.remember))} noValidate className="auth-form space-y-4">
         <AnimatePresence>
           {error && (
             <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} role="alert" className="flex items-start gap-2 overflow-hidden rounded-xl border border-danger/30 bg-danger/10 p-3 text-sm text-danger">
@@ -138,7 +147,8 @@ function LoginForm() {
           <Link to="/forgot-password" className="inline-flex min-h-[44px] items-center text-sm font-semibold text-gold-ink hover:underline dark:text-champagne">Forgot password?</Link>
         </div>
         <MagneticButton type="submit" size="lg" fullWidth loading={isSubmitting && !welcome} done={!!welcome} strength={0} radius={0} className="active:translate-y-px">Sign in</MagneticButton>
-      </form>
+      </form>}
+      <GoogleAuthFlow onSuccess={finishGoogleLogin} onVerificationChange={setGooglePending} />
     </>
   );
 }
@@ -203,6 +213,7 @@ function RegisterForm() {
   const registerAccount = useSession((s) => s.register);
   const navigate = useNavigate();
   const [error, setFormError] = useState<string | null>(null);
+  const [googlePending, setGooglePending] = useState(false);
   const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm<RV>({ resolver: regResolver, defaultValues: { name: '', email: '', company: '', jobTitle: '', password: '', confirmPassword: '' } });
   const pw = watch('password') || '';
   const confirm = watch('confirmPassword') || '';
@@ -217,34 +228,50 @@ function RegisterForm() {
     navigate(homeFor('organizer'), { replace: true });
     toast.success('Organizer account created', `Welcome to Eventopia, ${res.user.name.split(' ')[0]}.`);
   };
+  const finishGoogleSignup = (user: User) => {
+    navigate(homeFor(user.role), { replace: true });
+    toast.success('Organizer account created', `Welcome to Eventopia, ${user.name.split(' ')[0]}.`);
+  };
 
   return (
-    <form onSubmit={handleSubmit(submit)} noValidate className="auth-form space-y-4">
-      <AnimatePresence>
-        {error && (
-          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} role="alert" className="flex items-start gap-2 overflow-hidden rounded-xl border border-danger/30 bg-danger/10 p-3 text-sm text-danger">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{error}
-          </motion.div>
-        )}
-      </AnimatePresence>
-      <Field label="Full name" htmlFor="name" error={errors.name?.message} required valid={(watch('name') || '').trim().length >= 3}><Input id="name" autoComplete="name" placeholder="Your full name" {...register('name')} invalid={!!errors.name} /></Field>
-      <Field label="Work email" htmlFor="email" error={errors.email?.message} required valid={EMAIL_RE.test(watch('email') || '')}><Input id="email" type="email" inputMode="email" autoComplete="email" placeholder="you@company.com" {...register('email')} invalid={!!errors.email} /></Field>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Company" htmlFor="company" error={errors.company?.message} required valid={(watch('company') || '').trim().length >= 2}><Input id="company" autoComplete="organization" placeholder="Your company or organisation" {...register('company')} invalid={!!errors.company} /></Field>
-        <Field label="Title" htmlFor="jobTitle" hint="Optional"><Input id="jobTitle" autoComplete="organization-title" placeholder="e.g. Events manager" {...register('jobTitle')} /></Field>
-      </div>
-      <Field label="Password" htmlFor="password" error={errors.password?.message} required>
-        <PasswordInput id="password" autoComplete="new-password" placeholder="8+ characters, with a number" {...register('password', { deps: 'confirmPassword' })} invalid={!!errors.password} />
-        <StrengthBar pct={pct} />
-      </Field>
-      <Field label="Confirm password" htmlFor="confirmPassword" error={errors.confirmPassword?.message} required valid={!!confirm && confirm === pw}>
-        <PasswordInput id="confirmPassword" autoComplete="new-password" placeholder="Re-enter your password" {...register('confirmPassword')} invalid={!!errors.confirmPassword} />
-      </Field>
-      <div>
-        <label className="flex min-h-[44px] items-start gap-2 text-sm"><input type="checkbox" {...register('terms')} className="mt-1 h-4 w-4 accent-[rgb(var(--c-forest))]" /><span>I agree to the <Link to="/privacy" className="font-semibold underline decoration-champagne/60 underline-offset-2">privacy policy</Link>.</span></label>
-        {errors.terms && <p role="alert" className="text-[0.8rem] font-medium text-danger">{errors.terms.message}</p>}
-      </div>
-      <MagneticButton type="submit" size="lg" variant="forest" fullWidth loading={isSubmitting && !welcome} done={!!welcome} strength={0} radius={0} className="active:translate-y-px">Create organizer account</MagneticButton>
-    </form>
+    <>
+      <GoogleAuthFlow onSuccess={finishGoogleSignup} onVerificationChange={setGooglePending} />
+      {!googlePending && (
+        <>
+          <div className="flex items-center gap-3 text-xs font-medium text-muted">
+            <span className="h-px flex-1 bg-line" />
+            <span>or sign up with email</span>
+            <span className="h-px flex-1 bg-line" />
+          </div>
+          <form onSubmit={handleSubmit(submit)} noValidate className="auth-form space-y-4">
+            <AnimatePresence>
+              {error && (
+                <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} role="alert" className="flex items-start gap-2 overflow-hidden rounded-xl border border-danger/30 bg-danger/10 p-3 text-sm text-danger">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{error}
+                </motion.div>
+              )}
+            </AnimatePresence>
+            <Field label="Full name" htmlFor="name" error={errors.name?.message} required valid={(watch('name') || '').trim().length >= 3}><Input id="name" autoComplete="name" placeholder="Your full name" {...register('name')} invalid={!!errors.name} /></Field>
+            <Field label="Work email" htmlFor="email" error={errors.email?.message} required valid={EMAIL_RE.test(watch('email') || '')}><Input id="email" type="email" inputMode="email" autoComplete="email" placeholder="you@company.com" {...register('email')} invalid={!!errors.email} /></Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Company" htmlFor="company" error={errors.company?.message} required valid={(watch('company') || '').trim().length >= 2}><Input id="company" autoComplete="organization" placeholder="Your company or organisation" {...register('company')} invalid={!!errors.company} /></Field>
+              <Field label="Title" htmlFor="jobTitle" hint="Optional"><Input id="jobTitle" autoComplete="organization-title" placeholder="e.g. Events manager" {...register('jobTitle')} /></Field>
+            </div>
+            <Field label="Password" htmlFor="password" error={errors.password?.message} required>
+              <PasswordInput id="password" autoComplete="new-password" placeholder="8+ characters, with a number" {...register('password', { deps: 'confirmPassword' })} invalid={!!errors.password} />
+              <StrengthBar pct={pct} />
+            </Field>
+            <Field label="Confirm password" htmlFor="confirmPassword" error={errors.confirmPassword?.message} required valid={!!confirm && confirm === pw}>
+              <PasswordInput id="confirmPassword" autoComplete="new-password" placeholder="Re-enter your password" {...register('confirmPassword')} invalid={!!errors.confirmPassword} />
+            </Field>
+            <div>
+              <label className="flex min-h-[44px] items-start gap-2 text-sm"><input type="checkbox" {...register('terms')} className="mt-1 h-4 w-4 accent-[rgb(var(--c-forest))]" /><span>I agree to the <Link to="/privacy" className="font-semibold underline decoration-champagne/60 underline-offset-2">privacy policy</Link>.</span></label>
+              {errors.terms && <p role="alert" className="text-[0.8rem] font-medium text-danger">{errors.terms.message}</p>}
+            </div>
+            <MagneticButton type="submit" size="lg" variant="forest" fullWidth loading={isSubmitting && !welcome} done={!!welcome} strength={0} radius={0} className="active:translate-y-px">Create organizer account</MagneticButton>
+          </form>
+        </>
+      )}
+    </>
   );
 }

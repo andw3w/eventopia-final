@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { Role, User } from '@/types';
 import { useData } from './data';
 import { authApi, errorMessage, isApiConfigured } from '@/api';
+import type { GoogleAuthStart } from '@/api/auth';
 import { bumpAuthEpoch } from '@/api/client';
 import { applyWorkspaceBootstrap, dataScope, loadPublicData, loadWorkspace, resetScope } from './sync';
 
@@ -18,6 +19,14 @@ interface SessionState {
   status: 'unknown' | 'signed-in' | 'signed-out';
   login: (email: string, password: string, remember?: boolean) => Promise<{ ok: true; user: User } | { ok: false; error: string }>;
   register: (input: { name: string; email: string; password: string; company?: string; jobTitle?: string }) => Promise<{ ok: true; user: User } | { ok: false; error: string }>;
+  googleStart: (credential: string) => Promise<
+    | { ok: true; result: GoogleAuthStart }
+    | { ok: false; error: string }
+  >;
+  googleVerify: (input: { credential: string; code: string; company: string; jobTitle?: string }) => Promise<
+    | { ok: true; user: User }
+    | { ok: false; error: string }
+  >;
   logout: () => Promise<void>;
 }
 
@@ -48,6 +57,24 @@ export const useSession = create<SessionState>()((set) => ({
   register: async (input) => {
     try {
       const user = await authApi.register({ ...input, email: input.email.trim().toLowerCase() });
+      await startSession(user);
+      return { ok: true, user };
+    } catch (err) { return { ok: false, error: errorMessage(err) }; }
+  },
+  googleStart: async (credential) => {
+    try {
+      const result = await authApi.googleStart(credential);
+      if (result.requiresVerification) return { ok: true, result };
+      if (!isStaff(result.user)) return { ok: false, error: 'Guests don’t sign in — use the link in your invitation email.' };
+      if (result.user.status === 'suspended') return { ok: false, error: 'This account is suspended. Contact the platform administrator.' };
+      await startSession(result.user);
+      return { ok: true, result };
+    } catch (err) { return { ok: false, error: errorMessage(err) }; }
+  },
+  googleVerify: async (input) => {
+    try {
+      const user = await authApi.googleVerify(input);
+      if (!isStaff(user)) return { ok: false, error: 'Google sign-up did not create an organizer account.' };
       await startSession(user);
       return { ok: true, user };
     } catch (err) { return { ok: false, error: errorMessage(err) }; }

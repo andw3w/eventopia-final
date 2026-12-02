@@ -43,6 +43,9 @@ Guests never sign in; they use private links (see *Guest links*).
 | `GET /auth/me` | — | `{ user: User \| null }`, the current session |
 | `POST /auth/login` | `{ email, password, remember }` | `{ user }` and set the session cookie. `remember: true` (the **Remember me** box) → a persistent cookie (e.g. 30 days, with `Max-Age`); `false` → a browser-session cookie with no `Max-Age`. |
 | `POST /auth/register` | `{ name, email, password, company?, jobTitle? }` | `{ user }`. **Always create role `organizer`**; never accept a role from the client. |
+| `GET /auth/google/config` | — | `{ clientId }`, the public Google OAuth client ID for the sign-in button |
+| `POST /auth/google/start` | `{ credential }` | Existing Google-verified staff accounts sign in; new accounts are sent a 6-digit email code |
+| `POST /auth/google/verify` | `{ credential, code, company, jobTitle? }` | Verify the code, create an organizer account and set its session cookie |
 | `POST /auth/logout` | — | clear the cookie |
 | `POST /auth/password/forgot` | `{ email }` | always 2xx (don't reveal whether the account exists); email a reset code |
 | `POST /auth/password/reset` | `{ email, code, password }` | 2xx or 400 |
@@ -51,6 +54,7 @@ Guests never sign in; they use private links (see *Guest links*).
 - **Admin accounts** exist only on the server. Seed the first owner yourself (`role: 'admin'`, `adminLevel: 'owner'`).
 - **Staff created in the admin area** (`addUser`) arrive without a password. Email them a set-password link.
 - Users with `status: 'suspended'` must be refused at login and on every request.
+- Google sign-up requires a Google-verified email, a 6-digit code delivered through configured Gmail SMTP, and a company name. Codes are hashed, expire after 15 minutes and allow at most five guesses.
 
 ## Data
 
@@ -119,7 +123,7 @@ The app never sends email. The `outbox` collection is a record of messages for d
 - access-link requests;
 - reminders, announcements and certificates;
 - staff set-password links;
-- password-reset codes.
+- password-reset codes and Google sign-up verification codes.
 
 ## AI assistant
 

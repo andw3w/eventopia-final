@@ -271,6 +271,18 @@ create table if not exists public.password_reset_codes (
 );
 
 -- ----------------------------------------------------------------------------
+-- Google signup verification codes (hashed; short-lived and attempt-limited).
+-- ----------------------------------------------------------------------------
+create table if not exists public.google_signup_codes (
+    email text primary key,
+    salt text not null,
+    hash text not null,
+    expires_at timestamptz not null,
+    attempts integer not null default 0,
+    created_at timestamptz not null default now()
+);
+
+-- ----------------------------------------------------------------------------
 -- Idempotency: the first answer per (user, key) for 24 h, written in the same
 -- transaction as the change it belongs to.
 -- ----------------------------------------------------------------------------
@@ -465,6 +477,8 @@ alter table public.sessions enable row level security;
 
 alter table public.password_reset_codes enable row level security;
 
+alter table public.google_signup_codes enable row level security;
+
 alter table public.idempotency_keys enable row level security;
 
 revoke all on public.records from anon, authenticated;
@@ -481,6 +495,8 @@ revoke all on public.sessions from anon, authenticated;
 
 revoke all on public.password_reset_codes from anon, authenticated;
 
+revoke all on public.google_signup_codes from anon, authenticated;
+
 revoke all on public.idempotency_keys from anon, authenticated;
 
 grant all on public.records to service_role;
@@ -496,6 +512,8 @@ grant all on public.staff_credentials to service_role;
 grant all on public.sessions to service_role;
 
 grant all on public.password_reset_codes to service_role;
+
+grant all on public.google_signup_codes to service_role;
 
 grant all on public.idempotency_keys to service_role;
 
