@@ -27,8 +27,9 @@ await build({
   format: 'esm',
   target: 'node20',
   logLevel: 'warning',
+  nodePaths: [path.join(backendDir, 'node_modules')],
   legalComments: 'none',
-  // `@/…` is the app's alias for `../src`. esbuild's alias replaces the prefix, including subpaths.
+  // `@/…` is the app's alias for `../src`; shared app sources resolve packages from backend's node_modules.
   alias: { '@': path.join(appDir, 'src') },
   plugins: [
     {
