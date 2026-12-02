@@ -461,6 +461,9 @@ a.hover-lift:active, button.hover-lift:active, .hover-lift:has(.stretched-link:a
   transform: translateX(-120%); transition: transform 700ms var(--ease-standard); }
 @media (hover: hover) and (pointer: fine) { .sheen:hover::after { transform: translateX(120%); } }
 /* Laser scan beam for the QR scanner */
+.scanner-beam { animation: scanner-beam-sweep 1.8s ease-in-out infinite alternate; will-change: top; }
+.scanner-beam-paused { animation-play-state: paused; }
+@keyframes scanner-beam-sweep { from { top: 0; } to { top: calc(100% - 2px); } }
 /* Toast countdown line (Toaster.tsx): shrinks to nothing over the toast's lifetime; paused inline on hover/drag. */
 .toast-life { animation-name: toast-life; animation-timing-function: linear; animation-fill-mode: forwards; }
 @keyframes toast-life { from { transform: scaleX(1); } to { transform: scaleX(0); } }

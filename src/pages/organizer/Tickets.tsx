@@ -15,6 +15,7 @@ import { fmtDate, sleep, timeRange } from '@/lib/utils';
 import { toast } from '@/store/toast';
 import { useShowMore } from '@/hooks/useShowMore';
 import { ShowMore } from '@/components/ui/ShowMore';
+import { isConfirmed } from '@/store/workflow';
 
 export default function Tickets() {
   const mine = useMyEvents();
@@ -29,7 +30,7 @@ export default function Tickets() {
   const [busy, setBusy] = useState(false);
   const event = mine.find((e) => e.id === eventId);
   const venue = venues.find((v) => v.id === event?.venueId);
-  const tickets = useMemo(() => registrations.filter((r) => r.eventId === eventId && r.status === 'approved').filter((r) => { const u = userById.get(r.userId); const t = q.toLowerCase(); return !t || u?.name.toLowerCase().includes(t) || r.ticketCode.toLowerCase().includes(t); }), [registrations, eventId, userById, q]);
+  const tickets = useMemo(() => registrations.filter((r) => r.eventId === eventId && isConfirmed(r)).filter((r) => { const u = userById.get(r.userId); const t = q.toLowerCase(); return !t || u?.name.toLowerCase().includes(t) || r.ticketCode.toLowerCase().includes(t); }), [registrations, eventId, userById, q]);
   // Perf (round 9, approved): each pass renders a QR code — draw 50 at a time.
   const page = useShowMore(tickets, `${eventId}|${q}`);
 
@@ -49,7 +50,7 @@ export default function Tickets() {
 
   return (
     <div className="space-y-5">
-      <PageHeader eyebrow="Participants" title="Digital passes" description="Each approved registration automatically gets a unique QR ticket."
+      <PageHeader eyebrow="Participants" title="Digital passes" description="Confirmed guests receive a unique QR ticket after accepting their RSVP."
         actions={<><ButtonLink to={`/organizer/scanner?event=${event.id}`} variant="secondary" icon={<ScanLine className="h-4 w-4" />}>Scanner</ButtonLink><Button icon={<Download className="h-4 w-4" />} loading={busy} disabled={!tickets.length} onClick={dlAll}>Download PDFs</Button></>} />
       <div className="flex flex-col gap-3 sm:flex-row">
         <EventPicker events={mine} value={eventId} onChange={setEventId} />
@@ -72,7 +73,7 @@ export default function Tickets() {
         </div>
         <ShowMore shown={page.visible.length} total={page.total} step={page.step} onMore={page.more} label="passes" className="mt-3 rounded-[18px] border" />
         </div>
-      ) : <Card><EmptyState icon={Ticket} title="No tickets issued yet" message="Tickets are generated when registrations are approved." action={<ButtonLink to={`/organizer/attendees?event=${event.id}&status=pending`}>Review registrations</ButtonLink>} /></Card>}
+      ) : <Card><EmptyState icon={Ticket} title="No confirmed passes yet" message="A guest’s QR pass appears here after they accept their RSVP." action={<ButtonLink to={`/organizer/invitations?event=${event.id}`}>Manage invitations</ButtonLink>} /></Card>}
       <TicketModal reg={open} onClose={() => setOpen(null)} />
     </div>
   );

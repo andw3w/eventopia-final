@@ -172,6 +172,20 @@ test.describe('organizer', () => {
     await row.getByRole('button', { name: 'Approve', exact: true }).click();
     await expect(page.getByText(/approved|invit/i).first()).toBeVisible();
 
+    // The issued ticket is valid, but it cannot admit a guest until they accept the RSVP.
+    const invitedWs = await orgApi.workspace();
+    const invitedGuestId = invitedWs.users.find((u) => u.email === email)?.id;
+    const invitedReg = invitedWs.registrations.find((r) => r.eventId === event.id && r.userId === invitedGuestId)!;
+    await page.goto(`/organizer/tickets?event=${event.id}`);
+    await expect(page.getByText('No confirmed passes yet')).toBeVisible();
+    await page.goto(`/organizer/scanner?event=${event.id}`);
+    await page.getByRole('tab', { name: 'Enter code' }).click();
+    const invitedCode = page.getByLabel('Pass code');
+    await invitedCode.fill(invitedReg.ticketCode);
+    await page.getByRole('button', { name: 'Verify' }).click();
+    await expect(page.getByTestId('scan-result')).toContainText('RSVP not confirmed');
+    await expect(page.getByTestId('scan-result')).toContainText('accept the RSVP from their invitation email');
+
     // 4. The guest opens the RSVP link from their email and accepts.
     const token = (await rsvpTokens(orgApi, [email]))[email];
     await v.goto(`/rsvp/${token}`);
@@ -193,6 +207,8 @@ test.describe('organizer', () => {
     expect(reg, 'registration for the guest').toBeTruthy();
     expect(reg).toMatchObject({ status: 'approved', rsvp: 'accepted', tier: 'vip' });
     expect(reg.ticketCode).toBeTruthy();
+    await page.goto(`/organizer/tickets?event=${event.id}`);
+    await expect(page.getByText(reg.ticketCode)).toBeVisible();
     await page.goto(`/organizer/scanner?event=${event.id}`);
     await page.getByRole('tab', { name: 'Enter code' }).click();
     const code = page.getByLabel('Pass code');

@@ -9,6 +9,7 @@ import { StatusBadge, Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { toast } from '@/store/toast';
 import { fmtDateTime, relTime, cn } from '@/lib/utils';
+import { isConfirmed } from '@/store/workflow';
 
 export function RegistrationTable({ regs, showEvent, canManage, onTicket }: { regs: Registration[]; showEvent?: boolean; canManage: boolean; onTicket?: (r: Registration) => void }) {
   const me = useCurrentUser()!;
@@ -44,9 +45,9 @@ export function RegistrationTable({ regs, showEvent, canManage, onTicket }: { re
           <Button size="icon-sm" variant="ghost" onClick={() => decide(r, 'rejected')} aria-label={`Reject ${user(r.userId)?.name}`}><X className="h-4 w-4 text-danger" /></Button>
         </>
       )}
-      {canManage && r.status === 'approved' && !r.checkedInAt && <Button size="sm" variant="secondary" icon={<UserCheck className="h-3.5 w-3.5" />} onClick={() => manualCheckIn(r)}>Check in</Button>}
+      {canManage && isConfirmed(r) && !r.checkedInAt && <Button size="sm" variant="secondary" icon={<UserCheck className="h-3.5 w-3.5" />} onClick={() => manualCheckIn(r)}>Check in</Button>}
       {canManage && r.checkedInAt && <Button size="icon-sm" variant="ghost" onClick={() => { undoCheckIn(r.id, me.id); toast.info('Check-in reverted'); }} aria-label="Undo check-in" title="Undo check-in"><Undo2 className="h-4 w-4" /></Button>}
-      {r.status === 'approved' && onTicket && <Button size="icon-sm" variant="ghost" onClick={() => onTicket(r)} aria-label="Preview QR ticket" title="Preview ticket"><QrCode className="h-4 w-4" /></Button>}
+      {isConfirmed(r) && onTicket && <Button size="icon-sm" variant="ghost" onClick={() => onTicket(r)} aria-label="Preview QR ticket" title="Preview ticket"><QrCode className="h-4 w-4" /></Button>}
     </div>
   );
 

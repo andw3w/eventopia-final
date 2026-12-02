@@ -18,6 +18,7 @@ import { eventPhase, eventStats, sortByDate } from '@/lib/selectors';
 import { cn, relTime, todayYMD } from '@/lib/utils';
 import { useReducedMotionPref } from '@/animations/MotionProvider';
 import { SwitchPill } from '@/components/motion/SwitchPill';
+import { isConfirmed } from '@/store/workflow';
 
 type Mode = 'list' | 'code' | 'camera';
 interface LogItem { id: string; at: string; result: ScanResult }
@@ -66,7 +67,7 @@ export default function Scanner({ role }: { role: Role }) {
   const [frame, setFrame] = useState<Frame | null>(null);
   const busy = useRef(false);
 
-  const queue = useMemo(() => registrations.filter((r) => r.eventId === eventId && r.status === 'approved' && !r.checkedInAt).sort((a, b) => (b.tier === 'vip' ? 1 : 0) - (a.tier === 'vip' ? 1 : 0) || a.registeredAt.localeCompare(b.registeredAt)), [registrations, eventId]);
+  const queue = useMemo(() => registrations.filter((r) => r.eventId === eventId && isConfirmed(r) && !r.checkedInAt).sort((a, b) => (b.tier === 'vip' ? 1 : 0) - (a.tier === 'vip' ? 1 : 0) || a.registeredAt.localeCompare(b.registeredAt)), [registrations, eventId]);
   const stats = event ? eventStats({ registrations }, event) : null;
 
   useEffect(() => { setFrame(queue[0] ? { kind: 'reg', reg: queue[0] } : null); setLast(null); setPhase('ready'); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [eventId]);
@@ -91,7 +92,7 @@ export default function Scanner({ role }: { role: Role }) {
       window.setTimeout(() => {
         busy.current = false;
         setPhase('ready');
-        const q = useData.getState().registrations.filter((r) => r.eventId === eventId && r.status === 'approved' && !r.checkedInAt);
+        const q = useData.getState().registrations.filter((r) => r.eventId === eventId && isConfirmed(r) && !r.checkedInAt);
         setFrame(q[0] ? { kind: 'reg', reg: q[0] } : null);
       }, reduced ? 500 : 1300);
     }, reduced ? 150 : 950);
@@ -233,6 +234,7 @@ function ResultCard({ r, onUndo }: { r: ScanResult; onUndo?: () => void }) {
           <p className="truncate font-semibold">{u?.name ?? 'Unrecognised code'}</p>
           <p className="truncate text-sm text-muted">{r.status === 'invalid' ? r.message : `${u?.jobTitle ?? ''}${u?.department ? ' · ' + u.department : ''}`}</p>
           {r.status === 'wrong-event' && <p className="mt-1 text-xs text-gold-ink dark:text-champagne">Pass is for “{ev?.title}”.</p>}
+          {r.status === 'not-confirmed' && <p className="mt-1 text-xs text-danger">This is a valid pass, but the guest must accept the RSVP from their invitation email first. Then scan this same pass again.</p>}
           {r.status === 'duplicate' && r.registration.checkedInAt && <p className="mt-1 text-xs text-muted">First admitted {relTime(r.registration.checkedInAt)}</p>}
           {r.status !== 'invalid' && <div className="mt-2 flex items-center gap-2"><TierBadge tier={r.registration.tier} /><span className="font-mono text-xs text-muted">{r.registration.ticketCode}</span></div>}
         </div>
@@ -287,7 +289,7 @@ function CameraScanner({ ok, onScan, onFallback }: { ok: boolean; onScan: (text:
             {state === 'error' ? <><p className="font-semibold">Couldn’t start the camera</p><p className="max-w-sm text-sm text-ivory/70">{err || 'Permission denied or no camera found.'}</p></> : <p className="text-sm text-ivory/80">Point the camera at a guest’s pass QR.</p>}
           </div>
         )}
-        {state === 'running' && <div className="pointer-events-none absolute inset-x-[15%] top-1/2 h-0.5 animate-pulse bg-champagne shadow-[0_0_12px_2px_rgb(var(--c-champagne)/0.7)]" />}
+        {state === 'running' && <div className={cn('scanner-beam pointer-events-none absolute inset-x-[15%] h-0.5 rounded-full bg-champagne shadow-[0_0_12px_2px_rgb(var(--c-champagne)/0.7)]', coolingDown && 'scanner-beam-paused')} aria-hidden />}
       </div>
       <div className="flex flex-wrap gap-2 p-4">
         {state === 'running' ? <Button variant="secondary" icon={<CameraOff className="h-4 w-4" />} onClick={stop}>Stop camera</Button> : <Button icon={<Camera className="h-4 w-4" />} loading={state === 'starting'} onClick={start}>{state === 'error' ? 'Try again' : 'Start camera'}</Button>}
