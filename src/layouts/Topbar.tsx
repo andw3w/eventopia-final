@@ -103,6 +103,7 @@ function useSubCrumb(base?: string) {
 // ---------------------------------------------------------------- Notifications
 export const NOTIFY_GROUPS: { id: string; label: string; types: NotificationType[] }[] = [
   { id: 'registrations', label: 'Registrations', types: ['registration', 'approval', 'rejection', 'ticket'] },
+  { id: 'messages', label: 'Messages', types: ['message'] },
   { id: 'capacity', label: 'Capacity', types: ['capacity', 'attendance'] },
   { id: 'budget', label: 'Budget', types: ['budget'] },
   { id: 'schedule', label: 'Schedule', types: ['schedule', 'venue', 'reminder'] },

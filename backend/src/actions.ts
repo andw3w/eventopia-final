@@ -43,6 +43,7 @@ const PUBLIC_ACTIONS = new Set([
   'submitEvaluation',
   'lookupInvitation',
   'reportEvent',
+  'contactHost',
 ]);
 
 /** Actions only an admin account may call. */
@@ -105,6 +106,7 @@ const ACTOR_ARG: Record<string, number> = {
   issueInvitation: 1,
   inviteGuests: 2,
   revokeInvitation: 1,
+  markInboxMessageRead: 1,
   autoSeat: 1,
   clearSeating: 1,
   handleReport: 3,
@@ -209,6 +211,8 @@ function eventIdsTouched(name: string, args: any[]): string[] {
 
     case 'revokeInvitation':
       return only([eventOf('invitations', args[0])]);
+    case 'markInboxMessageRead':
+      return only([eventOf('inboxMessages', args[0])]);
 
     case 'scanTicket':
       return args[1] ? only([args[1]]) : [];

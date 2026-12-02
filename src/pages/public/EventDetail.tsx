@@ -14,6 +14,7 @@ import { eventJsonLd, eventIcs, findPublicEvent, programmeFor, similarEvents, ti
 import { eventPhase, eventStats, registrationOpen, isUpcoming } from '@/lib/selectors';
 import { cn, daysUntil, downloadText, fmtDate, money, timeRange } from '@/lib/utils';
 import { toast } from '@/store/toast';
+import { ContactHostModal } from '@/components/public/ContactHostModal';
 
 export default function PublicEventDetail() {
   const { slug } = useParams();
@@ -30,6 +31,7 @@ function Detail({ event }: { event: CampusEvent }) {
   const sessions = useData((s) => s.sessions);
   const events = useData((s) => s.events);
   const [copied, setCopied] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
   const venue = venues.find((v) => v.id === event.venueId);
   const st = eventStats({ registrations: regs }, event);
   const ro = registrationOpen(event, { registrations: regs });
@@ -183,7 +185,7 @@ function Detail({ event }: { event: CampusEvent }) {
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-ink dark:text-champagne">Hosted by</p>
               <h2 id="host-h" className="mt-1 font-display text-xl font-semibold">{event.organizerName}</h2>
               <div className="mt-4 flex flex-wrap gap-2">
-                <a href={`mailto:${event.organizerContact}?subject=${encodeURIComponent(event.title)}`} className="inline-flex h-10 items-center gap-2 rounded-xl border border-line px-3.5 text-sm font-semibold hover:bg-surface2"><Mail className="h-4 w-4" aria-hidden />Contact the host</a>
+                <Button variant="secondary" size="md" onClick={() => setContactOpen(true)} icon={<Mail className="h-4 w-4" aria-hidden />}>Contact the host</Button>
                 {!ended && !cancelled && <Button variant="secondary" size="md" onClick={addToCalendar} icon={<CalendarPlus className="h-4 w-4" aria-hidden />}>Add to calendar</Button>}
                 <Button variant="secondary" size="md" onClick={share} icon={copied ? <Check className="h-4 w-4 text-success" aria-hidden /> : <Share2 className="h-4 w-4" aria-hidden />}>{copied ? 'Link copied' : 'Share'}</Button>
               </div>
@@ -205,6 +207,7 @@ function Detail({ event }: { event: CampusEvent }) {
         )}
       </div>
 
+      <ContactHostModal open={contactOpen} onClose={() => setContactOpen(false)} eventId={event.id} eventTitle={event.title} />
 
       {/* <1024: the stub collapses to a bottom bar */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur lg:hidden" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))' }}>

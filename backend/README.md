@@ -145,10 +145,11 @@ Base URL: `http://localhost:8787`. All responses are JSON; errors are `{ "messag
 | `POST /auth/password/change` | cookie | `{ current, next }` |
 | `GET /public/data` | — | published events + venues + sessions + platform; `ETag`, `304` |
 | `GET /workspace` | staff | scoped snapshot (admin = everything, organizer = own events) |
+| `GET /workspace/inbox` | staff | organizer's guest messages and notifications; polled while the workspace is open |
 | `GET /workspace/activity` | staff | `?limit=1..100&cursor=&q=&actor=&type=&role=` → `{ items, nextCursor, total }` |
 | `GET /guest/:token` | token | one invitation's private slice |
 | `POST /public/status` | — | `{ reference, email }`; padded to a 450 ms floor, rate-limited |
-| `POST /actions/:name` | varies | store action; `Idempotency-Key` supported |
+| `POST /actions/:name` | varies | store action; `contactHost` accepts public event messages (5 per IP / 10 min); `Idempotency-Key` supported |
 | `POST /assistant/chat` | staff | Gemini-backed answers with role-scoped, aggregate Eventopia context |
 | `GET /healthz` | — | liveness + driver info |
 

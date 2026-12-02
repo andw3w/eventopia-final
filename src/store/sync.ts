@@ -61,6 +61,15 @@ export async function loadWorkspace(signal?: AbortSignal): Promise<void> {
   }
 }
 
+/** Refresh just the organizer's private message inbox and notifications. */
+export async function loadInbox(signal?: AbortSignal): Promise<void> {
+  if (!isApiConfigured || scope !== 'workspace') return;
+  const epoch = getAuthEpoch();
+  const data = await dataApi.inbox(signal);
+  if (epoch !== getAuthEpoch() || scope !== 'workspace') return;
+  useData.getState().merge(data);
+}
+
 /** Apply a staff bootstrap atomically, avoiding a separate session-plus-workspace round trip. */
 export function applyWorkspaceBootstrap(user: User, workspace: Partial<DataSnapshot>): void {
   const { users, hydrate } = useData.getState();

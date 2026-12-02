@@ -44,6 +44,7 @@ export interface Page<T> { items: T[]; nextCursor: string | null; total: number 
 export const dataApi = {
   publicData,
   workspace: (signal?: AbortSignal) => request<Partial<DataSnapshot>>('/workspace', { signal }),
+  inbox: (signal?: AbortSignal) => request<Partial<DataSnapshot>>('/workspace/inbox', { signal }),
   /** One invitation's private view (guest pages): the invitation, its registration, guest, event, venue, sessions, table, forms. */
   guest: (token: string, signal?: AbortSignal) => request<Partial<DataSnapshot>>(`/guest/${encodeURIComponent(token)}`, { signal }),
   /** Application status lookup by reference + email. Returns the same scoped shape, or empty collections on a miss. */

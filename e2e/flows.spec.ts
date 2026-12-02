@@ -301,6 +301,50 @@ test.describe('organizer', () => {
     expect(inv?.response).toBe('accepted');
   });
 
+  test('guest messages are saved to the organizer inbox and trigger a live alert', async ({ page, browser, orgApi }) => {
+    const { event } = await seedEvent(orgApi);
+    await page.goto('/organizer');
+    const bell = page.getByTestId('bell');
+    const unreadBefore = Number((await bell.getAttribute('aria-label'))?.match(/(\d+) unread/)?.[1] ?? 0);
+
+    const guestContext = await browser.newContext();
+    const guest = await guestContext.newPage();
+    const message = `Question for the host ${uniq()}`;
+    await guest.goto(`/events/${event.slug}`);
+    await guest.getByRole('button', { name: 'Contact the host' }).click();
+    const dialog = guest.getByRole('dialog', { name: 'Contact the host' });
+    await dialog.getByLabel('Your name').fill('Jordan Guest');
+    await dialog.getByLabel('Your email').fill('jordan.guest@example.com');
+    await dialog.getByLabel('Message').fill(message);
+    await dialog.getByRole('button', { name: 'Send message' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(guest.getByText('Message sent to the host')).toBeVisible();
+
+    const workspace = await orgApi.workspace();
+    const saved = workspace.inboxMessages.find((entry) => entry.message === message);
+    expect(saved).toMatchObject({
+      eventId: event.id,
+      organizerId: orgApi.userId,
+      senderName: 'Jordan Guest',
+      senderEmail: 'jordan.guest@example.com',
+    });
+    expect(workspace.notifications).toContainEqual(expect.objectContaining({
+      userId: orgApi.userId,
+      type: 'message',
+      link: `/organizer/inbox?message=${saved!.id}`,
+    }));
+
+    await expect.poll(async () => {
+      const label = await bell.getAttribute('aria-label');
+      return Number(label?.match(/(\d+) unread/)?.[1] ?? 0);
+    }).toBeGreaterThan(unreadBefore);
+    await page.goto(`/organizer/inbox?message=${saved!.id}`);
+    await expect(page.getByTestId('inbox-message')).toHaveText(message);
+    await expect(page.getByRole('link', { name: 'jordan.guest@example.com' })).toHaveAttribute('href', /^mailto:/);
+    await expect.poll(async () => (await orgApi.workspace()).inboxMessages.find((entry) => entry.id === saved!.id)?.readAt).toBeTruthy();
+    await guestContext.close();
+  });
+
   test('revoked invitations disappear from every list but remain in history', async ({ page, orgApi }) => {
     const { event } = await seedEvent(orgApi, { access: 'invite' });
     const name = `Revoked Guest ${uniq()}`;

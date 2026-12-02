@@ -191,6 +191,7 @@ function workspaceFor(user) {
     evaluationForms: s.evaluationForms.filter(mine), evaluationResponses: s.evaluationResponses.filter(mine),
     certificateTemplates: s.certificateTemplates.filter(mine),
     notifications: s.notifications.filter((n) => n.userId === user.id),
+    inboxMessages: newest(s.inboxMessages.filter((message) => message.organizerId === user.id), 200),
     activities: newest(s.activities.filter((a) => a.actorId === user.id), WORKSPACE_ACTIVITY),
     invitations: s.invitations.filter(mine), outbox: s.outbox.filter((m) => m.eventId && ids.has(m.eventId)),
     tables: s.tables.filter(mine), reports: s.reports.filter(mine),
@@ -280,7 +281,7 @@ function idemGet(req, user, name, body) {
 }
 
 /* ------------------------------------------------------------------ actions */
-const PUBLIC_ACTIONS = new Set(['apply', 'respondInvitation', 'updateDietary', 'requestAccessLink', 'cancelRegistration', 'submitEvaluation', 'lookupInvitation', 'reportEvent']);
+const PUBLIC_ACTIONS = new Set(['apply', 'respondInvitation', 'updateDietary', 'requestAccessLink', 'cancelRegistration', 'submitEvaluation', 'lookupInvitation', 'reportEvent', 'contactHost']);
 const ADMIN_ACTIONS = new Set(['addUser', 'deleteUser', 'bulkUpdateUsers', 'setUserStatus', 'reviewOrganizer', 'setAdminLevel', 'adminSetEventStatus', 'handleReport',
   'saveAnnouncement', 'sendAnnouncement', 'deleteAnnouncement', 'saveTemplate', 'resetTemplate', 'replyTicket', 'setTicketStatus', 'updatePlatform']);
 const NEVER = new Set(['hydrate', 'merge', 'clearData', 'notify', 'log', 'sendMail']);
@@ -288,7 +289,7 @@ const NEVER = new Set(['hydrate', 'merge', 'clearData', 'notify', 'log', 'sendMa
  * Argument position of the acting user for actions that take one. The server never trusts the id the browser
  * sends there: it is replaced with the signed-in user (so logs, ownership and "skip yourself" rules are real).
  */
-const ACTOR_ARG = { bulkUpdateUsers: 2, createTasksBatch: 2, updateUser: 2, saveTask: 1, bulkDecide: 2, bulkCheckIn: 1, decideRegistration: 2, autoSeat: 1 };
+const ACTOR_ARG = { bulkUpdateUsers: 2, createTasksBatch: 2, updateUser: 2, saveTask: 1, bulkDecide: 2, bulkCheckIn: 1, decideRegistration: 2, autoSeat: 1, markInboxMessageRead: 1 };
 /** Profile fields anyone may change on their own account (everything else on a user is admin-only). */
 const SELF_FIELDS = new Set(['name', 'phone', 'department', 'bio', 'avatar', 'jobTitle', 'interests']);
 
@@ -384,6 +385,10 @@ async function handle(req, res) {
     return send(res, 200, data, cache);
   }
   if (GET && path === '/workspace/activity') return user ? send(res, 200, activityPage(user, url.searchParams)) : fail(res, 401, 'Please sign in to continue.');
+  if (GET && path === '/workspace/inbox') return user ? send(res, 200, {
+    notifications: state().notifications.filter((notification) => notification.userId === user.id),
+    inboxMessages: newest(state().inboxMessages.filter((message) => message.organizerId === user.id), 200),
+  }) : fail(res, 401, 'Please sign in to continue.');
   if (GET && path === '/workspace') return user ? send(res, 200, workspaceFor(user)) : fail(res, 401, 'Please sign in to continue.');
   if (GET && path.startsWith('/guest/')) return send(res, 200, guestSlice(decodeURIComponent(path.slice(7))));
   if (!POST) return fail(res, 404, 'Not found.');

@@ -10,7 +10,7 @@
  */
 import { isCompleted } from '@/lib/selectors';
 import type {
-  Activity, Announcement, CampusEvent, ContentReport, Invitation, MessageTemplate, NotificationType, OutboxMessage, PlatformSettings,
+  Activity, Announcement, CampusEvent, ContactMessage, ContentReport, Invitation, MessageTemplate, NotificationType, OutboxMessage, PlatformSettings,
   Registration, SeatTable, SupportTicket, TicketTier, User, AdminLevel,
 } from '@/types';
 import type { DataSnapshot } from '@/types';
@@ -45,6 +45,9 @@ export interface WorkflowActions {
   respondInvitation: (token: string, response: 'accepted' | 'declined', dietary?: DietaryDraft) => InviteLookup;
   /** A confirmed guest changes their food preferences (from the RSVP page, with their private token). */
   updateDietary: (token: string, dietary: DietaryDraft | null) => { ok: boolean; error?: InviteError };
+  /** Public event-page contact form; the server persists the message and notifies the event organizer. */
+  contactHost: (eventId: string, senderName: string, senderEmail: string, message: string) => { id: string };
+  markInboxMessageRead: (messageId: string, actorId: string) => void;
   requestAccessLink: (email: string, reference: string) => { sent: boolean };
   // seating
   addTable: (eventId: string, t?: Partial<SeatTable>) => string;
@@ -227,6 +230,35 @@ export function createWorkflowActions({ set, get, notify, log, sendMail, activeC
       notify(e.organizerId, 'registration', 'Food preferences updated', `${g.name} (${e.title}): ${dietarySummary(food) || 'cleared their food preferences'}.`, `/organizer/events/${e.id}`);
       log(g.id, 'registration', `updated their food preferences for ${e.title}`);
       return { ok: true };
+    },
+
+    contactHost: (eventId, rawName, rawEmail, rawMessage) => {
+      const event = ev(eventId);
+      if (!event || event.status !== 'published') throw new Error('This event is no longer available.');
+      const senderName = typeof rawName === 'string' ? rawName.trim().slice(0, 80) : '';
+      const senderEmail = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase().slice(0, 254) : '';
+      const message = typeof rawMessage === 'string' ? rawMessage.replace(/\r\n?/g, '\n').trim() : '';
+      if (senderName.length < 2) throw new Error('Enter your name.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(senderEmail)) throw new Error('Enter a valid email address.');
+      if (message.length < 5 || message.length > 2000) throw new Error('Your message must be between 5 and 2,000 characters.');
+      const contact: ContactMessage = {
+        id: uid('message'),
+        eventId,
+        organizerId: event.organizerId,
+        senderName,
+        senderEmail,
+        message,
+        createdAt: now(),
+      };
+      set((s) => ({ inboxMessages: [contact, ...s.inboxMessages] }));
+      notify(event.organizerId, 'message', 'New guest message', `${senderName} sent a message about “${event.title}”.`, `/organizer/inbox?message=${contact.id}`);
+      return { id: contact.id };
+    },
+
+    markInboxMessageRead: (messageId, actorId) => {
+      const contact = get().inboxMessages.find((entry) => entry.id === messageId);
+      if (!contact || contact.organizerId !== actorId || contact.readAt) return;
+      set((s) => ({ inboxMessages: s.inboxMessages.map((entry) => entry.id === messageId ? { ...entry, readAt: now() } : entry) }));
     },
 
     requestAccessLink: (email, reference) => {

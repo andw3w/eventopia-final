@@ -19,6 +19,7 @@ export type StaffUser = Row & {
 
 const activitiesCap = 300;
 const notificationsCap = 400;
+const inboxMessagesCap = 500;
 const outboxCap = 500;
 
 export const state = () => useData.getState();
@@ -34,9 +35,10 @@ export function hydrateSnapshot(records: Upsert[]): void {
   for (const record of records) {
     (snapshot[record.collection] ??= []).push(record.data);
   }
-  for (const key of ['activities', 'notifications', 'outbox']) snapshot[key]?.sort(byNewest);
+  for (const key of ['activities', 'notifications', 'inboxMessages', 'outbox']) snapshot[key]?.sort(byNewest);
   snapshot.activities = snapshot.activities.slice(0, activitiesCap);
   snapshot.notifications = snapshot.notifications.slice(0, notificationsCap);
+  snapshot.inboxMessages = snapshot.inboxMessages.slice(0, inboxMessagesCap);
   snapshot.outbox = snapshot.outbox.slice(0, outboxCap);
   state().hydrate(snapshot);
 }
@@ -132,6 +134,7 @@ export function workspaceFor(user: StaffUser) {
     evaluationResponses: current.evaluationResponses.filter(mine),
     certificateTemplates: current.certificateTemplates.filter(mine),
     notifications: current.notifications.filter((notification: Row) => notification.userId === user.id),
+    inboxMessages: newest(current.inboxMessages.filter((message: Row) => message.organizerId === user.id), 200),
     activities: newest(current.activities.filter((activity: Row) => activity.actorId === user.id), 100),
     invitations: current.invitations.filter(mine),
     outbox: current.outbox.filter((message: Row) => message.eventId && eventIds.has(message.eventId)),
@@ -141,6 +144,15 @@ export function workspaceFor(user: StaffUser) {
     templates: current.templates,
     tickets: current.tickets.filter((ticket: Row) => ticket.email === user.email),
     platform: current.platform,
+  };
+}
+
+/** Lightweight, private payload for live organizer notifications and guest inbox polling. */
+export function inboxFor(user: StaffUser) {
+  const current = state();
+  return {
+    notifications: current.notifications.filter((notification: Row) => notification.userId === user.id),
+    inboxMessages: newest(current.inboxMessages.filter((message: Row) => message.organizerId === user.id), 200),
   };
 }
 

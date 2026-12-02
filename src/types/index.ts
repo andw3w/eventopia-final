@@ -343,6 +343,7 @@ export type NotificationType =
   | 'certificate'
   | 'capacity'
   | 'budget'
+  | 'message'
   | 'system';
 
 export interface AppNotification {
@@ -354,6 +355,17 @@ export interface AppNotification {
   createdAt: string;
   read: boolean;
   link?: string;
+}
+
+export interface ContactMessage {
+  id: string;
+  eventId: string;
+  organizerId: string;
+  senderName: string;
+  senderEmail: string;
+  message: string;
+  createdAt: string;
+  readAt?: string;
 }
 
 export interface Activity {
@@ -499,7 +511,7 @@ export interface DataSnapshot {
   users: User[]; venues: Venue[]; events: CampusEvent[]; sessions: Session[]; registrations: Registration[];
   reservations: Reservation[]; expenses: Expense[]; team: TeamMember[]; tasks: Task[];
   evaluationForms: EvaluationForm[]; evaluationResponses: EvaluationResponse[]; certificateTemplates: CertificateTemplate[];
-  notifications: AppNotification[]; activities: Activity[];
+  notifications: AppNotification[]; inboxMessages: ContactMessage[]; activities: Activity[];
   /** RSVP invitations. */
   invitations: Invitation[];
   /** Outgoing email the server has sent (or will send) to guests. */
@@ -513,7 +525,7 @@ export interface DataSnapshot {
 }
 export const DATA_KEYS: (keyof DataSnapshot)[] = [
   'users', 'venues', 'events', 'sessions', 'registrations', 'reservations', 'expenses', 'team', 'tasks', 'evaluationForms',
-  'evaluationResponses', 'certificateTemplates', 'notifications', 'activities', 'invitations', 'outbox', 'tables', 'reports',
+  'evaluationResponses', 'certificateTemplates', 'notifications', 'inboxMessages', 'activities', 'invitations', 'outbox', 'tables', 'reports',
   'announcements', 'templates', 'tickets', 'platform',
 ];
 export const emptySnapshot = (): DataSnapshot => Object.fromEntries(DATA_KEYS.map((k) => [k, []])) as unknown as DataSnapshot;

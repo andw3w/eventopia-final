@@ -54,6 +54,7 @@ const Assistant = lazy(() => import('@/pages/organizer/Assistant'));
 const OrganizerDashboard = lazy(() => import('@/pages/organizer/Dashboard'));
 const Applications = lazy(() => import('@/pages/organizer/Applications'));
 const Invitations = lazy(() => import('@/pages/organizer/Invitations'));
+const OrganizerInbox = lazy(() => import('@/pages/organizer/Inbox'));
 const Seating = lazy(() => import('@/pages/organizer/Seating'));
 const AdminHome = lazy(() => import('@/pages/admin/AdminHome'));
 const AdminOrganizers = lazy(() => import('@/pages/admin/Organizers'));
@@ -162,6 +163,7 @@ function AppRoutes() {
           <Route index element={<OrganizerDashboard />} />
           <Route path="applications" element={<Applications />} />
           <Route path="invitations" element={<Invitations />} />
+          <Route path="inbox" element={<OrganizerInbox />} />
           <Route path="seating" element={<Seating />} />
           <Route path="schedule" element={<MasterSchedule role="organizer" />} />
           <Route path="attendees" element={<Attendees role="organizer" />} />

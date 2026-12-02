@@ -6,6 +6,7 @@
 const LOADERS: [prefix: string, load: () => Promise<unknown>][] = [
   ['/organizer/applications', () => import('@/pages/organizer/Applications')],
   ['/organizer/invitations', () => import('@/pages/organizer/Invitations')],
+  ['/organizer/inbox', () => import('@/pages/organizer/Inbox')],
   ['/organizer/seating', () => import('@/pages/organizer/Seating')],
   ['/organizer/tickets', () => import('@/pages/organizer/Tickets')],
   ['/organizer/attendance', () => import('@/pages/organizer/Attendance')],

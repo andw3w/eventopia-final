@@ -133,6 +133,12 @@ export function createApp(store: Persistence) {
     return send(res, 200, domain.workspaceFor(user));
   }));
 
+  app.get('/workspace/inbox', wrap(async (_req, res) => {
+    const user = requireUser(res);
+    if (!user) return fail(res, 401, 'Please sign in to continue.');
+    return send(res, 200, domain.inboxFor(user));
+  }));
+
   app.get('/workspace/activity', wrap(async (req, res) => {
     const user = requireUser(res);
     if (!user) return fail(res, 401, 'Please sign in to continue.');
@@ -174,9 +180,12 @@ export function createApp(store: Persistence) {
 
   app.post('/actions/:name', wrap(async (req, res) => {
     const user = requireUser(res);
-    const limit = user
-      ? rateLimit(`action:user:${user.id}`, config.rate.actionsPerMinute, 60_000)
-      : rateLimit(`action:ip:${req.ip}`, config.rate.actionsAnonPer10Minutes, 10 * 60_000);
+    const name = String(req.params.name ?? '');
+    const limit = name === 'contactHost'
+      ? rateLimit(`contact:${req.ip}`, 5, 10 * 60_000)
+      : user
+        ? rateLimit(`action:user:${user.id}`, config.rate.actionsPerMinute, 60_000)
+        : rateLimit(`action:ip:${req.ip}`, config.rate.actionsAnonPer10Minutes, 10 * 60_000);
     if (!limit.ok) {
       res.setHeader('Retry-After', String(limit.retryAfter));
       return fail(res, 429, 'Too many requests at once. Please wait a moment and try again.');
@@ -184,7 +193,7 @@ export function createApp(store: Persistence) {
 
     const reply = await runAction(
       store,
-      String(req.params.name ?? ''),
+      name,
       { args: req.body?.args, result: req.body?.result },
       String(req.headers['idempotency-key'] ?? ''),
       user,

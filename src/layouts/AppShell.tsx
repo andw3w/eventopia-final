@@ -13,6 +13,7 @@ import { SuspenseReveal, RouteGate } from '@/components/skeletons/RouteSkeleton'
 import { WorkspaceSkeleton } from '@/components/skeletons/WorkspaceSkeleton';
 import { useSeo } from '@/hooks/useSeo';
 import { flatNav, ROLE_SHORT } from './nav';
+import { loadInbox } from '@/store/sync';
 
 /**
  * Keeps rendering the route it was mounted with. Lets the outgoing page fade out
@@ -35,6 +36,20 @@ export function AppShell({ role }: { role: Role }) {
   useSeo({ title: `${navLabel ?? 'Studio'} · ${ROLE_SHORT[role]}` }, 0);
   // Scroll padding for sticky chrome only applies inside the shell (the public site has its own masthead).
   useEffect(() => { const h = document.documentElement; h.classList.add('app-scroll'); return () => h.classList.remove('app-scroll'); }, []);
+  useEffect(() => {
+    if (role !== 'organizer') return;
+    const refresh = () => {
+      if (document.visibilityState !== 'visible') return;
+      void loadInbox().catch((error) => console.error('[inbox] refresh failed:', error));
+    };
+    refresh();
+    const timer = window.setInterval(refresh, 10_000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [role]);
   const toTop = () => window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

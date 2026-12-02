@@ -1,4 +1,4 @@
-import { Bell, Gauge, Wallet, CalendarClock, CheckCircle2, ClipboardList, Award, MapPin, Megaphone, QrCode, UserCheck, XCircle, MessageSquareHeart, Settings2, type LucideIcon } from 'lucide-react';
+import { Bell, Gauge, Wallet, CalendarClock, CheckCircle2, ClipboardList, Award, MapPin, Megaphone, QrCode, UserCheck, XCircle, MessageSquareHeart, Mail, Settings2, type LucideIcon } from 'lucide-react';
 import type { NotificationType } from '@/types';
 
 export const NOTIFY_META: Record<NotificationType, { icon: LucideIcon; label: string; color: string }> = {
@@ -15,6 +15,7 @@ export const NOTIFY_META: Record<NotificationType, { icon: LucideIcon; label: st
   certificate: { icon: Award, label: 'Certificate', color: 'text-gold bg-champagne/25' },
   capacity: { icon: Gauge, label: 'Capacity', color: 'text-warning bg-warning/10' },
   budget: { icon: Wallet, label: 'Budget', color: 'text-gold bg-champagne/20' },
+  message: { icon: Mail, label: 'Guest message', color: 'text-info bg-info/10' },
   system: { icon: Settings2, label: 'System', color: 'text-muted bg-surface2' },
 };
 

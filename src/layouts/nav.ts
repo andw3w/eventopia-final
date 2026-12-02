@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Users, CalendarRange, CalendarDays, CalendarClock, Building2, BarChart3, FileText, Settings, Bell,
   Ticket, ScanLine, UserCheck, Wallet, ListTodo, MessageSquareHeart, Award, Contact2, Wand2, Inbox, Send, Armchair, ShieldCheck, Flag,
-  Megaphone, LayoutTemplate, SlidersHorizontal, ScrollText, KeyRound, Palette, type LucideIcon,
+  Megaphone, LayoutTemplate, SlidersHorizontal, ScrollText, KeyRound, Palette, Mail, type LucideIcon,
 } from 'lucide-react';
 import type { Role } from '@/types';
 
@@ -71,6 +71,7 @@ export const NAV: Record<Role, NavGroup[]> = {
     { label: 'Attendee management', items: [
       { label: 'Applications', to: '/organizer/applications', icon: Inbox, badge: 'pending', mobile: true },
       { label: 'Invitations & RSVP', short: 'Invitations', to: '/organizer/invitations', icon: Send },
+      { label: 'Guest inbox', short: 'Inbox', to: '/organizer/inbox', icon: Mail, mobile: true },
       { label: 'Participants', to: '/organizer/attendees', icon: Contact2 },
       { label: 'Seating', to: '/organizer/seating', icon: Armchair },
       { label: 'Digital passes', short: 'Passes', to: '/organizer/tickets', icon: Ticket },
