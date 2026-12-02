@@ -1,6 +1,6 @@
 /**
- * AI Event Concierge — a floating magnetic button that opens a chat panel. Answers are composed
- * from the live store (rule-based, runs entirely in the browser — no model or network involved).
+ * AI Event Concierge — asks Gemini using role-scoped, privacy-filtered server context. Local system
+ * answers remain available as an explicit fallback if the model endpoint is unavailable.
  */
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -15,6 +15,8 @@ import { computeKpis, ledger, opsInsights, recommendFor, scopeEvents, venueOccup
 import { isUpcoming, sortByDate } from '@/lib/selectors';
 import { cn, fmtDate, fmtTime, money, timeToMin, todayYMD } from '@/lib/utils';
 import { useReducedMotionPref } from '@/animations/MotionProvider';
+import { assistantApi } from '@/api/assistant';
+import { errorMessage } from '@/api/client';
 
 interface Msg { id: number; from: 'ai' | 'me'; text: string; links?: { label: string; to: string }[] }
 type Ask = { id: string; label: string };
@@ -141,14 +143,27 @@ export function Concierge({ role }: { role: Role }) {
     return () => document.removeEventListener('keydown', k);
   }, [open, set]);
 
-  const ask = (id: string, label: string) => {
+  const ask = async (id: string, label: string) => {
     setMsgs((m) => [...m, { id: ++seq.current, from: 'me', text: label }]);
     setTyping(true);
-    window.setTimeout(() => {
-      const a = answer(id, useData.getState(), role, me?.id ?? '');
+    const local = answer(id, useData.getState(), role, me?.id ?? '');
+    try {
+      const { reply } = await assistantApi.chat({
+        surface: 'concierge',
+        message: label,
+        history: msgs.slice(-8).map((m) => ({ role: m.from === 'ai' ? 'assistant' : 'user', text: m.text })),
+      });
       setTyping(false);
-      setMsgs((m) => [...m, { id: ++seq.current, from: 'ai', ...a }]);
-    }, reduced ? 120 : 650);
+      setMsgs((m) => [...m, { id: ++seq.current, from: 'ai', text: reply, links: local.links }]);
+    } catch (error) {
+      setTyping(false);
+      setMsgs((m) => [...m, {
+        id: ++seq.current,
+        from: 'ai',
+        text: `${local.text}\n\nAI is unavailable: ${errorMessage(error)}`,
+        links: local.links,
+      }]);
+    }
   };
   const submit = (e: FormEvent) => { e.preventDefault(); const v = input.trim(); if (!v) return; setInput(''); ask(route(v, role), v); };
 
@@ -175,7 +190,7 @@ export function Concierge({ role }: { role: Role }) {
             className="fixed inset-x-3 bottom-[calc(var(--bottom-nav-h)+var(--safe-bottom)+4.75rem)] z-fab flex max-h-[min(34rem,calc(100dvh-12rem))] origin-bottom-right flex-col overflow-hidden rounded-2xl border border-champagne/40 bg-surface shadow-lift md:inset-x-auto md:bottom-24 md:right-6 md:w-[24rem]">
             <header className="flex items-center gap-3 bg-forest px-4 py-3.5 text-ivory dark:bg-panel">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-champagne text-forest"><Sparkles className="h-4 w-4" /></span>
-              <div className="min-w-0 flex-1"><p className="font-display text-base font-semibold leading-tight">AI Concierge</p><p className="text-[0.7rem] text-ivory/65">Reads your live event data</p></div>
+              <div className="min-w-0 flex-1"><p className="font-display text-base font-semibold leading-tight">AI Concierge</p><p className="text-[0.7rem] text-ivory/65">Gemini uses role-scoped event summaries</p></div>
               <button onClick={() => set({ conciergeOpen: false })} className="press flex h-9 w-9 items-center justify-center rounded-lg text-ivory/75 hover:bg-ivory/10" aria-label="Close"><X className="h-4 w-4" /></button>
             </header>
             <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">

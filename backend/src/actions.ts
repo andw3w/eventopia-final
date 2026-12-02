@@ -457,7 +457,7 @@ export async function runAction(
     }
 
     if (freshMail.length) {
-      void deliverOutbox(freshMail.map((message) => ({
+      await deliverOutbox(freshMail.map((message) => ({
         to: message.to,
         toName: message.toName,
         subject: message.subject,

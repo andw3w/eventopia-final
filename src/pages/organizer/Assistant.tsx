@@ -11,9 +11,11 @@ import { Select, Textarea } from '@/components/ui/Field';
 import { Badge } from '@/components/ui/Badge';
 import { LogoMark } from '@/components/brand/Logo';
 import { respond, scenarioFromCategory, SCENARIOS, type Ctx, type RecCard, type Reply, type Scenario } from '@/lib/assistant';
-import { addDaysYMD, cn, fmtDate, money, sleep, todayYMD } from '@/lib/utils';
+import { addDaysYMD, cn, fmtDate, money, todayYMD } from '@/lib/utils';
 import { toast } from '@/store/toast';
 import { Collapse } from '@/components/animated/Collapse';
+import { assistantApi } from '@/api/assistant';
+import { errorMessage } from '@/api/client';
 
 type Msg = { id: string; role: 'user' | 'bot'; text: string; reply?: Reply };
 const KIND = { venue: { icon: Building2, label: 'Venue' }, budget: { icon: Wallet, label: 'Budget' }, plan: { icon: ListChecks, label: 'Planning' }, schedule: { icon: CalendarClock, label: 'Schedule' } } as const;
@@ -50,11 +52,22 @@ export default function Assistant() {
     setInput('');
     setMsgs((m) => [...m, { id: crypto.randomUUID?.() ?? String(Date.now()), role: 'user', text: t }]);
     setTyping(true);
-    await sleep(650 + Math.random() * 600);
     let prev: Ctx | undefined = lastCtx;
     if (linked && !prev) prev = { scenario: scenarioFromCategory(linked.category), pax: linked.maxParticipants, budget: linked.budget || null, date: linked.date >= todayYMD() ? linked.date : null, hours: SCENARIOS[scenarioFromCategory(linked.category)].hours };
-    const reply = respond(t, { venues, events, reservations }, prev);
-    setMsgs((m) => [...m, { id: String(Date.now()) + 'b', role: 'bot', text: reply.text, reply }]);
+    const planned = respond(t, { venues, events, reservations }, prev);
+    let responseText = planned.text;
+    try {
+      const { reply } = await assistantApi.chat({
+        surface: 'planning',
+        message: t,
+        history: msgs.slice(-8).map((m) => ({ role: m.role === 'bot' ? 'assistant' : 'user', text: m.text })),
+      });
+      responseText = reply;
+    } catch (error) {
+      responseText += `\n\nAI is unavailable: ${errorMessage(error)} The venue and planning cards below are generated from your current Eventopia data.`;
+    }
+    const reply = { ...planned, text: responseText };
+    setMsgs((m) => [...m, { id: String(Date.now()) + 'b', role: 'bot', text: responseText, reply }]);
     setTyping(false);
   };
 
@@ -79,8 +92,8 @@ export default function Assistant() {
 
   return (
     <div className="flex min-h-[calc(100dvh-10rem)] flex-col">
-      <PageHeader eyebrow="Outcomes" title={<span className="flex items-center gap-2">AI Planning Assistant <Badge tone="lime">Rule-based</Badge></span>}
-        description="Ask about venues, budgets, planning checklists or schedules. Answers are rule-based recommendations from your venues, events and bookings."
+      <PageHeader eyebrow="Outcomes" title={<span className="flex items-center gap-2">AI Planning Assistant <Badge tone="lime">Gemini assisted</Badge></span>}
+        description="Ask about venues, budgets, planning checklists or schedules. Gemini answers with role-scoped Eventopia context; recommendation cards are calculated from your live venues and bookings."
         actions={<>
           <Select value={link} onChange={(e) => setLink(e.target.value)} aria-label="Planning for"><option value="">Planning for: a new event</option>{mine.filter((e) => e.status !== 'cancelled').map((e) => <option key={e.id} value={e.id}>Planning for: {e.title}</option>)}</Select>
           <Button variant="secondary" icon={<RotateCcw className="h-4 w-4" />} disabled={!msgs.length} onClick={() => setMsgs([])}>New chat</Button>
@@ -128,7 +141,7 @@ export default function Assistant() {
           <Textarea rows={1} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void ask(input); } }} placeholder={linked ? `Ask about “${linked.title}”…` : 'e.g. Seminar for 150 on Dec 10, budget ₱1.7M — venue and plan?'} aria-label="Message the planning assistant" className="max-h-32 min-h-[44px] resize-none border-0 bg-transparent shadow-none focus:ring-0" />
           <Button type="submit" size="icon" aria-label="Send" disabled={!input.trim() || typing}><Send className="h-4 w-4" /></Button>
         </div>
-        <p className="flex items-center gap-1.5 px-2 pt-1 text-[0.7rem] text-muted"><Info className="h-3 w-3" /> Rule-based assistant · prices are estimates · {linked ? `linked to ${linked.title} (${fmtDate(linked.date, 'MMM d')})` : 'link an event above to apply budgets and tasks'}</p>
+        <p className="flex items-center gap-1.5 px-2 pt-1 text-[0.7rem] text-muted"><Info className="h-3 w-3" /> Gemini answers + system-calculated recommendations · prices are estimates · {linked ? `linked to ${linked.title} (${fmtDate(linked.date, 'MMM d')})` : 'link an event above to apply budgets and tasks'}</p>
       </form>
     </div>
   );

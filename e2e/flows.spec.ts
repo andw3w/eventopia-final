@@ -220,6 +220,39 @@ test.describe('organizer', () => {
     const inv = ws.invitations.find((i) => i.eventId === event.id && i.guestId === guestId);
     expect(inv?.response).toBe('accepted');
   });
+
+  test('revoked invitations disappear from every list but remain in history', async ({ page, orgApi }) => {
+    const { event } = await seedEvent(orgApi, { access: 'invite' });
+    const name = `Revoked Guest ${uniq()}`;
+    const email = `revoked.${uniq()}@example.com`;
+
+    await page.goto(`/organizer/invitations?event=${event.id}`);
+    await page.getByRole('button', { name: 'Invite guests' }).first().click();
+    const inviteDialog = page.getByRole('dialog');
+    await inviteDialog.locator('#inv-n-0').fill(name);
+    await inviteDialog.locator('#inv-e-0').fill(email);
+    await inviteDialog.getByRole('button', { name: 'Send invitation' }).click();
+    await expect(inviteDialog).toBeHidden();
+
+    await expect.poll(async () => {
+      const ws = await orgApi.workspace();
+      const guest = ws.users.find((user) => user.email === email);
+      return ws.invitations.some((inv) => inv.eventId === event.id && inv.guestId === guest?.id);
+    }).toBeTruthy();
+
+    await page.getByRole('button', { name: `Revoke ${name}’s invitation` }).click();
+    const confirmDialog = page.getByRole('dialog');
+    await confirmDialog.getByRole('button', { name: 'Revoke', exact: true }).click();
+    await expect(page.getByText(email)).toHaveCount(0);
+    await page.getByRole('button', { name: /Expired/ }).click();
+    await expect(page.getByText(email)).toHaveCount(0);
+
+    await expect.poll(async () => {
+      const ws = await orgApi.workspace();
+      const guest = ws.users.find((user) => user.email === email);
+      return ws.invitations.find((inv) => inv.eventId === event.id && inv.guestId === guest?.id)?.revokedAt;
+    }).toBeTruthy();
+  });
 });
 
 test.describe('admin', () => {

@@ -61,6 +61,7 @@ Guests never sign in; they use private links (see *Guest links*).
 | `GET /workspace` | signed-in staff | `Partial<DataSnapshot>` scoped to the user. An organizer gets their own events and everything under them; admins get the whole platform. |
 | `GET /guest/:token` | anyone holding the token | The slice for one invitation: the `invitations` entry, its `registrations` entry, the guest in `users`, the event, venue, sessions, `tables`, `evaluationForms`, `certificateTemplates` and `platform` (for the company logo, `platform[0].rsvpBranding`). Unknown token → `{}` or 404. |
 | `GET /workspace/activity` | signed-in staff | The activity log, **newest first, one page at a time**: `?limit=1..100` (default 40) `&cursor=` (opaque, from the previous page) and optional filters `q` (text in actor name / message), `actor` (user id), `type`, `role` (actor's role). Returns `{ items: Activity[], nextCursor: string \| null, total }`. Keyset pagination on `(createdAt, id)` so pages don't shift while new entries arrive; index `activities(createdAt DESC, id DESC)` (+ `(actorId, createdAt DESC)`). Admins page through everything, organizers through their own entries. `/workspace` itself only carries the newest 100 entries (dashboards). |
+| `POST /assistant/chat` | signed-in staff | `{ surface: "concierge" \| "planning", message, history? }` → `{ reply }`. Uses a server-side Gemini key and role-scoped event summaries; guest-identifying fields and private RSVP data are never sent. Rate-limited to 12 requests/minute per staff account. |
 | `POST /public/status` | anyone | Body `{ reference, email }` (reference looks like `EVT-7K2Q9M`). Returns the matching registration, guest and invitation as `Partial<DataSnapshot>`, or `{}` on a miss. **Rate-limit this server-side**; the client throttle is per-tab only. |
 
 - `DataSnapshot` collections are `users, venues, events, sessions, registrations, reservations, expenses, team, tasks, evaluationForms, evaluationResponses, certificateTemplates, notifications, activities, invitations, outbox, tables, reports, announcements, templates, tickets, platform`.
@@ -119,6 +120,14 @@ The app never sends email. The `outbox` collection is a record of messages for d
 - reminders, announcements and certificates;
 - staff set-password links;
 - password-reset codes.
+
+## AI assistant
+
+The floating Concierge and organizer Planning Assistant call `POST /assistant/chat`. Configure `GEMINI_API_KEY`
+only on the backend; `GEMINI_MODEL` is optional (defaults to `gemini-2.5-flash`). The backend builds context from
+the signed-in user's accessible events and includes aggregate registrations, budget totals, venue details, schedule
+and task counts. It does not send guest names, emails, RSVP tokens, ticket codes, or credentials. Answers do not
+perform actions; actionable planning cards are still calculated and applied through the existing Eventopia workflow.
 
 ## Pre-rendering
 

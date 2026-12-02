@@ -33,7 +33,11 @@ export interface WorkflowActions {
   /** Send (or re-send, rotating the token) an invitation for an approved registration. */
   issueInvitation: (regId: string, actorId: string, kind?: 'invitation' | 'reminder' | 'link_resent') => { ok: boolean; reason?: string; link?: string };
   /** Organizer invites people directly (invite-only events, or any event). */
-  inviteGuests: (eventId: string, guests: { name: string; email: string; tier?: TicketTier }[], actorId: string) => { sent: number; skipped: { email: string; reason: string }[] };
+  inviteGuests: (eventId: string, guests: { name: string; email: string; tier?: TicketTier }[], actorId: string) => {
+    sent: number;
+    skipped: { email: string; reason: string }[];
+    created: { email: string; guestId: string; registrationId: string; invitationId: string; link: string }[];
+  };
   revokeInvitation: (invId: string, actorId: string) => void;
   /** Guest side — token lookups never throw and never reveal whether an email exists. */
   lookupInvitation: (token: string, markOpened?: boolean) => InviteLookup;
@@ -165,7 +169,8 @@ export function createWorkflowActions({ set, get, notify, log, sendMail, activeC
     inviteGuests: (eventId, guests, actorId) => {
       const e = ev(eventId);
       const skipped: { email: string; reason: string }[] = [];
-      if (!e) return { sent: 0, skipped: guests.map((g) => ({ email: g.email, reason: 'Event not found.' })) };
+      const created: { email: string; guestId: string; registrationId: string; invitationId: string; link: string }[] = [];
+      if (!e) return { sent: 0, skipped: guests.map((g) => ({ email: g.email, reason: 'Event not found.' })), created };
       let sent = 0;
       for (const raw of guests) {
         const email = raw.email.trim().toLowerCase();
@@ -186,9 +191,15 @@ export function createWorkflowActions({ set, get, notify, log, sendMail, activeC
         const reg: Registration = { id: uid('r'), eventId, userId: g.id, status: 'approved', rsvp: 'invited', tier, amount: e.prices?.[tier] ?? 0, registeredAt: now(), decidedAt: now(), ticketCode: ticketCode(), reference: referenceCode(), source: 'manual' };
         set((s) => ({ registrations: [reg, ...s.registrations] }));
         const res = issue(reg.id, actorId);
-        if (res.ok) sent++; else skipped.push({ email, reason: res.reason ?? 'Could not send.' });
+        if (res.ok) {
+          sent++;
+          const invitation = get().invitations.find((item) => item.registrationId === reg.id);
+          if (invitation && res.link) {
+            created.push({ email, guestId: g.id, registrationId: reg.id, invitationId: invitation.id, link: res.link });
+          }
+        } else skipped.push({ email, reason: res.reason ?? 'Could not send.' });
       }
-      return { sent, skipped };
+      return { sent, skipped, created };
     },
 
     revokeInvitation: (invId, actorId) => {

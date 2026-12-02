@@ -24,9 +24,10 @@ export interface Config {
   cookieSameSite: 'lax' | 'strict' | 'none';
   cookieSecure: boolean;
   sessionDays: number;
-  resendApiKey: string;
   smtpUrl: string;
   mailFrom: string;
+  geminiApiKey: string;
+  geminiModel: string;
   rate: {
     actionsPerMinute: number;
     actionsAnonPer10Minutes: number;
@@ -63,12 +64,7 @@ function loadConfig(): Config {
     );
   }
 
-  // Resend's HTTPS API takes precedence over SMTP, which is useful on hosts that restrict outbound SMTP.
-  const resendApiKey = text(process.env.RESEND_API_KEY);
   const configuredMailFrom = text(process.env.MAIL_FROM);
-  if (resendApiKey && !configuredMailFrom) {
-    throw new Error('RESEND_API_KEY requires MAIL_FROM to be set to a sender verified with Resend.');
-  }
 
   // SMTP_URL wins over Gmail; Google shows App Passwords in four groups, so strip spaces.
   const gmailUser = text(process.env.GMAIL_USER);
@@ -108,9 +104,10 @@ function loadConfig(): Config {
     cookieSameSite,
     cookieSecure,
     sessionDays: integer(process.env.SESSION_DAYS, 30),
-    resendApiKey,
     smtpUrl,
     mailFrom,
+    geminiApiKey: text(process.env.GEMINI_API_KEY),
+    geminiModel: text(process.env.GEMINI_MODEL, 'gemini-2.5-flash'),
     // Abuse limits. They are generous for a shared demo/venue network; tune without a redeploy of the code.
     rate: {
       actionsPerMinute: integer(process.env.RATE_ACTIONS_PER_MINUTE, 300),

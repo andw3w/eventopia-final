@@ -146,6 +146,7 @@ Base URL: `http://localhost:8787`. All responses are JSON; errors are `{ "messag
 | `GET /guest/:token` | token | one invitation's private slice |
 | `POST /public/status` | — | `{ reference, email }`; padded to a 450 ms floor, rate-limited |
 | `POST /actions/:name` | varies | store action; `Idempotency-Key` supported |
+| `POST /assistant/chat` | staff | Gemini-backed answers with role-scoped, aggregate Eventopia context |
 | `GET /healthz` | — | liveness + driver info |
 
 Every response carries `X-Request-Id` and `Server-Timing` (`app`, `db`, `ser`, `enc`, `total`). JSON ≥ 1 KB is
@@ -182,19 +183,20 @@ compressed with Brotli (or gzip). `/public/data` is `no-cache` + strong `ETag`; 
    fetch published events while pre-rendering (Node cannot fetch a relative URL).
 5. Terminate TLS in front of the API and keep it on the same site as the app when possible (first-party cookie).
 6. Seed once: `npm run seed` (uses the `SEED_*` values; change them first).
-7. Email: on hosts that restrict SMTP, use Resend's HTTPS API by setting `RESEND_API_KEY` and `MAIL_FROM` to a
-   sender address on a domain verified with Resend. The API key takes precedence over SMTP settings. Otherwise,
-   configure `GMAIL_USER` + `GMAIL_APP_PASSWORD` (an App Password, with 2-Step Verification on), or `SMTP_URL`
-   for another SMTP provider. Without a provider, messages are recorded in the outbox and printed to the server
-   log (fine for development, not for production).
-8. Test the deployed origin before the demo: `GET /healthz`, sign in (cookie survives a reload), load `/workspace`,
+7. Email: configure `GMAIL_USER` and `GMAIL_APP_PASSWORD` (a Google App Password; 2-Step Verification must be on).
+   Set `MAIL_FROM` to the same Gmail address. `SMTP_URL`, when set, overrides the Gmail settings. Without SMTP
+   configuration, messages are recorded in the outbox and printed to the server log (development only).
+8. AI assistant: set `GEMINI_API_KEY` in the backend deployment environment (never in a frontend `VITE_*` variable).
+    `GEMINI_MODEL` defaults to `gemini-2.5-flash`. Only role-scoped event summaries, aggregate counts and planning
+    data are sent; guest names, emails, RSVP links, ticket codes and credentials are excluded.
+9. Test the deployed origin before the demo: `GET /healthz`, sign in (cookie survives a reload), load `/workspace`,
    and open an RSVP link from a real email — links use `PUBLIC_SITE_URL`, so that value must be the live site.
-9. Free tiers that sleep add tens of seconds to the first request. Keep the instance warm for the demo (a 5-minute
+10. Free tiers that sleep add tens of seconds to the first request. Keep the instance warm for the demo (a 5-minute
    ping to `/healthz`, or an always-on plan).
-10. Rate limits are in-memory and configurable without a code change: `RATE_ACTIONS_PER_MINUTE` (signed-in, default
+11. Rate limits are in-memory and configurable without a code change: `RATE_ACTIONS_PER_MINUTE` (signed-in, default
     300), `RATE_ACTIONS_ANON_PER_10_MINUTES` (default 60 per IP), `RATE_STATUS_PER_10_MINUTES` (default 20 per IP) and
     `RATE_STATUS_EMAIL_PER_10_MINUTES` (default 6). Raise the anonymous ones when many guests share one venue network.
-11. Put the API in the same region as the Supabase project — every action is 2–3 database round-trips, so a distant
+12. Put the API in the same region as the Supabase project — every action is 2–3 database round-trips, so a distant
     region shows up directly in click-to-response time. Sessions are cached in memory for 60 seconds per instance, so
     authenticated reads avoid one of those round-trips.
 
@@ -270,6 +272,6 @@ backend/
 | Sign-in works but the app says "Please sign in" | Cookie blocked: same-site? `APP_ORIGIN` exact origin? `COOKIE_SECURE` matches HTTPS? |
 | `CORS` error in the browser | Add the site origin to `APP_ORIGIN` (no trailing slash, exact scheme+host+port) |
 | No accounts after boot | Run `npm run seed` |
-| Emails don't arrive | Check Render logs for `[mail]` errors. Use `RESEND_API_KEY` + a verified `MAIL_FROM` on SMTP-restricted hosts, or configure `GMAIL_USER` + `GMAIL_APP_PASSWORD` / `SMTP_URL` where outbound SMTP is allowed. |
+| Emails don't arrive | Check the backend host's runtime logs for `[mail]` errors. Configure `GMAIL_USER` and `GMAIL_APP_PASSWORD`, and ensure outbound SMTP is allowed. |
 | `No staff accounts yet` warning | Expected on a fresh database before seeding |
 | Changes rejected with 403 | The action is admin-only, or the event belongs to another organizer |

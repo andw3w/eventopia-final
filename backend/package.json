@@ -14,7 +14,7 @@
     "serve": "node dist/server.mjs",
     "seed": "node scripts/build-engine.mjs && tsx src/seed.ts",
     "build:engine": "node scripts/build-engine.mjs",
-    "test": "node --import tsx --test test/mailer.test.ts",
+    "test": "node scripts/build-engine.mjs && node --import tsx --test test/mailer.test.ts test/assistant.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

@@ -2,11 +2,12 @@
  * HTTP surface. Implements docs/BACKEND.md:
  *   GET  /auth/me · POST /auth/login|register|logout|password/*
  *   GET  /public/data (ETag) · GET /workspace · GET /workspace/activity · GET /guest/:token
- *   POST /public/status · POST /actions/:name
+ *   POST /public/status · POST /actions/:name · POST /assistant/chat
  *
  * The optional `/api` prefix is accepted too, so `VITE_API_URL=/api` works behind a same-origin proxy.
  */
 import express, { type NextFunction, type Request, type Response } from 'express';
+import { generateAssistantReply, GeminiError, type AssistantTurn } from './assistant';
 import { createAuthRouter, currentUser } from './auth';
 import { config } from './config';
 import * as domain from './domain';
@@ -65,6 +66,48 @@ export function createApp(store: Persistence) {
   app.use(createAuthRouter(store));
 
   const requireUser = (res: Response): domain.StaffUser | null => (res.locals.user as domain.StaffUser | null) ?? null;
+
+  app.post('/assistant/chat', wrap(async (req, res) => {
+    const user = requireUser(res);
+    if (!user) return fail(res, 401, 'Please sign in to use the AI Concierge.');
+    if (!config.geminiApiKey) return fail(res, 503, 'AI Concierge is not configured on the backend yet.');
+
+    const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
+    const surface = req.body?.surface;
+    const rawHistory = req.body?.history;
+    if (!message || message.length > 2000 || (surface !== 'concierge' && surface !== 'planning')) {
+      return fail(res, 400, 'Send a message of up to 2,000 characters.');
+    }
+    if (rawHistory !== undefined && (!Array.isArray(rawHistory) || rawHistory.length > 12)) {
+      return fail(res, 400, 'Conversation history is invalid.');
+    }
+
+    const history: AssistantTurn[] = [];
+    for (const turn of (Array.isArray(rawHistory) ? rawHistory : []).slice(-8)) {
+      if (
+        !turn || (turn.role !== 'user' && turn.role !== 'assistant') ||
+        typeof turn.text !== 'string' || turn.text.length > 1500
+      ) {
+        return fail(res, 400, 'Conversation history is invalid.');
+      }
+      history.push({ role: turn.role, text: turn.text });
+    }
+
+    const limit = rateLimit(`assistant:${user.id}`, 12, 60_000);
+    if (!limit.ok) {
+      res.setHeader('Retry-After', String(limit.retryAfter));
+      return fail(res, 429, 'The Concierge is busy. Please wait a moment and try again.');
+    }
+
+    try {
+      const reply = await generateAssistantReply(user, message, history, surface);
+      return send(res, 200, { reply });
+    } catch (error) {
+      if (!(error instanceof GeminiError)) throw error;
+      console.error('[assistant] Gemini request failed:', error.message);
+      return fail(res, 502, 'The AI Concierge could not respond right now. Please try again.');
+    }
+  }));
 
   // Staff reload optimisation: session identity and the scoped workspace in one round trip.
   app.get('/bootstrap', (_req, res) => {

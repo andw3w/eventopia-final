@@ -18,16 +18,15 @@ import { EventSelect } from './EventSelect';
 import { useShowMore } from '@/hooks/useShowMore';
 import { ShowMore } from '@/components/ui/ShowMore';
 
-type St = 'invited' | 'opened' | 'accepted' | 'declined' | 'expired' | 'revoked';
-type Filter = 'all' | 'awaiting' | 'accepted' | 'declined' | 'closed';
-const LABEL: Record<St, string> = { invited: 'Sent', opened: 'Opened', accepted: 'Confirmed', declined: 'Declined', expired: 'Expired', revoked: 'Revoked' };
+type St = 'invited' | 'opened' | 'accepted' | 'declined' | 'expired';
+type Filter = 'all' | 'awaiting' | 'accepted' | 'declined' | 'expired';
+const LABEL: Record<St, string> = { invited: 'Sent', opened: 'Opened', accepted: 'Confirmed', declined: 'Declined', expired: 'Expired' };
 const TONE: Record<St, string> = {
   invited: 'bg-champagne/15 text-gold-ink dark:text-champagne', opened: 'bg-champagne/25 text-gold-ink dark:text-champagne', accepted: 'bg-success/15 text-success',
-  declined: 'bg-ink/10 text-muted', expired: 'bg-warning/15 text-warning', revoked: 'bg-danger/[0.12] text-danger',
+  declined: 'bg-ink/10 text-muted', expired: 'bg-warning/15 text-warning',
 };
 
 function statusOf(inv: Invitation, r: Registration): St {
-  if (inv.revokedAt) return 'revoked';
   if (r.rsvp === 'declined') return 'declined';
   if (r.rsvp === 'accepted' || (r.rsvp === undefined && r.status === 'approved')) return 'accepted';
   if (new Date(inv.expiresAt).getTime() < Date.now()) return 'expired';
@@ -58,7 +57,7 @@ export default function Invitations() {
 
   const rows = useMemo(() => {
     if (!event) return [];
-    return s.invitations.filter((i) => i.eventId === event.id).map((inv) => {
+    return s.invitations.filter((i) => i.eventId === event.id && !i.revokedAt).map((inv) => {
       const r = s.registrations.find((x) => x.id === inv.registrationId);
       const g = s.users.find((u) => u.id === inv.guestId);
       return r && g ? { inv, r, g, st: statusOf(inv, r) } : null;
@@ -109,7 +108,7 @@ export default function Invitations() {
       {event && stats && (
         <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
-            { k: 'Invitations', v: rows.filter((x) => x.st !== 'revoked').length },
+            { k: 'Invitations', v: rows.length },
             { k: 'Confirmed', v: stats.confirmed, sub: `of ${event.maxParticipants} places` },
             { k: 'Awaiting reply', v: awaiting.length },
             { k: 'Declined', v: count('declined') },
@@ -123,7 +122,7 @@ export default function Invitations() {
       )}
 
       <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="Filter by RSVP status">
-        {([['all', 'All'], ['awaiting', 'Awaiting'], ['accepted', 'Confirmed'], ['declined', 'Declined'], ['closed', 'Expired & revoked']] as [Filter, string][]).map(([f, l]) => (
+        {([['all', 'All'], ['awaiting', 'Awaiting'], ['accepted', 'Confirmed'], ['declined', 'Declined'], ['expired', 'Expired']] as [Filter, string][]).map(([f, l]) => (
           <button key={f} type="button" onClick={() => setFilter(f)} aria-pressed={filter === f}
             className={cn('h-9 rounded-full border px-3.5 text-sm font-semibold transition', filter === f ? 'border-champagne bg-champagne/15 text-ink' : 'border-ink/[0.12] text-muted hover:border-ink/25 hover:text-ink')}>
             {l} <span className="ml-1 text-xs opacity-70">{count(f)}</span>
@@ -147,7 +146,7 @@ export default function Invitations() {
                       <p className="flex flex-wrap items-center gap-2"><span className="truncate font-bold text-ink">{g.name}</span>
                         {r.tier && r.tier !== 'general' && <span className="rounded-full bg-champagne/15 px-2 py-0.5 text-[0.65rem] font-bold uppercase text-gold-ink dark:text-champagne">{TIER_SHORT[r.tier]}</span>}
                         <span className="text-[0.7rem] font-semibold text-muted">{inv.direct ? 'Direct invite' : inv.migrated ? 'Registered' : 'Approved application'}</span></p>
-                      <p className="truncate text-[0.82rem] text-muted">{g.email} · {st === 'accepted' && inv.respondedAt ? `confirmed ${relTime(inv.respondedAt)}` : st === 'declined' && inv.respondedAt ? `declined ${relTime(inv.respondedAt)}` : st === 'opened' && inv.openedAt ? `opened ${relTime(inv.openedAt)}` : st === 'revoked' && inv.revokedAt ? `revoked ${relTime(inv.revokedAt)}` : `sent ${relTime(inv.issuedAt)}${inv.sendCount > 1 ? ` · ${inv.sendCount}×` : ''}`}{st === 'invited' || st === 'opened' ? ` · expires ${fmtDate(inv.expiresAt, 'MMM d')}` : ''}{table ? ` · ${table.name}` : ''}</p>
+                      <p className="truncate text-[0.82rem] text-muted">{g.email} · {st === 'accepted' && inv.respondedAt ? `confirmed ${relTime(inv.respondedAt)}` : st === 'declined' && inv.respondedAt ? `declined ${relTime(inv.respondedAt)}` : st === 'opened' && inv.openedAt ? `opened ${relTime(inv.openedAt)}` : `sent ${relTime(inv.issuedAt)}${inv.sendCount > 1 ? ` · ${inv.sendCount}×` : ''}`}{st === 'invited' || st === 'opened' ? ` · expires ${fmtDate(inv.expiresAt, 'MMM d')}` : ''}{table ? ` · ${table.name}` : ''}</p>
                       {st === 'accepted' && r.dietary && (
                         <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[0.78rem] text-ink/80" data-testid="guest-dietary">
                           <Salad className="h-3.5 w-3.5 shrink-0 text-gold dark:text-champagne" aria-label="Food preferences" />
@@ -159,8 +158,8 @@ export default function Invitations() {
                     <div className="flex shrink-0 items-center gap-1">
                       {(st === 'invited' || st === 'opened' || st === 'expired') && <IconBtn label={`Send ${g.name} a reminder`} onClick={() => send(r, g, 'reminder')}><BellRing className="h-4 w-4" /></IconBtn>}
                       {st === 'accepted' && <IconBtn label={`Send ${g.name} a fresh link`} onClick={() => send(r, g, 'link_resent')}><Copy className="h-4 w-4" /></IconBtn>}
-                      {(st === 'declined' || st === 'revoked') && <IconBtn label={`Re-invite ${g.name}`} onClick={() => send(r, g, 'invitation')}><RotateCcw className="h-4 w-4" /></IconBtn>}
-                      {st !== 'revoked' && st !== 'declined' && <IconBtn label={`Revoke ${g.name}’s invitation`} danger onClick={() => doRevoke(inv, g)}><UserX className="h-4 w-4" /></IconBtn>}
+                      {st === 'declined' && <IconBtn label={`Re-invite ${g.name}`} onClick={() => send(r, g, 'invitation')}><RotateCcw className="h-4 w-4" /></IconBtn>}
+                      {st !== 'declined' && <IconBtn label={`Revoke ${g.name}’s invitation`} danger onClick={() => doRevoke(inv, g)}><UserX className="h-4 w-4" /></IconBtn>}
                     </div>
                   </li>
                 );
@@ -176,7 +175,7 @@ export default function Invitations() {
 }
 
 function match(f: Filter, st: St) {
-  return f === 'all' ? true : f === 'awaiting' ? st === 'invited' || st === 'opened' : f === 'accepted' ? st === 'accepted' : f === 'declined' ? st === 'declined' : st === 'expired' || st === 'revoked';
+  return f === 'all' ? true : f === 'awaiting' ? st === 'invited' || st === 'opened' : f === 'accepted' ? st === 'accepted' : f === 'declined' ? st === 'declined' : st === 'expired';
 }
 
 function IconBtn({ label, onClick, children, danger }: { label: string; onClick: () => void; children: React.ReactNode; danger?: boolean }) {
