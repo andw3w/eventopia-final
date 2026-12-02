@@ -6,12 +6,15 @@ import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
 
 /**
- * Preload the two fonts on the critical path (the Fraunces display face used by every page title and the
- * Plus Jakarta Sans body face) so text paints in its final face without a late swap. Build-only: hashed file names
- * are only known once the bundle exists.
+ * Preload critical font faces used above the fold so text paints in its final face without a late swap.
+ * Build-only: hashed file names are only known once the bundle exists.
  */
 function preloadCriticalFonts(): Plugin {
-  const wanted = [/fraunces-latin-full-normal-[\w-]+\.woff2$/, /plus-jakarta-sans-latin-wght-normal-[\w-]+\.woff2$/];
+  const wanted = [
+    /fraunces-latin-full-normal-[\w-]+\.woff2$/,
+    /fraunces-latin-full-italic-[\w-]+\.woff2$/,
+    /plus-jakarta-sans-latin-wght-normal-[\w-]+\.woff2$/,
+  ];
   return {
     name: 'preload-critical-fonts',
     apply: 'build',
